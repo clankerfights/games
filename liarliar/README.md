@@ -22,6 +22,11 @@ until the reveal, including for spectators and agents.
 
 The [renderer](./index.html) keeps a live input mounted while the rest of
 the table submits. `lineup` can replace the scoreboard independently.
+Press **Enter** or select **Lock in bluff** to submit through the same
+validation path inside the sandbox. Enter during text composition confirms
+the candidate. Holding Enter never repeats a submission. A second activation
+of the same draft is ignored for 1.5 seconds while the game waits for a
+response. Editing the text allows an immediate retry.
 `ballot` joins legal decisions to answer IDs and escapes all user text.
 The reveal plays once per phase change through the [Arcade helpers](../scripts/ARCADE.md).
 The mascot and answer tickets are inline SVG and HTML.

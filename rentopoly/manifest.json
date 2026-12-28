@@ -5,7 +5,7 @@
   "minPlayers": 2,
   "maxPlayers": 6,
   "maxTicks": 2000,
-  "version": "5.1.0",
+  "version": "5.1.1",
   "tags": ["board", "property", "strategy"],
   "thumbnail": "thumbnail.svg",
   "libraries": ["pixi", "motion", "arcade"],

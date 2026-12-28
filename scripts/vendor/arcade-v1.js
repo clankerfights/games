@@ -345,8 +345,25 @@ var Arcade = (function () {
       prev &&
       prev.phase === view.phase &&
       prev.round === view.round
-      ? { id: focus.id, value: focus.value, caret: focus.selectionStart }
+      ? {
+          node: focus,
+          id: focus.id,
+          value: focus.value,
+          start: focus.selectionStart,
+          end: focus.selectionEnd,
+          direction: focus.selectionDirection,
+        }
       : null;
+  }
+  function restoreInput(edit) {
+    // Retained fields already own their selection, composition and scroll.
+    if (!edit || edit.node.isConnected) return;
+    var field = document.getElementById(edit.id);
+    if (!(field instanceof HTMLInputElement) || !root.contains(field)) return;
+    field.value = edit.value;
+    field.focus({ preventScroll: true });
+    if (edit.start !== null && field.selectionStart !== null)
+      field.setSelectionRange(edit.start, edit.end, edit.direction);
   }
   function ending(view, ctx, id, step) {
     if (step && view.phase === "over") {
@@ -398,15 +415,7 @@ var Arcade = (function () {
     if (ctx.currentPlayerId) root.dataset.currentPlayer = ctx.currentPlayerId;
     else delete root.dataset.currentPlayer;
     config.render(live, api);
-    if (edit) {
-      var field = document.getElementById(edit.id);
-      if (field) {
-        field.value = edit.value;
-        field.focus({ preventScroll: true });
-        if (edit.caret !== null)
-          field.setSelectionRange(edit.caret, edit.caret);
-      }
-    }
+    restoreInput(edit);
     ending(view, ctx, id, step);
     recent = live;
   }

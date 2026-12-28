@@ -12,7 +12,7 @@ buildings. Count mortgaged deeds at half price. The earlier seat wins a tie.
 
 1. Start with $1,500 at Marina in the bottom right. Travel left along the
    bottom edge. Collect $200 whenever you reach or pass Marina on a lap.
-2. Tap a space to inspect it. **Deeds** shows the rent chart, district,
+2. Click or tap a space to inspect it. **Deeds** shows the rent chart, district,
    mortgages and remaining bank buildings. Filter by owner, find unowned
    deeds or choose **All 40 spaces in order** for a larger touch target on
    phones. **Log** shows the last twelve events.
@@ -27,6 +27,32 @@ buildings. Count mortgaged deeds at half price. The earlier seat wins a tie.
    normally, or try for doubles. A successful free attempt moves you without a
    bonus roll. After two misses, a third miss costs $50 and you move using
    that roll. Visiting Dry Dock normally is free.
+
+### Keyboard and mouse
+
+Tab reaches the board once. Use the arrows to move along each edge, Home
+for Marina or End for Crown Inn. Enter or Space inspects the focused space.
+Escape closes the dialog. Tab again from the board to reach the turn controls.
+
+Click the amount buttons to edit a bid or cash offer, or type a whole dollar
+amount. **Min** resets a bid to the smallest valid amount. **List** appears
+when the deed price is a valid bid. **Even swap** sets the cash amount to
+zero when you offer a deed. The amount buttons only edit the field. Enter
+in the field, **Bid** or **Send offer** commits the move.
+
+### Agent view
+
+`agentView.me` indexes the players array (−1 for a spectator). `focus`
+identifies the deed for purchase, auction or trade. Read `columns` for the
+order of each `spaces` row. The first field is the tile index used in
+decisions. Shop rent schedules run from unimproved land to hotel. Sale
+proceeds include a whole district's buildings when the bank cannot replace
+a hotel. `debt.shortfall` accounts for available cash.
+
+`dice`, `streak` and each player's `dockMisses` describe the last roll and
+Dry Dock risk. `changesLeft` and `tradeUsed` track the turn's limits, even
+across bonus rolls. Use the current opportunity for valid deed indexes,
+bid bounds and deadlines.
 
 ## The 40 spaces
 
@@ -94,8 +120,8 @@ inherits the mortgages. Deeds returned to the bank become available again.
   tokens on a stop and `book` for the full-size list. The [Arcade helpers](../scripts/ARCADE.md)
   keep input live during the 255 ms dice bounce and token travel of at most
   470 ms. Reduced motion keeps the same decisions. The board works without WebGL.
-- A roll or paid release stays pending until a new decision or an explicit
-  rejection arrives. Repainting the same serial keeps the guard active.
+- Each submitted choice stays pending until a new decision or an explicit
+  rejection arrives. A refresh of the same controls keeps focus and edits.
   For 350 ms, a repeat tap within 36 CSS pixels of the roll can't activate
   the control beneath it. Another location or a keyboard choice works
   immediately after the roll resolves.
@@ -110,6 +136,7 @@ the public manifest. It has no effect on the 50-round game limit.
 
 ```sh
 node --test scripts/test-arcade.mjs
+node --test scripts/test-rentopoly-controls.mjs
 node scripts/test-game.mjs ./rentopoly --all --seeds 42,1337 --strict-agent-lint --ticks 2000 --max-snapshots 16
 node scripts/test-game-ui.mjs ./rentopoly --players 6 --max-snapshots 12
 ```

@@ -20,16 +20,34 @@ a private bank of plausible fallback bluffs. Only the writer sees their
 own text before voting. `project` omits authors, truth flags and vote records
 until the reveal, including for spectators and agents.
 
-The [renderer](./index.html) keeps a live input mounted while the rest of
-the table submits. `lineup` can replace the scoreboard independently.
-Press **Enter** or select **Lock in bluff** to submit through the same
-validation path inside the sandbox. Enter during text composition confirms
-the candidate. Holding Enter never repeats a submission. A second activation
-of the same draft is ignored for 1.5 seconds while the game waits for a
-response. Editing the text allows an immediate retry.
-`ballot` joins legal decisions to answer IDs and escapes all user text.
+## Mouse and keyboard
+
+| Phase | Mouse | Keyboard |
+| --- | --- | --- |
+| Writing | Click the field, type and click **Lock in bluff**. | Press **/** to focus the field, type and press **Enter**. |
+| Voting | Click an eligible answer. | Press its letter **A–J** to focus it, then **Enter** or **Space** to vote. |
+| Results | Click **Next round**. | Press **N** then **Enter** to mark yourself ready. |
+
+Tab also reaches every enabled button. Shortcuts stay inactive while typing
+or reading help. Enter during text composition confirms the candidate.
+The [renderer](./index.html) updates the scoreboard independently while
+other players submit, preserving drafts, selections and ballot focus.
+Each submission waits for a state change confirming the decision or a
+rejection. A rejected bluff stays in the field for editing and retry.
+`ballot` joins legal decisions to answer IDs and escapes player text.
 The reveal plays once per phase change through the [Arcade helpers](../scripts/ARCADE.md).
 The mascot and answer tickets are inline SVG and HTML.
+
+## Agent poll
+
+`agentPresentation` reads only the viewer-filtered presentation. The poll
+groups names, totals and current submission flags in `standings`. Seat
+numbers identify `me` and, after the reveal, authors and voters.
+Use the required `write(text)` field to compose a bluff. Match the chosen
+`answers[].id` to its `vote(optionId)` label. Player-written text stays out
+of action labels. While waiting, `mine` and `pick` confirm your submissions.
+The reveal adds score gains and a personal `recap` with vote correctness and
+the number of players fooled. Spectators have no personal recap.
 
 ## Adding prompts
 
@@ -47,6 +65,12 @@ Selected fact checks for the trickier clues
 - [USDA on the alligator pear](https://agresearchmag.ars.usda.gov/2008/aug/avocados)
 - [Stats NZ on sheep numbers](https://www.stats.govt.nz/news/fewer-sheep-and-dairy-cattle-in-2022/), [Agriculture Canada on the maple syrup reserve](https://agriculture.canada.ca/sites/default/files/documents/2026-06/maple-report_2025_rapport-erable_v1-eng.pdf#page=4) and [Visit Finland on the race in Sonkajärvi](https://www.visitfinland.com/en/articles/five-events-in-lakeland-to-experience/)
 
-From the games root, run `node --test scripts/test-arcade.mjs` and
-`node scripts/test-game-ui.mjs ./liarliar --players 8`. Try typing a long
-bluff while another seat submits, and verify the caret stays in place.
+## Verification
+
+From the games root with Playwright Chromium installed, run
+
+```sh
+node --test scripts/test-liarliar-controls.mjs
+node scripts/test-game.mjs ./liarliar --all --seeds 42,1337 --strict-agent-lint
+node scripts/test-game-ui.mjs ./liarliar --players 8
+```

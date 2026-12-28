@@ -4,9 +4,9 @@
   "description": "Choose trump, steal tricks and chase a four-point solo sweep.",
   "minPlayers": 4,
   "maxPlayers": 4,
-  "version": "3.0.1",
+  "version": "3.1.0",
   "tags": ["cards", "teams", "trick-taking"],
   "thumbnail": "thumbnail.svg",
   "libraries": ["pixi", "motion", "arcade"],
-  "rules": "GOAL\nFirst partnership to 10 points wins. Seats 0 and 2 face 1 and 3.\nVIEW\nSee your cards, table, dealer, upcard, trump, hand and trick scores. S H C D are suits, T is ten. The same-color jack counts as trump.\nPHASES AND ACTIONS\nOffer the upcard suit with bid(suit,alone) or pass. The dealer takes that card and must discard(card) face down. After four passes, call a different suit or pass. Dealer must call if stuck. Going solo benches your partner. Left of dealer leads.\nPlay(card) follows the effective lead suit when possible. Trump beats other suits. Highest trump is its jack, then the other same-color jack, then A K Q T 9. Other suits rank A K Q J T 9. Winner leads next.\nOUTCOME\nMakers take 3 or 4 tricks for 1 point, all five for 2 or 4 solo. Fewer than 3 gives defenders 2. Timeout takes first option."
+  "rules": "GOAL\nFirst to 10 points wins. Mint (seats 0 and 2) plays Coral (1 and 3).\nVIEW\nThe seats list starts at 0. Your hand is in cards. Choices use the same rank and suit codes. S H C D are suits, T is ten. Read table in play order. Follow leadSuit. The high card is winning now. trumpOrder lists every trump strongest first.\nPHASES AND ACTIONS\nOrder the upcard suit with bid(suit,alone) or pass. Dealer takes the ordered card and must discard(card) face down. After four passes, call a different suit or pass. Dealer must call if stuck. Solo benches your partner, except for a dealer discard. First participating seat left of dealer leads.\nplay(card) follows suit when possible. Trump beats other suits. The trump jack beats the other same-color jack, then A K Q T 9. Both jacks count as trump. Other suits rank A K Q J T 9. Winner leads next.\nOUTCOME\nMakers take 3 or 4 tricks for 1 point, all five for 2 or 4 solo. Fewer than 3 gives defenders 2. Timeout takes first option."
 }

@@ -34,9 +34,9 @@ h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-
 .field:focus-within{box-shadow:0 0 0 3px #74f1ec,0 6px #2c1453}
 .field input{flex:1;outline:none!important;width:100%;min-width:0;user-select:text;border:none;padding:15px 2px;background:none;font-size:18px;font-weight:800;color:var(--ink)}
 .field input::placeholder{color:#9886ab}
-.field small{color:#88739b;font-weight:900}
+.field small{color:#6e5981;font-weight:900}
+kbd{font:800 13px/1.2 system-ui;padding:2px 5px;letter-spacing:0;border:1px solid;border-radius:6px;box-shadow:0 1px currentColor}
 .writer .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;box-shadow:inset 0 3px #fff493,0 5px #ef792d,0 8px #28154f,0 0 0 3px #28154f}
-.btn .arrow{font:1000 25px/1 system-ui}
 #notice{min-height:20px;text-align:center;font-size:14px;margin-top:10px;color:#ffed9d}
 .bottom{background:linear-gradient(#33157c45,#281269aa);padding:13px 8px 15px;margin-top:4px;text-align:center}
 .lineup{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,1.7vw,23px);margin:0 auto;max-width:850px}
@@ -49,7 +49,10 @@ h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-
 .bottom .tag{color:#e8cfff;font-size:10px;letter-spacing:1.2px;margin-bottom:9px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px;margin-top:7px}
 .answer{display:flex;align-items:center;padding:8px 9px;background:var(--cream);color:var(--ink);min-height:46px;border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px var(--ink);font-size:clamp(14px,2.1vh,18px);font-weight:900;overflow-wrap:anywhere;text-align:left;gap:7px}
-.answer button{font:inherit}
+button.answer:is(:hover,:focus-visible){background:#ffed95}
+button.answer:focus-visible .letter,button.answer[aria-busy=true] .letter{background:var(--ink);color:var(--pop)}
+button[aria-busy=true]{cursor:wait}
+button.answer[aria-busy=true]{background:#ffe76c}
 .letter{flex:none;width:26px;height:26px;border-radius:8px;background:#e0c7ff;display:grid;place-items:center;color:#53218e;font-size:14px}
 .answer small{display:block;font-size:12px;color:#613e85;font-weight:800}
 .answer.mine{background:#c698fe}.answer.hit{background:#70ecc6}.answer.chosen{box-shadow:0 0 0 3px #ffcf1d}
@@ -94,7 +97,7 @@ h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-
     '<path d="M63 110h8m116-3h8" stroke="#ffac99" stroke-width="8"/>'+
     '<path d="M43 166C43 134 97 135 92 165C86 180 70 164 63 171Q48 179 43 166ZM171 166C165 134 218 135 219 166Q216 180 204 171Q180 164 171 166Z" fill="#ff768a"/>'+
     '<path d="M58 165V157M74 165V157M185 165V157M203 165V157" stroke-width="4"/></svg></div>';
-  var saved="",sentAt=null;
+  var game=document.getElementById("game"), surface=null, pending=null;
   function lineup(v){
     return '<footer class="bottom"><div class="tag">'+(v.phase==="over"?"Final scores":v.phase==="results"?"Points this round":v.submitted.filter(Boolean).length+" / "+v.players.length+" locked in")+'</div><div class="lineup">'+v.players.map(function(p,i){
       return '<div class="player '+(i===v.me?'me':'')+'" data-seat="'+i+'">'+Arcade.face(i)+(v.submitted[i]?'<i>✓</i>':'')+'<span class="clip">'+(i===v.me?'You':E(p.name))+'</span><b>'+(v.phase==="results"?'+'+v.gain[i]:v.scores[i])+'</b></div>';
@@ -107,40 +110,46 @@ h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-
       var mine=v.mine&&v.mine.trim().toLowerCase()===a.text.toLowerCase();
       var cl="answer"+(a.truth?" hit":"")+(v.pick===a.id?" chosen":"")+(mine?" mine":"");
       var note=a.truth?"Truth":a.authors?a.authors.map(function(i){return i===v.me?"You":v.players[i].name}).join(", ")||"House bluff":mine?"Your bluff":v.pick===a.id?"Your pick":"";
-      var inside='<span class="letter">'+(a.truth?'✓':String.fromCharCode(65+k))+'</span><span style="min-width:0">'+E(a.text)+'<small class="clip">'+E(note)+(a.voters?.length?" · "+a.voters.length+" vote"+(a.voters.length===1?"":"s"):"")+'</small></span>';
-      return ix>=0?api.press(ix,a.text,cl,inside):'<div class="'+cl+'">'+inside+'</div>';
+      var letter=String.fromCharCode(65+k);
+      var inside='<span class="letter">'+(a.truth?'✓':letter)+'</span><span style="min-width:0"><bdi>'+E(a.text)+'</bdi><small class="clip">'+E(note)+(a.voters?.length?" · "+a.voters.length+" vote"+(a.voters.length===1?"":"s"):"")+'</small></span>';
+      return ix>=0?'<button type="button" class="'+cl+'" aria-keyshortcuts="'+letter+'" '+api.attrs(ix,letter+" · "+a.text)+'>'+inside+'</button>':'<div class="'+cl+'">'+inside+'</div>';
     }).join("")+"</div>";
   }
   function render(m,api){
     var v=m.v, root=api.root;
     var writing=v.phase==="writing",voting=v.phase==="voting",over=v.phase==="over",act=m.actions.length>0;
     var changed=!m.prev||m.prev.phase!==v.phase;
-    if(changed)saved="";
-    if(!changed&&writing&&act&&root.querySelector("#bluff")){
+    // The action order and visible answers stay stable while peers submit.
+    // Compare even after a skipped serial so a burst of replies keeps focus.
+    var key=JSON.stringify([m.ctx.myId,v.me,v.round,v.question,v.phase,v.mine,v.pick,v.answers,m.actions]);
+    if(surface===key){
       root.querySelector("footer").outerHTML=lineup(v);return;
     }
-    var title=writing?(act?"Make up a believable lie":v.mine?"Bluff locked in!":"The table is bluffing…"):voting?(act?"Which one is true?":v.pick?"Vote locked in!":"Voting in progress"):"The truth is out!";
-    var hint=writing?(act?"Earn 250 points for each player you fool.":v.mine?'“'+E(v.mine)+'”':"Answers will appear together."):voting?(act?"Find the real answer for 500 points.":"Waiting for the other votes…"):"";
+    surface=key;
+    pending=null;
+    var title=writing?(act?"Make up a believable lie":v.mine?"Bluff locked in!":"The table is bluffing…"):voting?(act?"Find the truth for 500 points!":v.pick?"Vote locked in!":"Voting in progress"):"The truth is out!";
+    var hint=writing?(act?"Earn 250 points for each player you fool.":v.mine?'“'+E(v.mine)+'”':"Answers will appear together."):voting?(act?"Click to vote or press a letter then Enter.":"Waiting for the other votes…"):"";
     if(over){
       var winners=v.players.filter(function(_,i){return v.scores[i]===Math.max.apply(null,v.scores)});
       title=winners.length>1?"It’s a tie!":E(winners[0].name)+" wins!";
     }
     if(!writing&&!voting&&v.me>=0)hint='<b class="result">+'+v.gain[v.me]+' points</b> · '+v.scores[v.me]+' total';
-    var writer=writing&&act?'<div class="writer" role="group" aria-label="Write a bluff"><div class="field"><input id="bluff" aria-label="Your bluff" aria-describedby="notice" autocomplete="off" placeholder="Type your bluff…" maxlength="36" required enterkeyhint="send"><small id="counter">0 / 36</small></div>'+api.press(0,"Lock in bluff","btn",'Lock in bluff <span class="arrow">→</span>')+'<div id="notice" role="status"></div></div>':"";
-    var next=v.phase==="results"&&(act||v.me>=0)?act?api.press(0,"Next round","btn advance","Next round &nbsp; →"):'<div class="tag" style="margin:12px">Ready ✓</div>':"";
+    var writer=writing&&act?'<div class="writer" role="group" aria-label="Write a bluff"><div class="field"><input id="bluff" aria-label="Your bluff" aria-keyshortcuts="/" aria-describedby="notice counter" autocomplete="off" placeholder="Click or press / to type…" maxlength="36" required enterkeyhint="send"><small id="counter">0 / 36</small></div>'+api.press(0,"Lock in bluff","btn",'Lock in bluff <kbd>Enter</kbd>')+'<div id="notice" role="status"></div></div>':"";
+    var next=v.phase==="results"&&(act||v.me>=0)?act?api.press(0,"Next round","btn advance","Next round <kbd>N</kbd> <kbd>Enter</kbd>"):'<div class="tag" style="margin:12px">Ready ✓</div>':"";
     root.innerHTML='<header><div class="brand">LIAR<b>LIAR!</b></div><div class="roundbox"><span class="tag">Round '+v.round+' / '+v.total+'</span><span class="steps">'+Array.from({length:v.total},function(_,i){return '<i class="'+(i<v.round?'on':'')+'"></i>'}).join("")+'</span></div>'+Arcade.help+'</header>'+
       '<article class="stage '+(writing?"":"compact")+'">'+mascot+'<section class="ticket"><div class="cat tag">'+E(v.category)+'</div><h1 class="heavy">'+E(v.question)+'</h1></section>'+
       '<div class="prompt heavy" aria-live="polite">'+title+'</div><div class="callout" style="overflow-wrap:anywhere">'+hint+'</div>'+writer+(!writing?ballot(m,api):"")+next+'</article>'+lineup(v);
     var input=root.querySelector("#bluff");
     if(input){
-      function update(){sentAt=null;saved=input.value;root.querySelector("#counter").textContent=saved.length+" / 36";root.querySelector("#notice").textContent=""}
-      input.value=saved;update();
-      input.oninput=update;
+      input.oninput=function(){
+        root.querySelector("#counter").textContent=input.value.length+" / 36";
+        root.querySelector("#notice").textContent="";
+      };
       // The sandbox blocks native forms. Leave IME confirmation to the keyboard.
       input.onkeydown=function(e){
         if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;
         e.preventDefault();
-        if(!e.repeat)send(api);
+        if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey)commit(root.querySelector("[data-action-idx]"),api);
       };
     }
     if(changed){
@@ -163,23 +172,65 @@ h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-
     }else if(m.step&&voting&&v.pick&&!m.prev.pick)playgent.sound("ui.confirm");
     else if(m.step&&writing&&v.mine&&!m.prev.mine)playgent.sound("ui.confirm");
   }
-  function send(api){
-    var input=api.root.querySelector("#bluff");
-    if(!input)return;
-    if(!input.value.trim()){
-      api.root.querySelector("#notice").textContent="Write a bluff before locking it in.";
+  // A shortcut moves focus only. Native button activation handles Enter and Space.
+  document.addEventListener("keydown",function(e){
+    if(e.defaultPrevented||e.isComposing||e.keyCode===229||document.querySelector("dialog[open]"))return;
+    if(e.target.matches("input,textarea,select,[contenteditable]"))return;
+    if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey){
+      if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-action-idx]"))e.preventDefault();
+      return;
+    }
+    if(pending)return;
+    var key=e.key.toUpperCase(), target;
+    if(key==="/")target=game.querySelector("#bluff");
+    else if(key==="N")target=game.querySelector(".advance");
+    else if(/^[A-J]$/.test(key)){
+      target=game.querySelector('button.answer[aria-keyshortcuts="'+key+'"]');
+      if(!target&&e.target.matches("button.answer"))e.target.blur();
+    }
+    if(target){e.preventDefault();target.focus()}
+  });
+  // A fast second tap can land on a new action after the last writer or voter.
+  var lastTap=null;
+  game.addEventListener("click",function(e){
+    var el=e.target.closest("[data-action-idx]");
+    if(!el||!e.detail||pending)return;
+    if(lastTap&&lastTap.surface!==surface&&e.timeStamp-lastTap.time<400&&
+      Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<16){
+      e.preventDefault();e.stopPropagation();return;
+    }
+    lastTap={surface:surface,time:e.timeStamp,x:e.clientX,y:e.clientY};
+  },true);
+  function commit(el,api){
+    if(pending||!el||!el.hasAttribute("data-action-idx"))return;
+    var input=game.querySelector("#bluff"), notice=game.querySelector("#notice");
+    if(input&&!input.value.trim()){
+      notice.textContent="Write a bluff before locking it in.";
       input.focus();playgent.sound("ui.error");return;
     }
-    // Suppress a second activation while awaiting the relay. Edits can retry immediately.
-    var now=performance.now();
-    if(sentAt!==null&&now-sentAt<1500)return;
-    sentAt=now;
-    playgent.sound("ui.tap.bright");
-    api.submit(0,{text:input.value.trim()});
+    pending=el;
+    el.setAttribute("aria-busy","true");
+    if(input){
+      input.readOnly=true;
+      notice.textContent="Sending bluff…";
+    }
+    if(input)playgent.sound("ui.tap.bright");
+    else playgent.sound("ui.tap");
+    api.submit(Number(el.dataset.actionIdx),input?{text:input.value.trim()}:undefined);
   }
-  playgent.onActionRejected?.(function(){sentAt=null});
+  playgent.onActionRejected?.(function(){
+    if(!pending)return;
+    pending.removeAttribute("aria-busy");
+    pending=null;
+    lastTap=null;
+    var input=game.querySelector("#bluff");
+    if(input){
+      input.readOnly=false;
+      game.querySelector("#notice").textContent="Bluff not accepted. Edit it or try again.";
+    }
+  });
   Arcade.mount({slug:"liarliar",title:"How to play LiarLiar",motion:Motion,
-    help:"<p>Invent a convincing wrong answer. Keep it short and try to sound like the real thing.</p><p>When everyone locks in, pick the truth from the anonymous answers. You can’t vote for your own bluff. The house adds a decoy too.</p><p><b>+500</b> for finding the truth. <b>+250</b> for every vote your lie attracts. Identical bluffs share a spot and both authors earn points.</p><p>Most points after five rounds wins.</p>",
-    click:function(el,m,api){if(m.v.phase!=="writing")return false;send(api);return true},render:render});
+    help:"<p>Click the field or press <kbd>/</kbd> to write a believable wrong answer. Click Lock in bluff or press <kbd>Enter</kbd>.</p><p>Click an answer to vote, or press its letter then <kbd>Enter</kbd>. You can’t vote for your own bluff. The house adds a decoy too.</p><p><b>+500</b> for finding the truth. <b>+250</b> for every vote your lie attracts. Identical bluffs share a spot and all authors earn points.</p><p>Click Next round or press <kbd>N</kbd> then <kbd>Enter</kbd> when you’re ready. Most points after five rounds wins.</p>",
+    click:function(el,m,api){commit(el,api);return true},render:render});
 }());
 </script>

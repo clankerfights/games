@@ -1,0 +1,798 @@
+<!doctype html>
+<html>
+<head>
+<style>
+:root{--ink:#202039;--paper:#fff9eb;--gold:#ffc632;--mint:#5de5bb;--rose:#ff8373;--edge:3px solid var(--ink)}
+body{background:#ffca3d;color:var(--ink);font:700 16px/1.24 'Trebuchet MS',system-ui,sans-serif}
+[hidden]{display:none!important}
+#game{background:radial-gradient(#e999293d 1.4px,transparent 1.6px) 0 0/14px 14px,linear-gradient(132deg,#ffd653,#ffc02e);display:flex;flex-direction:column;padding:15px 20px 22px}
+#desk{position:relative;width:min(1090px,100%,max(790px,154vh - 112px));margin:auto}
+#wall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+header,.strip,.brand,.medal,.item,.group,.pill,.tray,.tool,.hint,.solve,.solve button,.peeps h2,.points,.answer,.rounds{display:flex;align-items:center}
+header{justify-content:space-between;margin-bottom:22px}
+.brand{font-size:clamp(34px,4.9vh,48px);letter-spacing:-.075em;font-weight:1000;line-height:1.15;transform:rotate(-2deg);font-style:italic;text-shadow:0 2px #fff3bf;gap:5px}
+.brand span{color:#fff9eb;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:1px 4px var(--ink)}
+.brand svg{width:1.35em;height:1.35em;filter:drop-shadow(0 2px 0 #fcab25)}
+.rounds{gap:14px}
+.pill,.help{box-shadow:0 3px var(--ink);background:var(--paper);border:var(--edge);font-weight:1000}
+.pill{height:40px;padding:0 15px;gap:5px;border-radius:30px}
+.pill span{font-weight:700;opacity:.55}
+.help{width:40px;height:40px;font-size:21px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(229px,24vw,285px);align-items:start;gap:clamp(16px,2vw,28px)}
+article#pad, .peeps, .note{position:relative;border:var(--edge);border-radius:22px;background:var(--paper);box-shadow:4px 6px var(--ink)}
+article#pad{min-width:0}
+.rings{position:absolute;display:flex;gap:15px;left:8%;top:-13px;z-index:1}
+.rings.right{right:8%;left:auto}
+.rings i{width:11px;height:24px;border:3px solid var(--ink);border-radius:9px;box-shadow:0 2px #22203735;background:#d9e5ed}
+.strip{height:76px;padding:7px 18px 0;justify-content:center;position:relative;border-bottom:2px solid var(--ink)}
+.strip .eyebrow,.strip .hint{position:absolute}
+.eyebrow,.hint{font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:1px;line-height:1.1}
+.strip .eyebrow{left:18px;max-width:23%;display:flex;align-items:center;gap:6px}
+.strip .eyebrow b{display:block;font-size:14px;letter-spacing:.45px}
+.strip .hint{right:18px;display:flex;gap:6px}
+.hint svg,.eyebrow svg{height:23px;width:23px;flex-shrink:0}
+.word{position:relative;font-size:clamp(24px,3.1vw,36px);text-transform:capitalize;line-height:1.25;text-align:center;isolation:isolate}
+.word::before{position:absolute;content:"";inset:42% -7% 3%;background:#7aefca;clip-path:polygon(0 14%,96% 0,100% 89%,2% 100%,5% 56%);z-index:-1;transform:rotate(-2deg)}
+.word.mask{font-family:monospace;letter-spacing:3px;text-transform:uppercase;white-space:pre;font-size:clamp(18px,2.6vw,31px);padding-bottom:12px}
+.word.mask::before{display:none}
+.sheet{aspect-ratio:3/2;background:#fff;position:relative;overflow:hidden}
+#canvas{position:absolute;width:100%;height:100%;inset:0;display:block;outline-offset:-3px}
+#canvas.draw{touch-action:none;cursor:crosshair}
+#empty{position:absolute;inset:0;display:grid;place-items:center;align-content:center;pointer-events:none;background:radial-gradient(#e6e7ef 1px,transparent 1.35px) 0 0/24px 24px;text-align:center}
+#empty svg{width:39%;max-height:30vh;overflow:visible}
+#empty strong{display:block;max-width:90%;font-size:clamp(20px,2.7vw,32px);line-height:1.2}
+#empty small{margin-top:4px;color:#656579;font-size:clamp(13px,1.4vw,17px);max-width:90%}
+.pencil{animation:hover 2.75s ease-in-out infinite;transform-origin:55% 51%}
+@keyframes hover{0%,100%{transform:translateY(-4px) rotate(2deg)}50%{transform:translateY(3px) rotate(-3deg)}}
+.tray{position:relative;justify-content:space-between;gap:8px;min-height:82px;padding:12px 15px;border-top:2px solid var(--ink)}
+#tools,#paints{width:49%;justify-content:space-between;gap:1px}
+.tool{width:12%;height:42px;justify-content:center;border-radius:11px;position:relative;flex:1}
+.tool svg,.solve svg,.item svg.icon,.peeps h2 svg{width:25px;height:25px;flex:none}
+.tool:hover{background:#ede7db}
+.tool.on{background:var(--ink);color:white}
+.tool.on:hover{background:#373757}
+.tool:disabled{opacity:.33}
+.tool.dot::before{content:'';height:clamp(26px,2.4vw,34px);aspect-ratio:1;border:2px solid var(--ink);background:var(--paint);border-radius:50%;box-shadow:inset 1px 2px #ffffff57,0 2px #202039}
+.tool.dot.on{background:transparent;transform:translateY(-5px)}
+.tool.dot.on svg{position:absolute;width:20px;height:20px;color:var(--check)}
+.tool.dot:not(.on) svg{display:none}
+.dot:hover{background:transparent;translate:0 -2px}
+#brush{background:var(--ink);display:block;border-radius:50%;width:var(--size);height:var(--size)}
+#brush.fill{border-radius:4px;transform:rotate(45deg);width:18px;height:18px;background:var(--paint);border:2px solid var(--ink)}
+.divide{height:38px;width:2px;background:#22203933;flex:none}
+aside{min-width:0;display:grid;gap:24px}
+.peeps{padding:12px 15px 10px;min-width:0}
+.peeps h2{margin:0;padding:3px 4px 13px;gap:8px;font-size:22px}
+.peeps h2 span{margin-left:auto;color:#656579;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#seats{display:grid}
+.item{position:relative;border-top:1.5px dashed #2c264047;min-height:58px;gap:9px;min-width:0;padding:7px 3px}
+.item .av{width:40px;height:40px}
+.item .caption{min-width:0}
+.caption strong{font-size:16px;display:flex;gap:4px;align-items:center}
+.caption strong em{font-size:10px;letter-spacing:.4px;background:#fbd162;padding:2px 5px;font-style:normal;border-radius:5px}
+.caption small{font-size:12px;font-weight:700;color:#666274;display:block;line-height:1.4}
+.caption small.correct{color:#08775a}
+.caption small.artist{color:#7f42b7}
+.points{margin-left:auto;gap:5px;flex:none;font-size:21px}
+.points span{font-size:13px;color:#08775a}
+.note{background:#94e8f1;border-radius:8px;padding:25px 19px 18px;margin:0 6px;rotate:2deg;box-shadow:3px 4px;font-size:16px;line-height:1.33}
+.note h3{margin:0 0 5px;font-size:20px;line-height:1.2}
+.note::before{content:'';position:absolute;width:36%;height:23px;top:-13px;left:32%;rotate:-6deg;background:repeating-linear-gradient(45deg,#fff4dae6 0px 6px,#f7ecd3e6 6px 11px);clip-path:polygon(0 0,100% 0,97% 25%,100% 50%,97% 75%,100% 100%,0 100%,3% 75%,0 50%,3% 25%)}
+.note p{margin:0}
+.note .marks{display:block;margin-top:9px;font-size:12px;letter-spacing:.04em}
+.solve{flex:1;min-width:0;gap:10px}
+.solve input,.solve button{height:50px;border:var(--edge);border-radius:14px;font-size:18px}
+.solve input{background:#fff;padding:0 14px;min-width:0;flex:1;user-select:text;color:var(--ink)}
+.solve button{font-size:20px;padding:0 18px;background:var(--mint);box-shadow:0 3px;gap:6px}
+input:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid #5350cc}
+#hintline{text-align:center;font-size:14px;color:#716a77;font-weight:800}
+#entry{flex:1;min-width:0}
+#entry #hintline{display:none}
+.answer{flex:1;min-width:0;justify-content:center;gap:8px;flex-direction:column;font-size:clamp(14px,1.7vw,20px);text-align:center}
+.answer strong{font-size:clamp(20px,2vw,26px);max-width:100%}
+.answer small{max-width:100%;color:#666274}
+#alert{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:8px 18px;background:var(--ink);color:white;font-size:15px;border-radius:24px;max-width:94%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;pointer-events:none;z-index:2}
+#alert:empty{display:none}
+@media(min-width:851px) and (max-height:815px){
+ #desk{width:min(100%,max(805px,150vh - 130px))}
+ header{margin-bottom:18px}.strip{height:69px}.tray{min-height:72px}.item{min-height:52px}.item .av{width:35px;height:35px}
+}
+@media(min-width:851px) and (max-width:1030px),(min-width:851px) and (max-height:710px){
+ main{grid-template-columns:minmax(0,1fr) 216px;gap:16px}
+ .tray{padding:10px 8px}.tool.dot::before{height:25px}.tool svg{width:21px;height:21px}.peeps{padding:10px}
+ .note{font-size:14px;padding:20px 13px 13px}.strip .eyebrow{left:10px}.strip .hint{right:10px}
+ .strip .eyebrow svg,.strip .hint svg{display:none}.word{font-size:24px}.word.mask{font-size:20px}
+}
+@media(min-width:851px) and (max-height:710px){
+ #game{padding-top:8px;padding-bottom:12px}
+ .brand{font-size:32px}.strip{height:59px}.tray{min-height:60px;padding-block:7px}
+ .item{min-height:45px;padding:4px 2px}.item .av{width:32px;height:32px}.note{margin:0 3px}
+}
+@media(max-width:850px){
+ #game{padding:14px 15px 25px}
+ #desk{width:min(100%,max(460px,87vh - 160px));margin:4px auto}
+ main{display:flex;flex-direction:column;align-items:stretch;gap:19px}
+ header{margin:0 0 22px}
+ .brand{font-size:clamp(25px,7.3vw,36px);gap:1px}
+ .rounds{gap:8px}.pill,.help{height:36px;border-width:2.5px;box-shadow:0 2px}.help{width:36px}
+ .pill{font-size:14px;padding:0 10px}
+ .strip{height:62px;padding:6px 8px 0}
+ .strip .eyebrow,.strip .hint{font-size:10px;letter-spacing:.4px}
+ .strip .eyebrow{left:10px}.strip .eyebrow b{font-size:11px}.strip .hint{right:10px}
+ .word{font-size:clamp(18px,4.9vw,26px)}.word.mask{font-size:clamp(16px,4.4vw,22px);letter-spacing:1px}
+ .tray{min-height:80px;padding:8px;flex-wrap:wrap;gap:5px}
+ #tools,#paints{width:100%;gap:2px}.divide{display:none}
+ .tool{height:39px}.tool svg{width:23px;height:23px}.tool.dot::before{height:29px}
+ .rings{gap:8px;top:-10px}.rings i{width:9px;height:19px;border-width:2.5px}
+ #empty svg{width:39%}
+ .peeps{padding:9px 12px 4px}
+ .peeps h2{font-size:18px;padding:2px 2px 8px}
+ .peeps h2 svg{width:22px;height:22px}
+ #seats{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:15px}
+ .item{padding:5px 0;gap:5px;min-height:49px}
+ .item .av{width:32px;height:32px}
+ .caption strong{font-size:14px}.caption small{font-size:11px}.caption strong em{font-size:9px;padding:1px 3px}
+ .points{font-size:17px;gap:2px;flex-direction:column-reverse}.points span{font-size:10px}
+ .note{font-size:14px;rotate:-1deg;padding:15px;margin:0 10px}.note h3{font-size:17px}.note .marks{margin-top:4px}
+ .solve input,.solve button{height:46px;padding:0 10px;font-size:16px}.solve button svg{width:18px;height:18px}
+ #entry #hintline{display:block;margin-top:8px;font-size:13px}
+ .answer{gap:4px}
+ article#pad,.peeps{box-shadow:3px 4px;border-radius:17px}
+}
+@media(max-width:530px){.strip svg{display:none}.strip{height:56px}.pill{font-size:12px}.eyebrow span{max-width:15vw}.strip .hint{max-width:18%;text-align:right}.word{max-width:58%}}
+@media(max-width:370px){.brand svg{display:none}#game{padding-inline:10px}.strip .eyebrow b,.strip .hint{font-size:9px}.item .av{width:26px;height:26px}.tool.dot::before{height:25px}.caption strong em{display:none}.word.mask{font-size:14px}.word{font-size:16px}}
+ .note,.note p,.answer{overflow-wrap:anywhere}#empty{grid-template-columns:minmax(0,1fr)}@media(max-width:370px){.caption strong em{display:block;padding:1px;font-size:8px}}</style>
+</head>
+<body>
+<div id="game">
+<svg id="wall" viewBox="0 0 1280 820" preserveAspectRatio="xMidYMid slice" fill="none" stroke="#ee9a22" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity=".68" aria-hidden="true">
+ <path d="M-14 80Q52 43 53 92T-5 89Q-16 54 76 10M13 351l43-18-24-29 40-16-15-31 27-16M-50 590q120-137 90 24t65 49M1190 55l18-49 14 45 44 13-45 11-17 45-9-45-41-12Z"/>
+ <path d="M1246 236q51 27 4 66t-7-25q22-41 62-28M1185 706l17 52 30-37 16 46 27-34M348 840Q430 740 500 827M12 744l54 24-40 34M1249 448l16 42 47 6-42 18 5 41-24-37-47 4 34-34Z"/>
+</svg>
+<div id="desk">
+ <header>
+   <div class="brand">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#202039" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 55q36 10 46-3t-20 1" stroke-width="5"/>
+      <g transform="rotate(39 34 30)"><rect x="23" y="2" width="22" height="41" rx="6" fill="#ff776d"/>
+       <path d="M23 15h22v28L34 60 23 43Z" fill="#ffefd0"/><path d="M23 16h22v27l-6-4-6 5-5-5-5 4Z" fill="#52dfb5"/>
+       <path d="M23 12h22v6H23Z" fill="#fff"/><path d="M29 23v11" stroke="white" stroke-width="2.5"/><path d="M30 54h8l-4 6Z" fill="#202039"/>
+      </g>
+      <path d="M5 15h12M11 9v12M52 35h9M56 30v10" stroke-width="3.5"/>
+    </svg><div>Sketch<span>code</span></div>
+   </div>
+   <div class="rounds"><div class="pill" id="round"></div><div id="help"></div></div>
+ </header>
+ <main>
+   <article id="pad">
+    <div class="rings"><i></i><i></i><i></i></div><div class="rings right"><i></i><i></i><i></i></div>
+    <div class="strip" aria-live="polite">
+      <div class="eyebrow" id="role"></div>
+      <div class="word heavy" id="word"></div><div class="hint" id="reward"></div>
+    </div>
+    <div class="sheet">
+      <canvas id="canvas" width="1200" height="800" aria-label="Shared drawing"></canvas>
+      <div id="empty">
+        <svg viewBox="0 0 260 164" fill="none" stroke="#202039" stroke-linejoin="round" stroke-linecap="round" stroke-width="4" aria-hidden="true">
+          <path d="M50 139Q128 109 76 101T44 125Q63 142 125 131T206 142" stroke="#60e3bc" stroke-width="9"/>
+          <path d="M58 40l6 16 16 5-16 5-6 17-6-17-16-5 16-5Z" fill="#ffcb38"/>
+          <path d="M214 88l4 10 10 3-10 4-4 10-3-10-11-4 11-3Z" fill="#ff867d" stroke-width="3"/>
+          <path d="M198 40l16-8m-12 24 23 2m-29 11 12 7" stroke-width="4"/>
+          <g class="pencil">
+           <path d="M122 67Q72 76 98 90m41 1q14 30 37 13" stroke-width="4"/>
+           <path d="M155 112q7-5 18-8m-17 5q18 17 23 2t-5-10" fill="white"/>
+           <g transform="rotate(38 138 77)" stroke-width="5">
+            <rect x="112" y="-4" width="52" height="59" rx="14" fill="#ff8174"/>
+            <path d="M121 12q2-9 12-8" stroke="white" stroke-width="4"/>
+            <path d="M112 25h52v77l-26 46-26-46Z" fill="#ffe4c1"/>
+            <path d="M112 25h52v77l-11-7-14 9-14-9-13 7Z" fill="#ffcb3d"/>
+            <path d="M154 28h7v68l-10-5Z" stroke="none" fill="#ff9c39"/>
+            <path d="M110 19h56v14h-56Z" fill="#79e2c5"/>
+            <path d="M119 42v45" stroke="#ffef83" stroke-width="4"/>
+            <path d="M129 132h18l-9 16Z" fill="#202039"/>
+           </g>
+           <path d="M126 60v5m20 4v6" stroke-width="6"/>
+           <path d="M124 74l11 5q-12 12-11-5Z" fill="#202039" stroke-width="3"/>
+           <path d="M114 64l4 2m23 17 4 2" stroke="#ff8271" stroke-width="5"/>
+          </g>
+        </svg>
+        <strong class="heavy clip" id="lead"></strong><small id="sub"></small>
+      </div>
+      <div id="alert" role="status"></div>
+    </div>
+    <div class="tray">
+      <div class="group" id="tools"></div><div class="divide" id="divide"></div>
+      <div class="group" id="paints"></div>
+      <div id="entry" hidden>
+        <div class="solve" role="group" aria-label="Guess the drawing">
+          <input id="guess" autocomplete="off" maxlength="32" placeholder="What's your guess?" aria-label="Your guess" enterkeyhint="send" autocapitalize="none" spellcheck="false">
+          <button class="heavy" id="send" type="button">Guess</button>
+        </div>
+        <div id="hintline"></div>
+      </div>
+      <div class="answer" id="status" role="status" hidden></div>
+    </div>
+   </article>
+   <aside>
+    <section class="peeps"><h2 class="heavy" id="title"></h2><div id="seats"></div></section>
+    <section class="note" id="note"></section>
+   </aside>
+ </main>
+</div></div>
+<script>
+(function() {
+"use strict";
+const el = id => document.getElementById(id);
+const escape = Arcade.escape;
+const canvas = el("canvas");
+const ctx = canvas.getContext("2d");
+ctx.scale(2,2);
+const colors = {
+  black:"#202039", red:"#ff4d53", orange:"#ff8c2f", yellow:"#ffda27",
+  green:"#18bd73", blue:"#2e8afa", purple:"#a367ed", white:"#ffffff"
+};
+const shapes = ["pen","line","oval","box","triangle","eraser"];
+const keys = "plobte";
+const icons = {
+  pen:'<path d="M4 16 16 4q4-3 5 3L9 19l-6 2ZM14 6l5 5M4 16l5 3"/>',
+  line:'<path d="M4 20 20 4"/><circle cx="5" cy="19" r="2" fill="currentColor"/><circle cx="19" cy="5" r="2" fill="currentColor"/>',
+  oval:'<circle cx="12" cy="12" r="8.7"/>',
+  box:'<rect x="4" y="4" width="16" height="16" rx="1"/>',
+  triangle:'<path d="M12 3 22 20H2Z"/>',
+  eraser:'<path d="M10 20H7l-5-5L14 3l7 7ZM7 10l7 7m-6 3h13"/>',
+  undo:'<path d="M10 4 4 10l6 6M4 10h11q8 0 5 8-2 3-7 2"/>',
+  star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffce41"/>',
+  send:'<path d="M3 12h18m-8-8 8 8-8 8"/>',
+  check:'<path d="M4 12l5 5L20 6" stroke-width="3.5"/>',
+  trophy:'<path d="M6 3h12v5c0 9-12 9-12 0ZM12 15v5m-4 1h8M6 5H2q0 7 6 7m10-7h4q0 7-6 7" fill="#ffcc40"/>',
+  eye:'<path d="M1 12q11-16 22 0-11 16-22 0Z"/><circle cx="12" cy="12" r="3"/>',
+  guess:'<path d="M7 4Q4 5 4 9M8 8c0-7 11-7 11 0q0 3-4 4t-3 3m0 5v.2"/>'
+};
+const icon = name => '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + "</svg>";
+let live, api, tool = "pen", color = "black", size = 1;
+let queue = [], flight = null, gesture = null, pendingWord = null;
+let cursor = [300,200], keyboard = false, alertTimer;
+const sizes = [4,9,18,32,0];
+const closed = () => ["oval","box","triangle"].includes(tool);
+const width = () => tool === "eraser" ? 36 : (sizes[size] || (closed() ? 0 : 9));
+const index = name => live.actions.findIndex(d => d.type === name);
+const has = name => index(name) >= 0;
+const interactive = () => has("draw") || has("undo");
+const field = el("guess");
+const button = el("send");
+const plural = n => n === 1 ? "guess" : "guesses";
+const label = (node, text) => {
+  node.setAttribute("aria-label",text);
+  node.title = text;
+};
+el("help").innerHTML = Arcade.help;
+button.innerHTML += icon("send");
+el("tools").innerHTML = shapes.map((name,i) =>
+  '<button class="tool" data-tool="'+name+'" title="'+name+' ('+keys[i].toUpperCase()+')" aria-label="'+name+'">'+icon(name)+'</button>'
+).join("") + '<button class="tool" id="width"><span id="brush"></span></button><button class="tool" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">'+icon("undo")+'</button>';
+el("paints").innerHTML = Object.entries(colors).map(([c,tint],i) =>
+  '<button class="tool dot" data-color="'+c+'" aria-label="'+c+'" title="'+c+' ('+(i+1)+')" style="--paint:'+tint+';--check:'+ (["yellow","white","orange"].includes(c) ? "#202039" : "#fff")+'">'+icon("check")+'</button>'
+).join("");
+
+function notify(message) {
+  clearTimeout(alertTimer);
+  el("alert").textContent = message;
+  if (message) alertTimer = setTimeout(() => {el("alert").textContent = "";}, 1900);
+}
+
+function updateTools() {
+  document.querySelectorAll("[data-tool],[data-color]").forEach(node => {
+    const selected = node.dataset.tool === tool || (tool !== "eraser" && node.dataset.color === color);
+    node.classList.toggle("on",selected);
+    node.setAttribute("aria-pressed",String(selected));
+  });
+  el("brush").style.setProperty("--size",Math.round(4 + width()*.6) + "px");
+  el("brush").style.setProperty("--paint",colors[color]);
+  el("brush").classList.toggle("fill",!width());
+  label(el("width"), (width() ? "Width " + width() : "Solid fill") + " · Cycle size" + (closed() ? " or fill" : "") + " (S)");
+  el("width").disabled = tool === "eraser";
+  el("undo").disabled = !interactive() || !optimistic().length;
+}
+
+function chooseTool(next) {
+  tool = next;
+  if (!closed() && size === 4) size = 1;
+  updateTools();
+  paint();
+  playgent.sound("ui.tap");
+}
+
+function cycleSize() {
+  if (tool === "eraser") return;
+  size = (size+1) % (closed() ? 5 : 4);
+  updateTools();
+  notify(!width() ? "Solid fill" : width() + " px");
+  playgent.sound("ui.tick");
+}
+
+function chooseColor(next) {
+  color = next;
+  if (tool === "eraser") tool = "pen";
+  updateTools();
+  paint();
+  playgent.sound("ui.tick");
+}
+
+// Chrome can omit a compatibility click when a tap immediately follows a
+// canvas stroke. Activate a completed touch here and consume only its click.
+const tray = document.querySelector(".tray");
+let touching = null, tapped = null;
+tray.addEventListener("pointerdown", event => {
+  if (!event.isPrimary) return;
+  tapped = null;
+  const node = event.target.closest("button.tool");
+  touching = event.pointerType === "touch" && node && !node.disabled
+    ? {node, id:event.pointerId} : null;
+});
+tray.addEventListener("pointercancel", event => {
+  if (touching?.id === event.pointerId) touching = null;
+});
+tray.addEventListener("pointerup", event => {
+  if (touching?.id !== event.pointerId) return;
+  const {node} = touching;
+  touching = null;
+  const target = document.elementFromPoint(event.clientX,event.clientY);
+  if (!node.contains(target) || node.disabled || !interactive()) return;
+  tapped = {node, id:event.pointerId};
+  node.click();
+});
+tray.addEventListener("click", event => {
+  if (event.detail && tapped?.node.contains(event.target) &&
+      (event.pointerId === tapped.id || event.sourceCapabilities?.firesTouchEvents)) {
+    tapped = null;
+    event.stopPropagation();
+  }
+}, true);
+
+function draw(mark) {
+  const {shape, width, color, pts} = mark;
+  const [x,y,u,v] = pts;
+  ctx.lineJoin = ctx.lineCap = "round";
+  ctx.strokeStyle = ctx.fillStyle = colors[color];
+  ctx.lineWidth = width || 1;
+  ctx.beginPath();
+  if (shape === "box") ctx.rect(x,y,u-x,v-y);
+  else if (shape === "oval") ctx.ellipse((x+u)/2,(y+v)/2,Math.abs(x-u)/2,Math.abs(y-v)/2,0,0,Math.PI*2);
+  else {
+    ctx.moveTo(x,y);
+    for (let k=2; k<pts.length; k+=2) ctx.lineTo(pts[k],pts[k+1]);
+    if (shape === "poly") ctx.closePath();
+    else if (pts.length === 4 && x === u && y === v) {
+      ctx.arc(x,y,width/2,0,Math.PI*2);
+      ctx.fill();
+      return;
+    }
+  }
+  if (width) ctx.stroke();
+  else ctx.fill("evenodd");
+}
+
+function optimistic() {
+  const ink = live.v.ink.slice();
+  for (const item of queue) {
+    if (item === null) ink.pop();
+    else ink.push(item);
+  }
+  return ink;
+}
+function paint() {
+  const ink = optimistic();
+  ctx.clearRect(0,0,600,400);
+  ink.forEach(draw);
+  if (gesture) draw(gesture.mark);
+  el("empty").hidden = !!ink.length || !!gesture || keyboard;
+  if (keyboard) {
+    const [x,y] = cursor;
+    ctx.save();
+    ctx.beginPath();
+    for (const d of [-1,1]) {
+      ctx.moveTo(x,y+4*d);ctx.lineTo(x,y+17*d);
+      ctx.moveTo(x+4*d,y);ctx.lineTo(x+17*d,y);
+    }
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "white";
+    ctx.stroke();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#25223e";
+    ctx.stroke();
+    ctx.fillStyle = "#eb446a";
+    ctx.beginPath();
+    ctx.arc(x,y,3,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+function encode(mark) {
+  return [mark.shape,mark.color,mark.width,...mark.pts].join(" ");
+}
+// One request in flight. New strokes stay visible until the artist's revision
+// changes, regardless of other players' guesses or the hint transition.
+function sendInk() {
+  if (!queue.length || flight) return;
+  const undo = queue[0] === null;
+  const action = index(undo ? "undo" : "draw");
+  if (action < 0) {
+    queue = [];
+    paint();
+    notify("No more edits available");
+    return;
+  }
+  let count = 1;
+  let ink = undo ? "" : encode(queue[0]);
+  while (!undo && count < 12 && queue[count]) {
+    const next = ink + ";" + encode(queue[count]);
+    if (next.length > 1000) break;
+    ink = next;
+    count++;
+  }
+  flight = {count, revision: live.v.revision};
+  api.submit(action,undo ? undefined : {ink});
+}
+function commit(mark) {
+  queue.push(mark);
+  paint();
+  updateTools();
+  sendInk();
+}
+function undoMark() {
+  if (gesture) {
+    gesture = null;
+    paint();
+    return;
+  }
+  if (!interactive() || !optimistic().length) return;
+  commit(null);
+  playgent.sound("ui.back");
+}
+// Retain corners rather than every nth mouse event. Always keep endpoints.
+function simplify(flat) {
+  if (flat.length <= 4) return flat;
+  const kept = [0,flat.length - 2];
+  while (kept.length < 48) {
+    let distance = 1.6, candidate = -1, place = 0;
+    for (let k=1; k<kept.length; k++) {
+      const a = kept[k-1], b = kept[k];
+      const dx = flat[b] - flat[a], dy = flat[b+1] - flat[a+1];
+      const norm = dx*dx + dy*dy;
+      for (let i=a+2; i<b; i+=2) {
+        const x = flat[i] - flat[a], y = flat[i+1] - flat[a+1];
+        const t = norm ? Math.min(1,Math.max(0,(x*dx+y*dy)/norm)) : 0;
+        const error = (x-t*dx)**2 + (y-t*dy)**2;
+        if (error > distance) {candidate = i;distance = error;place = k;}
+      }
+    }
+    if (candidate < 0) break;
+    kept.splice(place,0,candidate);
+  }
+  return kept.flatMap(i => [flat[i],flat[i+1]]);
+}
+function beginStroke(start, source) {
+  if (!has("draw") || optimistic().length >= live.v.capacity) {
+    notify("Out of ink! Undo a mark.");
+    return;
+  }
+  const shape = closed() ? (tool === "triangle" ? "poly" : tool) : "line";
+  gesture = {source, tool, start, trail:[...start], mark: {
+    shape, color:tool === "eraser" ? "white" : color, width:width(), pts:[...start,...start]
+  }};
+  moveStroke(start);
+}
+function moveStroke(end) {
+  if (!gesture) return;
+  const {tool, start, trail, mark} = gesture;
+  const [x,y] = start, [u,v] = end;
+  if (tool === "pen" || tool === "eraser") {
+    if (trail.at(-2) !== u || trail.at(-1) !== v) {
+      trail.push(u,v);
+      if (trail.length > 1024) trail.splice(0,trail.length,...simplify(trail));
+    }
+    mark.pts = trail.length === 2 ? [x,y,x,y] : trail;
+  } else if (tool === "triangle") mark.pts = [Math.round((x+u)/2),y,x,v,u,v];
+  else mark.pts = [x,y,u,v];
+  paint();
+}
+function finishStroke() {
+  if (!gesture) return;
+  const {mark} = gesture;
+  gesture = null;
+  const [x,y,u,v] = mark.pts;
+  if (mark.shape !== "line" && (x === u || y === v)) {
+    paint();
+    notify("Drag across the paper to size a shape");
+    return;
+  }
+  if (mark.shape === "line") mark.pts = simplify(mark.pts);
+  commit(mark);
+}
+const clamp = (x,max) => Math.min(max, Math.max(0,Math.round(x)));
+function local(event) {
+  const r = canvas.getBoundingClientRect();
+  return [clamp((event.clientX-r.left)*600/r.width,600),clamp((event.clientY-r.top)*400/r.height,400)];
+}
+canvas.addEventListener("pointerdown",e => {
+  if (!interactive() || gesture || e.button !== 0) return;
+  e.preventDefault();
+  keyboard = false;
+  canvas.setPointerCapture(e.pointerId);
+  cursor = local(e);
+  beginStroke(cursor,e.pointerId);
+});
+canvas.addEventListener("pointermove",e => {
+  if (gesture && gesture.source === e.pointerId) moveStroke(local(e));
+});
+canvas.addEventListener("pointerup",e => {
+  if (!gesture || gesture.source !== e.pointerId) return;
+  cursor = local(e);
+  moveStroke(cursor);
+  finishStroke();
+});
+canvas.addEventListener("lostpointercapture",e => {
+  if (gesture && gesture.source === e.pointerId) {gesture = null;paint();}
+});
+canvas.addEventListener("focus",() => {
+  if (interactive()) {keyboard = true; paint(); notify("Arrows move · Space starts and stops");}
+});
+canvas.addEventListener("blur",() => {
+  if (gesture && gesture.source === "keys") gesture = null;
+  keyboard = false;
+  paint();
+});
+const arrows = {ArrowDown:[0,1],ArrowUp:[0,-1],ArrowRight:[1,0],ArrowLeft:[-1,0]};
+document.addEventListener("keydown",e => {
+  if (!live || !interactive() || document.querySelector("dialog[open]") || e.isComposing || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && key === "z") {
+    e.preventDefault();
+    if (!e.repeat) undoMark();
+    return;
+  }
+  const delta = arrows[e.key];
+  if (delta || (document.activeElement === canvas && [" ","Enter","Escape"].includes(e.key))) {
+    e.preventDefault();
+    if (gesture && gesture.source !== "keys") return;
+    canvas.focus({preventScroll:true});
+    keyboard = true;
+    if (delta) {
+      const step = e.shiftKey ? 35 : e.ctrlKey ? 1 : 8;
+      cursor = [clamp(cursor[0]+delta[0]*step,600),clamp(cursor[1]+delta[1]*step,400)];
+      if (gesture) moveStroke(cursor);
+      else paint();
+    } else if (!e.repeat) {
+      if (e.key === "Escape") {gesture = null;paint();}
+      else if (gesture) finishStroke();
+      else beginStroke(cursor,"keys");
+    }
+    label(canvas,"Drawing cursor " + cursor.join(", ") + ". Arrow keys move. Space starts and stops.");
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.repeat || gesture) return;
+  if (key === "f" && closed()) {size = size === 4 ? 0 : 3;cycleSize();} else if (key === "s") cycleSize();
+  else if (key.length === 1 && keys.includes(key)) chooseTool(shapes[keys.indexOf(key)]);
+  else if (/^[1-8]$/.test(key)) chooseColor(Object.keys(colors)[Number(key)-1]);
+});
+function submitWord() {
+  if (!has("guess") || pendingWord) return;
+  const word = field.value.trim();
+  if (!/^[A-Za-z '-]{1,32}$/.test(word) || !/[A-Za-z]/.test(word)) {
+    notify("Use letters, spaces, apostrophes or hyphens");
+    field.focus();
+    return;
+  }
+  const normalize = text => text.toLowerCase().replace(/[^a-z]/g,"");
+  if (live.v.misses.some(previous => normalize(previous) === normalize(word))) {
+    notify("Already guessed. Try another word.");
+    field.select();
+    return;
+  }
+  pendingWord = {word,misses:live.v.misses.length};
+  field.value = "";
+  button.disabled = true;
+  api.submit(index("guess"),{word});
+}
+
+field.addEventListener("keydown",e => {
+  if (e.key !== "Enter") return;
+  if (e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  if (!e.repeat) submitWord();
+});
+if (typeof playgent.onActionRejected === "function") {
+  playgent.onActionRejected(() => {
+    if (pendingWord && !field.value) field.value = pendingWord.word;
+    pendingWord = null;
+    queue = [];
+    flight = null;
+    button.disabled = !has("guess");
+    paint();
+    updateTools();
+    notify("Move declined. Try again.");
+  });
+}
+function scoreboard(v) {
+  const over = v.phase === "over";
+  const alpha = over ? "Final scores" : "Players";
+  el("title").innerHTML = icon("trophy") + alpha + '<span>Pts</span>';
+  const seats = v.players.map((p,i) => ({...p,i}));
+  if (over) seats.sort((a,b) => b.points-a.points);
+  el("seats").innerHTML = seats.map(p => {
+    const artist = p.i === v.artist;
+    const detail = over ? (p.points === seats[0].points ? (seats.at(-1).points === p.points ? "Tied" : "Winner") : "")
+      : artist ? "Drawing" : p.gain ? "Solved!" : p.out ? "Out of tries"
+      : p.lastGuess ? "“"+p.lastGuess+"”" : v.phase === "reveal" ? "Missed" : "Guessing";
+    return '<div class="item" id="seat-'+p.i+'">' + Arcade.face(p.i) +
+      '<div class="caption"><strong><span class="clip">'+escape(p.name)+'</span>'+
+      (p.i===v.me ? "<em>YOU</em>" : "")+'</strong><small class="clip '+
+      (artist && !over ? "artist" : p.gain || detail==="Winner" ? "correct" : "")+'">'+escape(detail)+
+      '</small></div><div class="points heavy">'+ (p.gain ? '<span>+'+p.gain+'</span>' : "")+p.points+'</div></div>';
+  }).join("");
+}
+function note(v, heading, body, extra) {
+  el("note").innerHTML = '<h3 class="heavy">'+escape(heading)+'</h3><p>'+escape(body)+'</p>'+
+    (extra ? '<span class="marks">'+escape(extra)+'</span>' : "");
+}
+function showStatus(title, detail) {
+  el("status").innerHTML = '<strong class="heavy clip">'+escape(title)+'</strong><small class="clip">'+escape(detail)+'</small>';
+}
+function actionLabel(node,type) {
+  const i = index(type);
+  if (i >= 0) {
+    node.dataset.actionIdx = String(i);
+    node.dataset.actionType = type;
+  } else {
+    delete node.dataset.actionIdx;
+    delete node.dataset.actionType;
+  }
+}
+function hud() {
+  const v = live.v;
+  const artist = v.me === v.artist;
+  const over = v.phase === "over";
+  const reveal = over || v.phase === "reveal";
+  const spec = v.me < 0;
+  const solved = !spec && !artist && !!v.players[v.me].gain;
+  const hint = v.phase === "hint";
+  const showForm = !spec && !artist && !reveal && !solved && v.remaining > 0;
+  const credit = v.players.length === 2 ? 8 : 4;
+  const prize = (hint ? 5 : 8) + (v.misses.length ? 0 : 2);
+  const artistName = v.players[v.artist].name;
+  const role = reveal ? "Answer" : spec ? "Watch" : artist ? "Draw" : solved ? "Solved" : "Guess";
+  const glyph = reveal || solved ? "check" : artist ? "pen" : "eye";
+  el("round").innerHTML = over ? "Final" : 'Round '+v.round+' <span>/ '+v.total+'</span>';
+  el("word").textContent = v.word || v.hint;
+  el("word").classList.toggle("mask",!v.word);
+  el("role").innerHTML = icon(glyph)+'<b>'+role+'</b>';
+  el("reward").innerHTML = (reveal || hint) ? escape(v.category)
+    : solved ? icon("star")+"+"+v.players[v.me].gain+" pts"
+    : spec ? "Live" : icon("star")+"+"+(artist ? credit : prize)+(artist ? " each" : " pts");
+  el("lead").textContent = reveal ? "Blank page!" : artist ? "Draw here" : artistName + " is drawing";
+  el("sub").textContent = reveal ? "No marks made" : artist ? "Drag to sketch · No writing or numbers" : "Guess when the first mark lands";
+  ["tools","paints","divide"].forEach(id => {el(id).hidden = !interactive();});
+  el("entry").hidden = !showForm;
+  el("status").hidden = interactive() || showForm;
+  canvas.classList.toggle("draw",interactive());
+  canvas.tabIndex = interactive() ? 0 : -1;
+  actionLabel(canvas,"draw");
+  actionLabel(el("undo"),"undo");
+  actionLabel(button,"guess");
+  if (!keyboard) label(canvas, interactive() ? "Draw here. Arrows move, Space starts and stops." : "Picture by "+artistName);
+  button.disabled = !has("guess") || !!pendingWord;
+  field.placeholder = has("guess") ? "What's your guess?" : "Waiting for ink…";
+  if (reveal) {
+    if (over) {
+      const best = Math.max(...v.players.map(p => p.points));
+      const top = v.players.filter(p => p.points === best);
+      const all = top.length === v.players.length;
+      showStatus(all ? "It's a tie!" : top.length > 1 ? "Shared victory!" : top[0].name+" wins!",
+        best + " points · "+(all ? "Everyone tied" : top.map(p=>p.name).join(", ")));
+      note(v,"That's a wrap!",artistName+" drew the last picture. The scoreboard includes the final round.");
+    } else {
+      const count = v.players.filter((p,i) => i !== v.artist && p.gain).length;
+      const next = v.players[v.round % v.players.length].name;
+      const personal = v.players[v.me]?.gain;
+      showStatus(personal ? "+"+personal+" points!" : count ? count+" solved!" : "A tricky one!", "Up next · "+next);
+      note(v, count === v.players.length-1 ? "Perfect picture!" : "Pencils down",count+" of "+(v.players.length-1)+" solved "+artistName+"’s sketch.");
+    }
+  } else if (artist) {
+    if (!interactive()) showStatus("Pens down!","Watch the guesses.");
+    note(v,hint ? "Clue revealed!" : "Drawing tips",
+      hint ? "They know the category and first letter. Add a detail that gives it away."
+      : "Start with the outline. To fill a shape, select it and tap the size dot until it turns into a diamond.",
+      v.markCount+" / "+v.capacity+" marks  ·  Arrows + Space");
+  } else if (spec) {
+    showStatus(artistName+" is drawing", "Watching · "+v.markCount+" marks");
+    note(v,"Can you tell?",hint ? "The category is "+v.category+". Use the first letter to narrow it down." : "A category and first letter appear after 38 seconds.");
+  } else if (solved) {
+    showStatus("You got it! +"+v.players[v.me].gain, "Keep the answer secret");
+    note(v,"Nice eye!","Watch "+artistName+" finish the picture. The round ends when everyone has solved or run out of guesses.");
+  } else if (!v.remaining) {
+    showStatus("Out of guesses","The reveal is coming up");
+    note(v,"Your guesses",v.misses.join(", "));
+  } else {
+    const last = v.misses.at(-1);
+    const attempts = v.remaining+" "+plural(v.remaining)+" left";
+    const tip = last ? "“"+last+"” missed. Try a new angle." :
+      "Solve on your first try for 2 bonus points. Spelling counts, spaces don't.";
+    el("hintline").textContent = attempts+" · +"+prize+" points";
+    note(v,hint ? "Clue · "+v.category : attempts,tip, hint ? attempts+" · +"+prize+" points" : "Hint after 38 seconds");
+  }
+  scoreboard(v);
+  updateTools();
+}
+function render(m,helpers) {
+  const v = m.v;
+  const fresh = !live || live.v.me !== v.me || live.v.round !== v.round ||
+    live.v.serial > v.serial || live.ctx.myId !== m.ctx.myId;
+  live = m; api = helpers;
+  if (fresh || v.phase === "over" || v.phase === "reveal") {
+    queue = [];
+    gesture = null;
+    flight = null;
+    pendingWord = null;
+    keyboard = false;
+    cursor = [300,200];
+    field.value = "";
+    notify("");
+    if (fresh) {
+      tool = "pen";
+      color = "black";
+      size = 1;
+    }
+  } else {
+    if (flight && flight.revision !== v.revision) {
+      queue.splice(0,flight.count);
+      flight = null;
+    }
+    if (pendingWord && (v.misses.length !== pendingWord.misses || !has("guess"))) pendingWord = null;
+  }
+  hud();
+  paint();
+  sendInk();
+  if (!m.step) return;
+  const prev = m.prev;
+  const gain = (v.players[v.me]?.points || 0) - (prev.players[v.me]?.points || 0);
+  if (gain) {
+    api.burst(el("seat-"+v.me),"+"+gain);
+    if (v.phase !== "over") playgent.sound("positive.sparkle");
+  } else if (v.phase !== prev.phase && (v.phase === "reveal" || v.phase === "hint")) {
+    playgent.sound("info.reveal");
+    api.pop("#word");
+    if (v.phase === "hint") notify("Clue · "+v.category+" · Starts with "+v.hint[0].toUpperCase());
+  } else if (v.round !== prev.round) {
+    api.pop("#pad");
+    playgent.sound("game.ready");
+  } else if (v.misses.length > prev.misses.length) {
+    notify("“"+v.misses.at(-1)+"” missed");
+    playgent.sound("negative.denied");
+    api.animate(field,[{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],150);
+  } else if (v.markCount > prev.markCount && v.me !== v.artist) {
+    playgent.sound("ui.tick");
+  }
+  v.players.forEach((p,i) => {
+    if (p.points > prev.players[i].points) api.pop("#seat-"+i+" .points");
+  });
+}
+Arcade.mount({
+  slug:"sketchcode", title:"How to play",
+  help:"<p><b>Draw the secret.</b> Drag on the paper. No letters, numbers or codes. Choose a shape and cycle the size dot to fill it. Undo removes one mark.</p>"+
+    "<p><b>Guess the picture.</b> You have 8 tries. Type an English word or phrase and press Enter. Spaces and case don’t matter. Repeat guesses cost nothing. Chat reopens at reveal.</p>"+
+    "<p><b>Race the hint.</b> Solve in the first 38 seconds for 8 points. The category and first letter then appear for 22 seconds. Solve then for 5. First try adds 2. The artist gets 4 per solve, or 8 in a pair.</p>"+
+    "<p>Everyone draws once, twice with 2–3 players. Highest total wins. Ties share first.</p>"+
+    "<p><b>Keyboard.</b> Arrows move. Hold Shift for big steps or Ctrl for fine ones. Space starts and finishes a mark. Esc cancels. Ctrl+Z undoes. P pen, L line, O oval, B box, T triangle, E eraser. S cycles size. F toggles fill. 1–8 choose colors.</p>",
+  render,
+  click(node) {
+    if (node === button) {submitWord();return true;}
+    if (node.dataset.tool) chooseTool(node.dataset.tool);
+    else if (node.dataset.color) chooseColor(node.dataset.color);
+    else if (node.id === "width") cycleSize();
+    else if (node.id === "undo") undoMark();
+    return true;
+  }
+});
+})();
+</script>
+</body></html>

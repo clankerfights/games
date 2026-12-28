@@ -3,6 +3,7 @@ var GameLogic = (function () {
   var ranks = ["9", "T", "J", "Q", "K", "A"];
   var suitNames = { S: "Spades", H: "Hearts", C: "Clubs", D: "Diamonds" };
   var mate = { S: "C", C: "S", D: "H", H: "D" };
+  var teams = ["Mint", "Coral"];
 
   function suit(card, trump) {
     return card === "J" + mate[trump] ? trump : card[1];
@@ -15,8 +16,12 @@ var GameLogic = (function () {
       ranks.indexOf(card[0])
     );
   }
-  function name(card) {
-    return (card[0] === "T" ? "10" : card[0]) + " of " + suitNames[card[1]];
+  function cardLabel(card, trump) {
+    if (suit(card, trump) !== trump) return card;
+    if (card === "J" + trump) return card + " • right bower";
+    if (card[0] === "J")
+      return card + " • left bower (" + suitNames[trump] + ")";
+    return card + " • trump";
   }
   function deal(s) {
     var deck = s.deals[s.hand - 1];
@@ -86,7 +91,10 @@ var GameLogic = (function () {
       if (following.length) cards = following;
     }
     return cards.map(function (c) {
-      return { decision: { type: s.phase, card: c }, label: name(c) };
+      return {
+        decision: { type: s.phase, card: c },
+        label: cardLabel(c, s.trump),
+      };
     });
   }
   function index(s, id) {
@@ -107,13 +115,16 @@ var GameLogic = (function () {
       })
     );
   }
-  function collect(s) {
-    var lead = suit(s.table[0].card, s.trump);
-    var high = s.table.reduce(function (a, b) {
-      return strength(b.card, s.trump, lead) > strength(a.card, s.trump, lead)
+  function highCard(table, trump) {
+    var lead = suit(table[0].card, trump);
+    return table.reduce(function (a, b) {
+      return strength(b.card, trump, lead) > strength(a.card, trump, lead)
         ? b
         : a;
     });
+  }
+  function collect(s) {
+    var high = highCard(s.table, s.trump);
     s.tricks[high.seat % 2]++;
     s.seat = high.seat;
     s.sweep = { winner: high.seat, cards: s.table };
@@ -174,6 +185,57 @@ var GameLogic = (function () {
     }
     return s;
   }
+  // Build the poll from the same filtered facts as the table, never from the deal.
+  function agentView(v) {
+    var poll = {
+      hand: v.hand,
+      phase: v.phase,
+      me: v.me,
+      seats: v.players.map(function (p) {
+        return p.name;
+      }),
+      cards: v.cards,
+      dealer: v.dealer,
+      up: v.up,
+      score: { Mint: v.score[0], Coral: v.score[1] },
+      tricks: { Mint: v.tricks[0], Coral: v.tricks[1] },
+    };
+    if (v.me >= 0) {
+      poll.team = teams[v.me % 2];
+      poll.partner = (v.me + 2) % 4;
+    }
+    if (v.hands) poll.hands = v.hands;
+    if (v.trump) {
+      poll.maker = v.maker;
+      if (v.bench >= 0) poll.sittingOut = v.bench;
+      poll.trump = v.trump;
+      poll.trumpOrder = ranks
+        .map(function (r) {
+          return r + v.trump;
+        })
+        .concat(v.leftBower)
+        .toSorted(function (a, b) {
+          return strength(b, v.trump, v.trump) - strength(a, v.trump, v.trump);
+        });
+      poll.table = v.table;
+      if (v.high) {
+        poll.leadSuit = v.leadSuit;
+        poll.high = v.high;
+      }
+    }
+    if (v.sweep) poll.lastTrick = Object.assign({ hand: v.hand }, v.sweep);
+    if (v.award) {
+      poll.lastHand = {
+        hand: v.award.hand,
+        team: teams[v.award.team],
+        points: v.award.points,
+        reason: v.award.reason,
+      };
+      if (!v.sweep)
+        poll.lastTrick = Object.assign({ hand: v.award.hand }, v.award.sweep);
+    }
+    return poll;
+  }
   function project(s, id) {
     var me = index(s, id);
     var view = {
@@ -184,6 +246,7 @@ var GameLogic = (function () {
       phase: s.phase,
       up: s.up,
       trump: s.trump,
+      leftBower: s.trump ? "J" + mate[s.trump] : null,
       maker: s.maker,
       bench: s.bench,
       tricks: s.tricks,
@@ -193,13 +256,38 @@ var GameLogic = (function () {
         return h.length;
       }),
       table: s.table,
+      leadSuit: s.table.length ? suit(s.table[0].card, s.trump) : null,
+      high: s.table.length ? highCard(s.table, s.trump) : null,
       sweep: s.sweep,
       award: s.award,
       serial: s.serial,
       event: s.event,
     };
     if (id === null) Object.assign(view, { hands: s.hands });
-    return { view: view, agentView: view };
+    return { view: view, agentView: agentView(view) };
+  }
+  function turnPrompt(s, actions) {
+    if (s.phase === "offer")
+      return (
+        "Order " +
+        suitNames[s.up[1]] +
+        " (dealer picks up " +
+        s.up +
+        ") or pass."
+      );
+    if (s.phase === "call")
+      return (
+        "Call a suit other than " +
+        suitNames[s.up[1]] +
+        (s.seat === s.dealer ? ". As dealer you must call." : " or pass.")
+      );
+    if (s.phase === "discard")
+      return "You picked up " + s.up + ". Discard one card face down.";
+    if (!s.table.length) return "Lead any card.";
+    var lead = suit(s.table[0].card, s.trump);
+    return suit(actions[0].decision.card, s.trump) === lead
+      ? "Follow " + suitNames[lead] + "."
+      : "Out of " + suitNames[lead] + ". Play any card.";
   }
   function opportunities(s, id) {
     var i = index(s, id);
@@ -211,23 +299,28 @@ var GameLogic = (function () {
         {
           id: "wait",
           kind: "wait",
-          prompt: "Waiting for " + s.players[s.seat].name,
+          prompt:
+            (i === s.bench ? "Your partner is playing solo. " : "") +
+            "Waiting for seat " +
+            s.seat +
+            " to " +
+            {
+              offer: "bid or pass",
+              call: "choose trump",
+              discard: "discard",
+              play: "play",
+            }[s.phase] +
+            ".",
           decision: { type: "none" },
           chat: chat,
         },
       ];
-    var prompts = {
-      offer: "Order the upcard suit or pass.",
-      call: "Pick a different trump suit.",
-      discard: "Discard one of your six cards.",
-      play: "Play one card. Follow suit if possible.",
-    };
     var key = "hand-" + s.hand + "-" + s.serial;
     return [
       {
         id: key,
         kind: "turn",
-        prompt: prompts[s.phase],
+        prompt: turnPrompt(s, actions),
         decision: { type: "choose", options: actions },
         deadline: { id: key, timeoutMs: 60000, onExpire: actions[0].decision },
         chat: chat,

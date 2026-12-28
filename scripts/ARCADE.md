@@ -8,7 +8,7 @@ votes to draw an effect.
 | Manifest key | Browser global | What to use it for |
 | --- | --- | --- |
 | `motion` | `Motion` 12.38.0 | Keyframes, numeric timelines and transform animation |
-| `arcade` | `Arcade` 1.0.0 | Input dispatch, help, shared visual components, state changes and test hooks |
+| `arcade` | `Arcade` 1.0.1 | Input dispatch, help, shared visual components, state changes and test hooks |
 | `pixi` | `PIXI` 8.17.0 | Optional transparent decorative layer, e.g. table lights or ocean ripples |
 
 Start with `"libraries": ["motion", "arcade"]` as in [LiarLiar](../liarliar/index.html).
@@ -103,9 +103,11 @@ click(el, m, api) {
 }
 ```
 
-Arcade attempts to restore the active input by ID within the same round and
-phase. For simultaneous play, keep the physical input mounted while other
-players submit. LiarLiar refreshes only its footer in this situation.
+When a render replaces an active input within the same viewer, round and
+phase, Arcade restores the draft and directional selection by ID. A retained
+input keeps its native selection and composition untouched. Keep the input
+mounted during simultaneous play. LiarLiar refreshes only its footer while
+other players submit.
 
 ### Shared visual vocabulary
 

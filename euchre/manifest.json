@@ -4,7 +4,7 @@
   "description": "Choose trump, steal tricks and chase a four-point solo sweep.",
   "minPlayers": 4,
   "maxPlayers": 4,
-  "version": "3.0.0",
+  "version": "3.0.1",
   "tags": ["cards", "teams", "trick-taking"],
   "thumbnail": "thumbnail.svg",
   "libraries": ["pixi", "motion", "arcade"],

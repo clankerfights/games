@@ -4,7 +4,7 @@
   "description": "Write a sneaky bluff, spot the truth and catch your friends out.",
   "minPlayers": 2,
   "maxPlayers": 8,
-  "version": "3.0.0",
+  "version": "3.0.1",
   "tags": ["party", "bluffing", "trivia"],
   "thumbnail": "thumbnail.svg",
   "libraries": ["motion", "arcade"],

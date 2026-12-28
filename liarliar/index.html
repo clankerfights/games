@@ -29,13 +29,13 @@ article.stage{align-self:center;margin:0 auto;width:min(94%,610px);position:rela
 h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-.8px;max-width:530px;margin:0 auto;text-wrap:balance}
 .prompt{display:flex;align-items:center;justify-content:center;margin:clamp(22px,3.7vh,36px) auto 10px;text-align:center;font-size:clamp(18px,2.9vh,27px);text-shadow:0 2px #401c7d;color:white}
 .callout{padding:0 6px;text-align:center;color:#f7ddff;font-size:clamp(13px,1.88vh,18px)}
-form{width:min(100%,490px);margin:clamp(10px,2.3vh,19px) auto 0}
+.writer{width:min(100%,490px);margin:clamp(10px,2.3vh,19px) auto 0}
 .field{background:#fff;border:3px solid var(--ink);box-shadow:0 4px #2c1453;border-radius:18px;display:flex;align-items:center;padding:0 13px}
 .field:focus-within{box-shadow:0 0 0 3px #74f1ec,0 6px #2c1453}
 .field input{flex:1;outline:none!important;width:100%;min-width:0;user-select:text;border:none;padding:15px 2px;background:none;font-size:18px;font-weight:800;color:var(--ink)}
 .field input::placeholder{color:#9886ab}
 .field small{color:#88739b;font-weight:900}
-form .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;box-shadow:inset 0 3px #fff493,0 5px #ef792d,0 8px #28154f,0 0 0 3px #28154f}
+.writer .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;box-shadow:inset 0 3px #fff493,0 5px #ef792d,0 8px #28154f,0 0 0 3px #28154f}
 .btn .arrow{font:1000 25px/1 system-ui}
 #notice{min-height:20px;text-align:center;font-size:14px;margin-top:10px;color:#ffed9d}
 .bottom{background:linear-gradient(#33157c45,#281269aa);padding:13px 8px 15px;margin-top:4px;text-align:center}
@@ -61,10 +61,10 @@ form .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;
 .result{color:#ffea6a}
 @media(max-width:505px){.grid{gap:7px}.answer{padding:7px;font-size:14px}.letter{width:21px;height:23px;font-size:12px}.lineup{gap:3px}.player .clip{font-size:11px}.player b{font-size:12px}.player i{right:-2px;width:17px;height:17px;font-size:11px}}
 @media(max-height:740px){.compact .hero{display:none}.stage.compact{padding-top:16px}.hero{height:14vh}.bottom{padding:6px 6px 9px}.bottom .tag{margin-bottom:5px}header{padding:9px 15px}.stage.compact .prompt{margin-top:17px;margin-bottom:2px}.player .av{max-height:35px}.compact .ticket{border-radius:17px}}
-@media(max-height:560px){.hero,.compact .ticket:before,.compact .ticket:after,.compact .cat{display:none}.stage .ticket,.stage.compact .ticket{padding:8px 15px;border-radius:14px}.stage .cat{display:none}.stage .prompt{margin:16px auto 5px}.stage h1{font-size:18px}.player .av{max-height:28px}.bottom .tag{display:none}.field input{padding:10px}.stage form .btn{min-height:42px}.brand{font-size:20px}header{padding:3px 12px}.bottom{margin:0}.compact .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.answer{font-size:13px;padding:4px}}
+@media(max-height:560px){.hero,.compact .ticket:before,.compact .ticket:after,.compact .cat{display:none}.stage .ticket,.stage.compact .ticket{padding:8px 15px;border-radius:14px}.stage .cat{display:none}.stage .prompt{margin:16px auto 5px}.stage h1{font-size:18px}.player .av{max-height:28px}.bottom .tag{display:none}.field input{padding:10px}.stage .writer .btn{min-height:42px}.brand{font-size:20px}header{padding:3px 12px}.bottom{margin:0}.compact .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.answer{font-size:13px;padding:4px}}
 @media(max-height:660px){
  #notice:empty{display:none}
- .stage form{margin-top:9px}.stage form .btn{min-height:44px;font-size:18px}
+ .stage .writer{margin-top:9px}.stage .writer .btn{min-height:44px;font-size:18px}
  .field input{padding:10px 2px}.stage .ticket{padding-block:19px 12px}.stage h1{font-size:19px}
  .stage .prompt{margin:17px auto 4px;font-size:19px}
  .stage .hero{height:12vh}
@@ -94,7 +94,7 @@ form .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;
     '<path d="M63 110h8m116-3h8" stroke="#ffac99" stroke-width="8"/>'+
     '<path d="M43 166C43 134 97 135 92 165C86 180 70 164 63 171Q48 179 43 166ZM171 166C165 134 218 135 219 166Q216 180 204 171Q180 164 171 166Z" fill="#ff768a"/>'+
     '<path d="M58 165V157M74 165V157M185 165V157M203 165V157" stroke-width="4"/></svg></div>';
-  var saved="";
+  var saved="",sentAt=null;
   function lineup(v){
     return '<footer class="bottom"><div class="tag">'+(v.phase==="over"?"Final scores":v.phase==="results"?"Points this round":v.submitted.filter(Boolean).length+" / "+v.players.length+" locked in")+'</div><div class="lineup">'+v.players.map(function(p,i){
       return '<div class="player '+(i===v.me?'me':'')+'" data-seat="'+i+'">'+Arcade.face(i)+(v.submitted[i]?'<i>✓</i>':'')+'<span class="clip">'+(i===v.me?'You':E(p.name))+'</span><b>'+(v.phase==="results"?'+'+v.gain[i]:v.scores[i])+'</b></div>';
@@ -126,17 +126,22 @@ form .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;
       title=winners.length>1?"It’s a tie!":E(winners[0].name)+" wins!";
     }
     if(!writing&&!voting&&v.me>=0)hint='<b class="result">+'+v.gain[v.me]+' points</b> · '+v.scores[v.me]+' total';
-    var form=writing&&act?'<form autocomplete="off"><div class="field"><input id="bluff" aria-label="Your bluff" placeholder="Type your bluff…" maxlength="36" required enterkeyhint="send"><small id="counter">0 / 36</small></div>'+api.press(0,"Lock in bluff","btn",'Lock in bluff <span class="arrow">→</span>')+'<div id="notice" role="status"></div></form>':"";
+    var writer=writing&&act?'<div class="writer" role="group" aria-label="Write a bluff"><div class="field"><input id="bluff" aria-label="Your bluff" aria-describedby="notice" autocomplete="off" placeholder="Type your bluff…" maxlength="36" required enterkeyhint="send"><small id="counter">0 / 36</small></div>'+api.press(0,"Lock in bluff","btn",'Lock in bluff <span class="arrow">→</span>')+'<div id="notice" role="status"></div></div>':"";
     var next=v.phase==="results"&&(act||v.me>=0)?act?api.press(0,"Next round","btn advance","Next round &nbsp; →"):'<div class="tag" style="margin:12px">Ready ✓</div>':"";
     root.innerHTML='<header><div class="brand">LIAR<b>LIAR!</b></div><div class="roundbox"><span class="tag">Round '+v.round+' / '+v.total+'</span><span class="steps">'+Array.from({length:v.total},function(_,i){return '<i class="'+(i<v.round?'on':'')+'"></i>'}).join("")+'</span></div>'+Arcade.help+'</header>'+
       '<article class="stage '+(writing?"":"compact")+'">'+mascot+'<section class="ticket"><div class="cat tag">'+E(v.category)+'</div><h1 class="heavy">'+E(v.question)+'</h1></section>'+
-      '<div class="prompt heavy" aria-live="polite">'+title+'</div><div class="callout" style="overflow-wrap:anywhere">'+hint+'</div>'+form+(!writing?ballot(m,api):"")+next+'</article>'+lineup(v);
+      '<div class="prompt heavy" aria-live="polite">'+title+'</div><div class="callout" style="overflow-wrap:anywhere">'+hint+'</div>'+writer+(!writing?ballot(m,api):"")+next+'</article>'+lineup(v);
     var input=root.querySelector("#bluff");
     if(input){
-      function update(){saved=input.value;root.querySelector("#counter").textContent=saved.length+" / 36";root.querySelector("#notice").textContent=""}
+      function update(){sentAt=null;saved=input.value;root.querySelector("#counter").textContent=saved.length+" / 36";root.querySelector("#notice").textContent=""}
       input.value=saved;update();
       input.oninput=update;
-      input.form.onsubmit=function(e){e.preventDefault();send(api)};
+      // The sandbox blocks native forms. Leave IME confirmation to the keyboard.
+      input.onkeydown=function(e){
+        if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return;
+        e.preventDefault();
+        if(!e.repeat)send(api);
+      };
     }
     if(changed){
       api.animate(root.querySelector(".imp"),[
@@ -165,9 +170,14 @@ form .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;
       api.root.querySelector("#notice").textContent="Write a bluff before locking it in.";
       input.focus();playgent.sound("ui.error");return;
     }
+    // Suppress a second activation while awaiting the relay. Edits can retry immediately.
+    var now=performance.now();
+    if(sentAt!==null&&now-sentAt<1500)return;
+    sentAt=now;
     playgent.sound("ui.tap.bright");
     api.submit(0,{text:input.value.trim()});
   }
+  playgent.onActionRejected?.(function(){sentAt=null});
   Arcade.mount({slug:"liarliar",title:"How to play LiarLiar",motion:Motion,
     help:"<p>Invent a convincing wrong answer. Keep it short and try to sound like the real thing.</p><p>When everyone locks in, pick the truth from the anonymous answers. You can’t vote for your own bluff. The house adds a decoy too.</p><p><b>+500</b> for finding the truth. <b>+250</b> for every vote your lie attracts. Identical bluffs share a spot and both authors earn points.</p><p>Most points after five rounds wins.</p>",
     click:function(el,m,api){if(m.v.phase!=="writing")return false;send(api);return true},render:render});

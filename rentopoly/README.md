@@ -94,6 +94,11 @@ inherits the mortgages. Deeds returned to the bank become available again.
   tokens on a stop and `book` for the full-size list. The [Arcade helpers](../scripts/ARCADE.md)
   keep input live during the 255 ms dice bounce and token travel of at most
   470 ms. Reduced motion keeps the same decisions. The board works without WebGL.
+- A roll or paid release stays pending until a new decision or an explicit
+  rejection arrives. Repainting the same serial keeps the guard active.
+  For 350 ms, a repeat tap within 36 CSS pixels of the roll can't activate
+  the control beneath it. Another location or a keyboard choice works
+  immediately after the roll resolves.
 
 ## Verification
 

@@ -9,8 +9,8 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { appendTestLedgerEntry } from "./qa-chaos-act.mjs";
 import { writeReports } from "./lib/qa-chaos-reporting.mjs";
+import { appendTestLedgerEntry } from "./qa-chaos-act.mjs";
 
 main().catch((error) => {
   console.error(error.message);
@@ -41,11 +41,23 @@ async function main() {
       { scriptDir: workerDir, at: "2026-07-04T00:00:00.000Z" },
     );
 
-    assert(helperEntry.id === "REST-1-001", "helper should auto-id as REST-1-001");
-    assert(helperEntry.worker === "REST-1", "helper should infer worker from config");
+    assert(
+      helperEntry.id === "REST-1-001",
+      "helper should auto-id as REST-1-001",
+    );
+    assert(
+      helperEntry.worker === "REST-1",
+      "helper should infer worker from config",
+    );
     const helperLines = readNonEmptyLines(testsPath);
-    assert(helperLines.length === 1, "helper should append exactly one JSONL line");
-    assert(JSON.parse(helperLines[0]).risk === helperEntry.risk, "helper line should parse");
+    assert(
+      helperLines.length === 1,
+      "helper should append exactly one JSONL line",
+    );
+    assert(
+      JSON.parse(helperLines[0]).risk === helperEntry.risk,
+      "helper line should parse",
+    );
 
     const failingEntry = {
       at: "2026-07-04T00:01:00.000Z",
@@ -73,7 +85,8 @@ async function main() {
     mkdirSync(path.join(runDir, "reports"), { recursive: true });
     const report = writeReports({
       runDir,
-      expectation: "Exercise invalid ledger preservation and failure derivation.",
+      expectation:
+        "Exercise invalid ledger preservation and failure derivation.",
       workers: [{ name: "REST-1", testsPath }],
       failures: [],
       result: { status: "passed" },
@@ -81,15 +94,32 @@ async function main() {
 
     const cases = readJson(path.join(runDir, "reports", "test-cases.json"));
     const failures = readJson(path.join(runDir, "reports", "failures.json"));
-    const summary = readFileSync(path.join(runDir, "reports", "summary.md"), "utf8");
-    const invalidCases = cases.filter((testCase) => testCase.format === "invalid");
+    const summary = readFileSync(
+      path.join(runDir, "reports", "summary.md"),
+      "utf8",
+    );
+    const invalidCases = cases.filter(
+      (testCase) => testCase.format === "invalid",
+    );
 
     assert(report.cases.length === 3, "report should return 3 test cases");
     assert(cases.length === 3, "test-cases.json should contain 3 entries");
-    assert(invalidCases.length === 1, "test-cases.json should preserve one invalid line");
-    assert(invalidCases[0].raw.includes("risk:prose"), "invalid entry should preserve raw text");
-    assert(invalidCases[0].worker === "REST-1", "invalid entry should preserve worker");
-    assert(invalidCases[0].line === 2, "invalid entry should preserve line number");
+    assert(
+      invalidCases.length === 1,
+      "test-cases.json should preserve one invalid line",
+    );
+    assert(
+      invalidCases[0].raw.includes("risk:prose"),
+      "invalid entry should preserve raw text",
+    );
+    assert(
+      invalidCases[0].worker === "REST-1",
+      "invalid entry should preserve worker",
+    );
+    assert(
+      invalidCases[0].line === 2,
+      "invalid entry should preserve line number",
+    );
     assert(
       !failures.some((failure) => failure.code === "QA_TEST_LEDGER_INVALID"),
       "invalid prose line should not become QA_TEST_LEDGER_INVALID",
@@ -98,9 +128,15 @@ async function main() {
       failures.some((failure) => failure.code === "PRIVACY_LEAK"),
       "parsed fail status should land in failures.json",
     );
-    assert(failures.length === 1, "only the parsed failing case should fail the gate");
+    assert(
+      failures.length === 1,
+      "only the parsed failing case should fail the gate",
+    );
     assert(summary.includes("WARN"), "summary should include a WARN note");
-    assert(summary.includes("ignored for gate"), "summary should note invalid line is ignored");
+    assert(
+      summary.includes("ignored for gate"),
+      "summary should note invalid line is ignored",
+    );
 
     console.log("qa-chaos ledger exercise passed");
   } finally {

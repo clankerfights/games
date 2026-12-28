@@ -41,7 +41,10 @@ async function exerciseEarlyGraceExit() {
   appendLedgerEntry(workers[0], "Initial action was accepted");
 
   const delayedLedger = setTimeout(() => {
-    appendLedgerEntry(workers[1], "Game-over state was observed after completion");
+    appendLedgerEntry(
+      workers[1],
+      "Game-over state was observed after completion",
+    );
   }, 80);
 
   try {
@@ -56,7 +59,10 @@ async function exerciseEarlyGraceExit() {
       grace.status === "all_ledgers_non_empty",
       "early case should report all ledgers non-empty",
     );
-    assert(grace.elapsedMs < 1000, "early case should return before the grace budget");
+    assert(
+      grace.elapsedMs < 1000,
+      "early case should return before the grace budget",
+    );
     assert(
       grace.ledgerEntryCounts["REST-1"] === 1 &&
         grace.ledgerEntryCounts["REST-2"] === 1,
@@ -69,7 +75,10 @@ async function exerciseEarlyGraceExit() {
       roomCode: "EARLY",
       ledgerGraceMs: 1000,
     });
-    assert(failures.length === 0, "early case should not produce QA_LEDGER_EMPTY");
+    assert(
+      failures.length === 0,
+      "early case should not produce QA_LEDGER_EMPTY",
+    );
 
     const outcome = {
       status: "passed",
@@ -81,19 +90,25 @@ async function exerciseEarlyGraceExit() {
     writeRunJson(runDir, { outcome });
     const report = writeReports({
       runDir,
-      expectation: "Delayed game-over ledger entry should pass before grace expires.",
+      expectation:
+        "Delayed game-over ledger entry should pass before grace expires.",
       workers,
       failures,
       result: { status: "passed", outcome: "game_over" },
     });
 
-    assert(report.failures.length === 0, "early case report should pass the gate");
+    assert(
+      report.failures.length === 0,
+      "early case report should pass the gate",
+    );
     assert(
       readJson(path.join(runDir, "reports", "failures.json")).length === 0,
       "early case failures.json should be empty",
     );
     assert(
-      readJson(path.join(runDir, "run.json")).outcome.ledgerEntryCounts["REST-2"] === 1,
+      readJson(path.join(runDir, "run.json")).outcome.ledgerEntryCounts[
+        "REST-2"
+      ] === 1,
       "early case run.json should record REST-2 ledger count",
     );
   } finally {
@@ -117,9 +132,18 @@ async function exerciseGraceExpiryFailure() {
   });
 
   assert(grace.expired, "expiry case should exhaust the grace budget");
-  assert(grace.status === "grace_expired", "expiry case should report grace_expired");
-  assert(grace.elapsedMs >= 70, "expiry case should wait close to the grace budget");
-  assert(grace.ledgerEntryCounts["REST-2"] === 0, "expiry case should count REST-2 as empty");
+  assert(
+    grace.status === "grace_expired",
+    "expiry case should report grace_expired",
+  );
+  assert(
+    grace.elapsedMs >= 70,
+    "expiry case should wait close to the grace budget",
+  );
+  assert(
+    grace.ledgerEntryCounts["REST-2"] === 0,
+    "expiry case should count REST-2 as empty",
+  );
 
   const failures = makeQaLedgerEmptyFailures({
     workers,
@@ -127,8 +151,14 @@ async function exerciseGraceExpiryFailure() {
     roomCode: "EMPTY",
     ledgerGraceMs: 80,
   });
-  assert(failures.length === 1, "expiry case should produce one empty-ledger failure");
-  assert(failures[0].code === "QA_LEDGER_EMPTY", "expiry code must be QA_LEDGER_EMPTY");
+  assert(
+    failures.length === 1,
+    "expiry case should produce one empty-ledger failure",
+  );
+  assert(
+    failures[0].code === "QA_LEDGER_EMPTY",
+    "expiry code must be QA_LEDGER_EMPTY",
+  );
 
   const outcome = {
     status: "failed",
@@ -143,16 +173,24 @@ async function exerciseGraceExpiryFailure() {
     expectation: "Empty worker ledger should fail after grace expires.",
     workers,
     failures,
-    result: { status: "failed", reason: "QA_LEDGER_EMPTY", outcome: "game_over" },
+    result: {
+      status: "failed",
+      reason: "QA_LEDGER_EMPTY",
+      outcome: "game_over",
+    },
   });
 
-  const reportedFailures = readJson(path.join(runDir, "reports", "failures.json"));
+  const reportedFailures = readJson(
+    path.join(runDir, "reports", "failures.json"),
+  );
   assert(
     reportedFailures.some((failure) => failure.code === "QA_LEDGER_EMPTY"),
     "expiry failures.json should contain QA_LEDGER_EMPTY",
   );
   assert(
-    readJson(path.join(runDir, "run.json")).outcome.ledgerEntryCounts["REST-2"] === 0,
+    readJson(path.join(runDir, "run.json")).outcome.ledgerEntryCounts[
+      "REST-2"
+    ] === 0,
     "expiry run.json should record REST-2 zero ledger count",
   );
 }

@@ -224,6 +224,7 @@ generated = {
 };
 
 const testHtml = buildTestHtml({
+  libraries: manifest.libraries,
   rawHtml,
   additionalFiles,
   usesPixi,
@@ -239,6 +240,15 @@ const viewports = [
 function startServer(html) {
   return new Promise((resolve) => {
     const server = createServer((req, res) => {
+      if (req.url === "/lib/arcade.js" || req.url === "/lib/motion.js") {
+        const file =
+          req.url === "/lib/arcade.js"
+            ? "arcade-v1.js"
+            : "motion-v12.38.0.min.js";
+        res.writeHead(200, { "Content-Type": "application/javascript" });
+        res.end(readFileSync(path.join(repoRoot, "scripts", "vendor", file)));
+        return;
+      }
       if (req.url === "/lib/pixi.min.js" && hasPixiLib) {
         const pixi = readFileSync(pixiLibPath);
         res.writeHead(200, {

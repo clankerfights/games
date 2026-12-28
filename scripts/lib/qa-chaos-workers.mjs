@@ -12,14 +12,22 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const WORKER_TRUST_MODES = new Set(["scoped", "full"]);
-const SCRIPTS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const POLL_LOOP_TEMPLATE_PATH = path.join(SCRIPTS_DIR, "qa-chaos-poll-loop.mjs");
+const SCRIPTS_DIR = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const POLL_LOOP_TEMPLATE_PATH = path.join(
+  SCRIPTS_DIR,
+  "qa-chaos-poll-loop.mjs",
+);
 const ACT_HELPER_TEMPLATE_PATH = path.join(SCRIPTS_DIR, "qa-chaos-act.mjs");
 
 export function commandForAdapter(adapter, workerDir, options = {}) {
   const workerTrust = options.workerTrust ?? "scoped";
   if (!WORKER_TRUST_MODES.has(workerTrust)) {
-    throw new Error(`Unsupported worker trust ${workerTrust}; expected scoped or full`);
+    throw new Error(
+      `Unsupported worker trust ${workerTrust}; expected scoped or full`,
+    );
   }
 
   if (adapter === "claude") {
@@ -95,12 +103,19 @@ export function renderWorkerPrompt({ templatePath, values }) {
   }
   const unresolved = text.match(/{{[A-Za-z0-9_]+}}/g);
   if (unresolved) {
-    throw new Error(`Worker prompt has unresolved placeholders: ${unresolved.join(", ")}`);
+    throw new Error(
+      `Worker prompt has unresolved placeholders: ${unresolved.join(", ")}`,
+    );
   }
   return text;
 }
 
-export function prepareWorkerArtifacts({ worker, workerDir, prompt, workerConfig = null }) {
+export function prepareWorkerArtifacts({
+  worker,
+  workerDir,
+  prompt,
+  workerConfig = null,
+}) {
   mkdirSync(workerDir, { recursive: true });
   mkdirSync(path.join(workerDir, "screenshots"), { recursive: true });
   const pollPath = path.join(workerDir, "poll.jsonl");
@@ -117,9 +132,16 @@ export function prepareWorkerArtifacts({ worker, workerDir, prompt, workerConfig
   if (worker.kind === "rest") {
     writeFileSync(
       path.join(workerDir, "worker-config.json"),
-      JSON.stringify(workerConfigForArtifact({ worker, workerConfig }), null, 2),
+      JSON.stringify(
+        workerConfigForArtifact({ worker, workerConfig }),
+        null,
+        2,
+      ),
     );
-    copyFileSync(POLL_LOOP_TEMPLATE_PATH, path.join(workerDir, "poll-loop.mjs"));
+    copyFileSync(
+      POLL_LOOP_TEMPLATE_PATH,
+      path.join(workerDir, "poll-loop.mjs"),
+    );
   }
   return {
     ...worker,
@@ -180,7 +202,9 @@ export async function waitForRestWorkersReady({
 
   while (true) {
     const earlyExitFailure =
-      typeof getEarlyExitFailure === "function" ? getEarlyExitFailure(runtimes) : null;
+      typeof getEarlyExitFailure === "function"
+        ? getEarlyExitFailure(runtimes)
+        : null;
     if (earlyExitFailure) throw qaChaosFailureError(earlyExitFailure);
 
     readiness = restWorkers.map(readRestWorkerReadiness);
@@ -343,7 +367,9 @@ function windowsExecutableExtensions(command) {
     .split(";")
     .map((extension) => extension.trim())
     .filter((extension) => extension !== "")
-    .map((extension) => (extension.startsWith(".") ? extension : `.${extension}`));
+    .map((extension) =>
+      extension.startsWith(".") ? extension : `.${extension}`,
+    );
 }
 
 function isExistingFile(filePath) {
@@ -381,7 +407,8 @@ function resolveNpmCmdShim(command) {
 }
 
 function readRestWorkerReadiness(worker) {
-  const pollPath = worker.pollPath ?? path.join(worker.artifactDir, "poll.jsonl");
+  const pollPath =
+    worker.pollPath ?? path.join(worker.artifactDir, "poll.jsonl");
   let text;
   try {
     text = readFileSync(pollPath, "utf8");

@@ -32,7 +32,7 @@ async function exerciseReadyWorker() {
 
   let startCalls = 0;
   const nonJsonWriter = setTimeout(() => {
-    writeFileSync(pollPath, "POLL: {\"status\":\"lobby\"}\n");
+    writeFileSync(pollPath, 'POLL: {"status":"lobby"}\n');
   }, 30);
   const jsonWriter = setTimeout(() => {
     appendFileSync(
@@ -50,7 +50,10 @@ async function exerciseReadyWorker() {
       start: () => {
         startCalls += 1;
         const linesAtStart = nonEmptyLines(readFileSync(pollPath, "utf8"));
-        assert(linesAtStart.length === 1, "ready case should unblock on the first non-empty line");
+        assert(
+          linesAtStart.length === 1,
+          "ready case should unblock on the first non-empty line",
+        );
         assert(
           linesAtStart[0].startsWith("POLL:"),
           "ready case should tolerate a non-JSON poll line before JSON diagnostics arrive",
@@ -58,12 +61,21 @@ async function exerciseReadyWorker() {
         return "started";
       },
     });
-    assert(result === "started", "ready case should return the start callback result");
+    assert(
+      result === "started",
+      "ready case should return the start callback result",
+    );
     assert(startCalls === 1, "ready case should invoke start exactly once");
     await delay(170);
     const finalLines = nonEmptyLines(readFileSync(pollPath, "utf8"));
-    assert(finalLines.length === 2, "ready case should contain the non-JSON line plus a JSON line");
-    assert(finalLines[0].startsWith("POLL:"), "ready case first line should remain non-JSON");
+    assert(
+      finalLines.length === 2,
+      "ready case should contain the non-JSON line plus a JSON line",
+    );
+    assert(
+      finalLines[0].startsWith("POLL:"),
+      "ready case first line should remain non-JSON",
+    );
     assert(
       JSON.parse(finalLines[1]).kind === "poll",
       "ready case second line should be parseable JSON diagnostics",
@@ -98,7 +110,10 @@ async function exerciseBootTimeout() {
     failure = error.qaChaosFailure ?? null;
   }
 
-  assert(failure?.code === "WORKER_BOOT_TIMEOUT", "timeout case should fail with WORKER_BOOT_TIMEOUT");
+  assert(
+    failure?.code === "WORKER_BOOT_TIMEOUT",
+    "timeout case should fail with WORKER_BOOT_TIMEOUT",
+  );
   assert(startCalls === 0, "timeout case must not invoke start");
 
   writeFailures(runDir, [failure]);

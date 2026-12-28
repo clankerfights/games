@@ -1,11 +1,12 @@
 {
   "slug": "liarliar",
   "name": "LiarLiar",
-  "description": "Bluff your friends! Write believable lies to fill in the blank, then spot the truth among the fakes.",
+  "description": "Write a sneaky bluff, spot the truth and catch your friends out.",
   "minPlayers": 2,
   "maxPlayers": 8,
-  "version": "1.0.0",
-  "tags": ["party", "trivia", "bluffing", "simultaneous-turns"],
+  "version": "3.0.0",
+  "tags": ["party", "bluffing", "trivia"],
   "thumbnail": "thumbnail.svg",
-  "rules": "OVERVIEW\nTrivia bluffing game. Each round asks a fill-in-the-blank question. Players write fake answers, then vote for the true answer among all options.\n\nPHASES\nWriting: each player submits write(text). A valid lie is non-empty and not the real answer. Unsubmitted players receive a safe default lie on timeout.\nVoting: options are opaque ids with text. A player cannot vote for their own lie. vote(optionId) locks one choice.\nResults: truth, authors, votes, and points reveal, then the next round starts.\n\nSCORING\n+500 for choosing truth. +250 for each opponent fooled by your lie. Highest score after 5 rounds wins."
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nEarn the most points in five rounds.\nVIEW\nQuestion, category, scores, submitted flags, your bluff and your pick. Answers stay anonymous through voting.\nPHASES AND ACTIONS\nWriting is simultaneous. Submit write(text), a plausible false answer of 1 to 36 characters. Voting is simultaneous. Vote(optionId) for the true answer. Your bluff is excluded. One house decoy is included. Matching bluffs share a slot. Results reveal authors, voters and gains. Submit ready(round) to move on together or let the recap advance automatically. Timeouts submit a house bluff or first available vote.\nOUTCOME\nA correct vote earns 500 points. Each vote fooled earns each author 250. Highest total wins, leaders share first and an all-player tie draws."
 }

@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,7 +23,10 @@ async function main() {
   process.exitCode = await runPollLoop();
 }
 
-export async function runPollLoop({ scriptDir = SCRIPT_DIR, stdout = process.stdout } = {}) {
+export async function runPollLoop({
+  scriptDir = SCRIPT_DIR,
+  stdout = process.stdout,
+} = {}) {
   const paths = pathsFor(scriptDir);
   const config = readConfig(paths);
   let cursor = readCursor(paths);
@@ -85,8 +93,18 @@ function readConfig(paths) {
   }
   try {
     const config = JSON.parse(text);
-    for (const key of ["baseUrl", "roomCode", "playerId", "sessionToken", "pollTimeoutMs"]) {
-      if (config[key] === undefined || config[key] === null || config[key] === "") {
+    for (const key of [
+      "baseUrl",
+      "roomCode",
+      "playerId",
+      "sessionToken",
+      "pollTimeoutMs",
+    ]) {
+      if (
+        config[key] === undefined ||
+        config[key] === null ||
+        config[key] === ""
+      ) {
         throw new Error(`missing ${key}`);
       }
     }
@@ -122,13 +140,17 @@ async function poll(config, cursor) {
   });
   const text = await response.text();
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status} ${response.statusText}: ${truncate(text, 500)}`);
+    throw new Error(
+      `HTTP ${response.status} ${response.statusText}: ${truncate(text, 500)}`,
+    );
   }
   return text;
 }
 
 function parsePollJson(text) {
-  const pollLine = text.split(/\r?\n/).find((line) => /^\s*POLL:\s*/i.test(line));
+  const pollLine = text
+    .split(/\r?\n/)
+    .find((line) => /^\s*POLL:\s*/i.test(line));
   if (!pollLine) return null;
   const jsonText = pollLine.replace(/^\s*POLL:\s*/i, "");
   try {
@@ -139,15 +161,23 @@ function parsePollJson(text) {
 }
 
 function extractCursor(text, pollJson) {
-  for (const value of [pollJson?.cursor, pollJson?.nextCursor, pollJson?.pollCursor]) {
+  for (const value of [
+    pollJson?.cursor,
+    pollJson?.nextCursor,
+    pollJson?.pollCursor,
+  ]) {
     if (typeof value === "string" && value.trim() !== "") return value.trim();
   }
 
   const cursorLine = text
     .split(/\r?\n/)
-    .find((line) => /^\s*(CURSOR|NEXT_CURSOR|NEXT CURSOR|POLL_CURSOR):\s*/i.test(line));
+    .find((line) =>
+      /^\s*(CURSOR|NEXT_CURSOR|NEXT CURSOR|POLL_CURSOR):\s*/i.test(line),
+    );
   if (!cursorLine) return "";
-  return cursorLine.replace(/^\s*(CURSOR|NEXT_CURSOR|NEXT CURSOR|POLL_CURSOR):\s*/i, "").trim();
+  return cursorLine
+    .replace(/^\s*(CURSOR|NEXT_CURSOR|NEXT CURSOR|POLL_CURSOR):\s*/i, "")
+    .trim();
 }
 
 function appendPollEntry({ paths, status }) {
@@ -214,5 +244,8 @@ function truncate(text, maxLength) {
 }
 
 function isMainModule() {
-  return process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  return (
+    process.argv[1] &&
+    path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  );
 }

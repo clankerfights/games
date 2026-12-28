@@ -70,7 +70,9 @@ try {
     JSON.stringify(
       {
         workerActionCount: workerActions.actionCount,
-        countedWorkers: workerActions.countedEntries.map((entry) => entry.worker),
+        countedWorkers: workerActions.countedEntries.map(
+          (entry) => entry.worker,
+        ),
         initialTurnNumber,
         currentTurnNumber,
         observedActionCount: observed.actionCount,

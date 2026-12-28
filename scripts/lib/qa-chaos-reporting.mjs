@@ -11,7 +11,13 @@ const RECOGNIZED_WORKER_FAILURE_CODES = new Set([
   "CHAT_PRIVACY_LEAK",
 ]);
 
-export function createRunLayout({ outDir, timestamp, gameSlug, runIndex, totalRuns }) {
+export function createRunLayout({
+  outDir,
+  timestamp,
+  gameSlug,
+  runIndex,
+  totalRuns,
+}) {
   const sessionDir = path.join(outDir, `${timestamp}-qa-chaos-${gameSlug}`);
   if (totalRuns === 1) return sessionDir;
   return path.join(sessionDir, `run-${String(runIndex).padStart(2, "0")}`);
@@ -52,9 +58,7 @@ export function aggregateWorkerTests(workers) {
       });
       continue;
     }
-    const lines = text
-      .split(/\r?\n/)
-      .filter((line) => line.trim() !== "");
+    const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
     for (const [index, line] of lines.entries()) {
       try {
         const entry = JSON.parse(line);
@@ -75,8 +79,15 @@ export function aggregateWorkerTests(workers) {
   return { cases, caseSources, invalidLines, readFailures };
 }
 
-export function writeReports({ runDir, expectation, workers, failures, result }) {
-  const { cases, caseSources, invalidLines, readFailures } = aggregateWorkerTests(workers);
+export function writeReports({
+  runDir,
+  expectation,
+  workers,
+  failures,
+  result,
+}) {
+  const { cases, caseSources, invalidLines, readFailures } =
+    aggregateWorkerTests(workers);
   writeJson(path.join(runDir, "reports", "test-cases.json"), cases);
   const allFailures = [...failures];
   for (const readFailure of readFailures) {
@@ -85,14 +96,21 @@ export function writeReports({ runDir, expectation, workers, failures, result })
       severity: "medium",
       message: `Unreadable tests.jsonl from ${readFailure.worker}`,
       evidence: readFailure,
-      fixHint: "Ensure the worker test ledger exists and is readable by the runner.",
+      fixHint:
+        "Ensure the worker test ledger exists and is readable by the runner.",
     });
   }
   allFailures.push(...collectWorkerReportedFailures(caseSources));
   writeFailures(runDir, allFailures);
   writeFileSync(
     path.join(runDir, "reports", "summary.md"),
-    renderSummary({ expectation, cases, invalidLines, failures: allFailures, result }),
+    renderSummary({
+      expectation,
+      cases,
+      invalidLines,
+      failures: allFailures,
+      result,
+    }),
   );
   return { cases, failures: allFailures };
 }
@@ -106,7 +124,8 @@ export function collectWorkerReportedFailures(caseSources) {
     const code = RECOGNIZED_WORKER_FAILURE_CODES.has(rawCode)
       ? rawCode
       : "WORKER_REPORTED_FAILURE";
-    const id = typeof entry.id === "string" && entry.id.trim() ? entry.id : "(no id)";
+    const id =
+      typeof entry.id === "string" && entry.id.trim() ? entry.id : "(no id)";
     const worker =
       typeof entry.worker === "string" && entry.worker.trim()
         ? entry.worker
@@ -121,7 +140,8 @@ export function collectWorkerReportedFailures(caseSources) {
         entry,
         originalCode: rawCode || null,
       },
-      fixHint: "Inspect the worker test ledger evidence and reproduce the reported failure.",
+      fixHint:
+        "Inspect the worker test ledger evidence and reproduce the reported failure.",
     });
   }
   return failures;
@@ -217,7 +237,10 @@ function renderSummary({ expectation, cases, invalidLines, failures, result }) {
 }
 
 function isWorkerFailureStatus(status) {
-  return typeof status === "string" && /^(fail|failed|failure|error)$/i.test(status.trim());
+  return (
+    typeof status === "string" &&
+    /^(fail|failed|failure|error)$/i.test(status.trim())
+  );
 }
 
 function renderSweepSummary(results) {
@@ -225,7 +248,9 @@ function renderSweepSummary(results) {
   lines.push("# QA Chaos Sweep Summary");
   lines.push("");
   lines.push(`- Games: ${results.length}`);
-  lines.push(`- Gate: ${results.some((result) => result.status === "fail") ? "fail" : "pass"}`);
+  lines.push(
+    `- Gate: ${results.some((result) => result.status === "fail") ? "fail" : "pass"}`,
+  );
   lines.push("");
   lines.push("| Game | Status | Failure Codes | Duration (ms) |");
   lines.push("| --- | --- | --- | ---: |");

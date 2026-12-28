@@ -1,23 +1,19 @@
 #!/usr/bin/env node
-import {
-  mkdirSync,
-  readFileSync,
-  rmSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  ensureReportDirs,
+  makeFailure,
+  writeReports,
+} from "./lib/qa-chaos-reporting.mjs";
 import {
   WorkerRuntime,
   isWorkerSpawnFailureExit,
   prepareWorkerArtifacts,
   workerSpawnFailureEvidence,
 } from "./lib/qa-chaos-workers.mjs";
-import {
-  ensureReportDirs,
-  makeFailure,
-  writeReports,
-} from "./lib/qa-chaos-reporting.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -36,7 +32,9 @@ async function main() {
     await exerciseExistingCommand();
     console.log("PASS existing command spawned and stdout.log captured hi");
     await exerciseMissingCommand();
-    console.log("PASS nonexistent command wrote WORKER_SPAWN_FAILED without deadline wait");
+    console.log(
+      "PASS nonexistent command wrote WORKER_SPAWN_FAILED without deadline wait",
+    );
   } finally {
     rmSync(tempRoot, { recursive: true, force: true });
   }
@@ -118,7 +116,9 @@ async function exerciseMissingCommand() {
     typeof savedFailure.evidence?.command !== "string" ||
     typeof savedFailure.evidence?.error !== "string"
   ) {
-    throw new Error("WORKER_SPAWN_FAILED did not include worker, command, and error evidence");
+    throw new Error(
+      "WORKER_SPAWN_FAILED did not include worker, command, and error evidence",
+    );
   }
 }
 

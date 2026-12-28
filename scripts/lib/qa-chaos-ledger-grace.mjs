@@ -4,7 +4,10 @@ import { makeFailure } from "./qa-chaos-reporting.mjs";
 
 export function countWorkerLedgerEntries(workers) {
   return Object.fromEntries(
-    workers.map((worker) => [worker.name, countLedgerEntries(worker.testsPath)]),
+    workers.map((worker) => [
+      worker.name,
+      countLedgerEntries(worker.testsPath),
+    ]),
   );
 }
 

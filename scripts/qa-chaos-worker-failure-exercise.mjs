@@ -1,11 +1,19 @@
 #!/usr/bin/env node
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
 import { writeReports } from "./lib/qa-chaos-reporting.mjs";
 
-const tempRoot = mkdtempSync(path.join(os.tmpdir(), "qa-chaos-worker-failure-"));
+const tempRoot = mkdtempSync(
+  path.join(os.tmpdir(), "qa-chaos-worker-failure-"),
+);
 
 try {
   const workerDir = path.join(tempRoot, "workers", "REST-1");

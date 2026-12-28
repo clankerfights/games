@@ -3,12 +3,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-import { loadGameLogic } from "./lib/load-game-logic.mjs";
 import {
   createAgentLintSession,
   formatAgentLintFinding,
   strictAgentLintFailures,
 } from "./lib/agent-lint.mjs";
+import { loadGameLogic } from "./lib/load-game-logic.mjs";
 import {
   createSeededRandom,
   GameEngine,

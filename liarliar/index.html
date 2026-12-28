@@ -1,1380 +1,175 @@
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --gold: #ffd700;
-    --pink: #ff1493;
-    --purple: #a855f7;
-    --bg: #0a0a1a;
-    --card-bg: #151530;
-    --card-border: #2a2a5a;
-    --green: #22c55e;
-    --red: #ef4444;
-    --text: #e2e8f0;
-    --text-dim: #64748b;
-  }
-
-  body {
-    margin: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    background: var(--bg);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    min-height: 100dvh;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* === HEADER === */
-  .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    background: linear-gradient(135deg, #1a1040 0%, #0d0d2b 100%);
-    border-bottom: 1px solid var(--card-border);
-    flex-shrink: 0;
-  }
-  .round-badge {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--gold);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-  }
-  .my-score {
-    font-size: 18px;
-    font-weight: 900;
-    background: linear-gradient(90deg, var(--gold), #ffaa00);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* === SCOREBOARD === */
-  .scoreboard {
-    display: flex;
-    gap: 8px;
-    padding: 8px 16px;
-    overflow-x: auto;
-    flex-shrink: 0;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  .score-pill {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
-    border-radius: 20px;
-    background: #1a1a3e;
-    border: 1px solid var(--card-border);
-    font-size: 12px;
-    white-space: nowrap;
-    transition: transform 0.3s, box-shadow 0.3s;
-  }
-  .score-pill.highlight {
-    border-color: var(--gold);
-    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
-  }
-  .score-avatar {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 11px;
-    font-weight: 800;
-    color: #fff;
-    flex-shrink: 0;
-  }
-  .score-value {
-    font-weight: 700;
-    color: var(--gold);
-  }
-
-  /* === MAIN AREA === */
-  .main {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 12px 16px 24px;
-    gap: 16px;
-    overflow-y: auto;
-  }
-
-  /* === QUESTION CARD === */
-  .question-card {
-    background: var(--card-bg);
-    border: 2px solid var(--gold);
-    border-radius: 16px;
-    padding: 20px;
-    text-align: center;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 0 30px rgba(255, 215, 0, 0.15);
-    animation: questionGlow 3s ease-in-out infinite alternate;
-  }
-  @keyframes questionGlow {
-    0% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.1); }
-    100% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.25); }
-  }
-  .question-category {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: var(--purple);
-    margin-bottom: 8px;
-  }
-  .question-text {
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 1.5;
-    background: linear-gradient(135deg, var(--gold), #fff5cc, var(--gold));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .question-text .blank {
-    border-bottom: 3px solid var(--pink);
-    padding: 0 4px;
-    font-weight: 900;
-    background: linear-gradient(135deg, var(--pink), #ff69b4);
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-
-  /* === TIMER BAR === */
-  .timer-bar-wrap {
-    width: 100%;
-    height: 6px;
-    background: #1a1a3e;
-    border-radius: 3px;
-    overflow: hidden;
-    flex-shrink: 0;
-  }
-  .timer-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--green), #4ade80);
-    border-radius: 3px;
-    transition: width 1s linear, background 0.5s;
-    width: 100%;
-  }
-  .timer-bar-fill.warning { background: linear-gradient(90deg, var(--gold), #f59e0b); }
-  .timer-bar-fill.danger {
-    background: linear-gradient(90deg, var(--red), #f87171);
-    animation: timerPulse 0.5s ease-in-out infinite;
-  }
-  @keyframes timerPulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
-  }
-
-  /* === WRITING PHASE === */
-  .write-area {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .write-input {
-    width: 100%;
-    padding: 14px 16px;
-    font-size: 16px;
-    background: #1a1a3e;
-    border: 2px solid var(--card-border);
-    border-radius: 12px;
-    color: var(--text);
-    outline: none;
-    transition: border-color 0.2s;
-  }
-  .write-input:focus {
-    border-color: var(--purple);
-    box-shadow: 0 0 12px rgba(168, 85, 247, 0.3);
-  }
-  .write-input::placeholder { color: var(--text-dim); }
-  .char-count {
-    text-align: right;
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  .submit-btn {
-    width: 100%;
-    padding: 16px;
-    font-size: 16px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    border: none;
-    border-radius: 12px;
-    cursor: pointer;
-    color: #fff;
-    background: linear-gradient(135deg, var(--green), #16a34a);
-    box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
-    transition: transform 0.1s, box-shadow 0.2s;
-    animation: btnPulse 2s ease-in-out infinite;
-    min-height: 48px;
-  }
-  .submit-btn:active { transform: scale(0.97); }
-  .submit-btn:disabled {
-    background: #333;
-    box-shadow: none;
-    animation: none;
-    cursor: default;
-  }
-  @keyframes btnPulse {
-    0%, 100% { box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4); }
-    50% { box-shadow: 0 4px 25px rgba(34, 197, 94, 0.7); }
-  }
-
-  /* === SUBMISSION STATUS === */
-  .status-row {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .status-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #333;
-    transition: background 0.3s, box-shadow 0.3s;
-  }
-  .status-dot.done {
-    background: var(--green);
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.6);
-  }
-
-  /* === SUBMITTED STATE === */
-  .submitted-msg {
-    text-align: center;
-    padding: 24px;
-    font-size: 16px;
-    color: var(--green);
-    font-weight: 700;
-  }
-  .submitted-lie {
-    text-align: center;
-    padding: 12px 20px;
-    background: #1a1a3e;
-    border-radius: 12px;
-    font-style: italic;
-    color: var(--text-dim);
-    font-size: 15px;
-  }
-
-  /* === VOTING PHASE === */
-  .vote-options {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-  .vote-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    background: var(--card-bg);
-    border: 2px solid var(--card-border);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
-    min-height: 48px;
-  }
-  .vote-card:active { transform: scale(0.98); }
-  .vote-card.mine {
-    opacity: 0.4;
-    cursor: default;
-    border-style: dashed;
-  }
-  .vote-card.selected {
-    border-color: var(--purple);
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.4);
-    background: #1e1048;
-  }
-  .vote-card.voted {
-    opacity: 0.6;
-    cursor: default;
-  }
-  .vote-badge {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: linear-gradient(135deg, var(--purple), #7c3aed);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 14px;
-    color: #fff;
-    flex-shrink: 0;
-  }
-  .vote-text {
-    font-size: 15px;
-    font-weight: 500;
-    flex: 1;
-  }
-  .vote-mine-label {
-    font-size: 11px;
-    color: var(--text-dim);
-    font-style: italic;
-  }
-
-  .confirm-btn {
-    width: 100%;
-    padding: 16px;
-    font-size: 16px;
-    font-weight: 800;
-    text-transform: uppercase;
-    border: none;
-    border-radius: 12px;
-    cursor: pointer;
-    color: #fff;
-    background: linear-gradient(135deg, var(--purple), #7c3aed);
-    box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
-    transition: transform 0.1s;
-    min-height: 48px;
-  }
-  .confirm-btn:active { transform: scale(0.97); }
-  .confirm-btn:disabled {
-    background: #333;
-    box-shadow: none;
-    cursor: default;
-  }
-
-  /* === RESULTS PHASE === */
-  .results-section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .result-card {
-    background: var(--card-bg);
-    border: 2px solid var(--card-border);
-    border-radius: 12px;
-    padding: 14px 16px;
-    animation: slideIn 0.4s ease-out;
-    animation-fill-mode: both;
-  }
-  .result-card.truth-card {
-    border-color: var(--green);
-    box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
-  }
-  .result-card.lie-card {
-    border-color: var(--pink);
-  }
-  @keyframes slideIn {
-    0% { opacity: 0; transform: translateY(20px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  .result-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 6px;
-  }
-  .result-label {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 2px 8px;
-    border-radius: 4px;
-  }
-  .result-label.truth { background: var(--green); color: #000; }
-  .result-label.lie { background: var(--pink); color: #fff; }
-  .result-answer {
-    font-size: 16px;
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-  .result-author {
-    font-size: 12px;
-    color: var(--text-dim);
-  }
-  .result-voters {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-    margin-top: 6px;
-  }
-  .voter-chip {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: #2a2a5a;
-    color: var(--text);
-  }
-
-  /* === POINTS ANIMATION === */
-  .points-popup {
-    position: fixed;
-    left: 50%;
-    top: 40%;
-    transform: translate(-50%, -50%);
-    font-size: 36px;
-    font-weight: 900;
-    pointer-events: none;
-    z-index: 100;
-    animation: pointsFly 1.5s ease-out forwards;
-  }
-  .points-popup.truth-points {
-    color: var(--green);
-    text-shadow: 0 0 20px rgba(34, 197, 94, 0.8);
-  }
-  .points-popup.fool-points {
-    color: var(--pink);
-    text-shadow: 0 0 20px rgba(255, 20, 147, 0.8);
-  }
-  @keyframes pointsFly {
-    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.5); }
-    30% { opacity: 1; transform: translate(-50%, -60%) scale(1.2); }
-    100% { opacity: 0; transform: translate(-50%, -100%) scale(0.8); }
-  }
-
-  /* === GAME OVER === */
-  .podium {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 12px;
-    padding: 20px 0;
-  }
-  .podium-spot {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .podium-avatar {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: 900;
-    color: #fff;
-  }
-  .podium-bar {
-    width: 64px;
-    border-radius: 8px 8px 0 0;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: 8px;
-    font-size: 20px;
-    font-weight: 900;
-    color: #fff;
-  }
-  .podium-1 .podium-bar { height: 120px; background: linear-gradient(180deg, var(--gold), #b8860b); }
-  .podium-2 .podium-bar { height: 90px; background: linear-gradient(180deg, #c0c0c0, #808080); }
-  .podium-3 .podium-bar { height: 60px; background: linear-gradient(180deg, #cd7f32, #8b4513); }
-  .podium-name {
-    font-size: 13px;
-    font-weight: 700;
-    text-align: center;
-    max-width: 80px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .podium-score {
-    font-size: 12px;
-    color: var(--gold);
-    font-weight: 700;
-  }
-
-  .confetti-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 50;
-    overflow: hidden;
-  }
-  .confetti {
-    position: absolute;
-    width: 8px;
-    height: 8px;
-    top: -10px;
-    animation: confettiFall 3s linear forwards;
-  }
-  @keyframes confettiFall {
-    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-  }
-
-  /* === SCREEN SHAKE === */
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
-    20%, 40%, 60%, 80% { transform: translateX(0); }
-  }
-  .shake { animation: shake 0.4s ease-in-out; }
-
-  /* === PLAYER CONTAINER (hidden, for data-player) === */
-  #player-container { display: none; }
+:root{--bg:#48249a;--ink:#241345;--base:#fc8636;--pop:#ffdd49;--cream:#fff6d8}
+body{background:radial-gradient(ellipse at 50% 40%,#aa54ef 0,#7336cf 46%,#411e98 90%,#311274)!important}
+#game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;min-width:0}
+.dots{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#26145e40 1.8px,transparent 2px);background-size:11px 11px;mask-image:linear-gradient(100deg,#000,transparent 40%,transparent 60%,#000)}
+.rays{position:fixed;pointer-events:none;inset:0;background:repeating-conic-gradient(from 27deg at 50% 40%,#ef84ff1f 0 10deg,transparent 10deg 25deg);mask-image:radial-gradient(ellipse 70% 60% at center,#000,transparent)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:clamp(12px,2vh,23px) clamp(16px,3vw,42px)}
+.brand{font-style:italic;color:var(--cream);font-size:clamp(22px,5.6vw,38px);letter-spacing:-.085em;rotate:-4deg;text-shadow:0 .1em var(--ink);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
+.brand b{color:#ffce42}
+.roundbox{margin-left:auto;display:grid;gap:4px;justify-items:center;padding:0 6px}
+.roundbox .tag{font-size:12px;letter-spacing:1.25px}
+.steps{display:flex;gap:4px}
+.steps i{height:5px;width:17px;border-radius:8px;background:#371664}
+.steps .on{background:#ffdc58}
+article.stage{align-self:center;margin:0 auto;width:min(94%,610px);position:relative;padding-bottom:12px}
+.hero{position:relative;display:flex;justify-content:center;height:clamp(105px,20vh,205px);z-index:1;pointer-events:none}
+.imp{height:108%;margin-top:-3%;transform-origin:50% 82%;filter:drop-shadow(0 7px 0 #34165734);animation:float 2.8s ease-in-out infinite}
+.eyes{animation:blink 4.3s infinite;transform-origin:50% 52%}
+@keyframes float{50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.09)}}
+.star{position:absolute;z-index:-1;color:#ffda56;font:900 46px/1 Georgia;text-shadow:0 4px #301051;rotate:14deg;animation:twinkle 2s ease-in-out infinite alternate}
+@keyframes twinkle{to{scale:.74;rotate:-8deg}}
+.s1{left:14%;top:9%}.s2{right:12%;top:48%;color:#64f9e2}.s3{top:68%;left:6%;font-size:24px;color:#ff8bd7}.s4{right:21%;top:12%;font-size:24px;color:white}
+.ticket{position:relative;z-index:2;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:26px;box-shadow:0 6px #efae67,0 10px var(--ink),0 14px 20px #39137980;text-align:center;padding:27px clamp(15px,4.4vw,38px) 19px}
+.ticket:before,.ticket:after{content:"";position:absolute;top:48%;width:16px;height:19px;border:3px solid var(--ink);border-radius:50%;background:#8842d4}
+.ticket:before{left:-12px;border-left:0}.ticket:after{right:-12px;border-right:0}
+.cat{display:inline-flex;position:absolute;z-index:2;top:-17px;left:50%;translate:-50% 0;background:#ffca3e;border:3px solid var(--ink);box-shadow:0 3px var(--ink);border-radius:99px;white-space:nowrap;padding:7px 16px;transform:rotate(-2deg);letter-spacing:1px}
+.cat:before,.cat:after{content:"✦"}
+h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-.8px;max-width:530px;margin:0 auto;text-wrap:balance}
+.prompt{display:flex;align-items:center;justify-content:center;margin:clamp(22px,3.7vh,36px) auto 10px;text-align:center;font-size:clamp(18px,2.9vh,27px);text-shadow:0 2px #401c7d;color:white}
+.callout{padding:0 6px;text-align:center;color:#f7ddff;font-size:clamp(13px,1.88vh,18px)}
+form{width:min(100%,490px);margin:clamp(10px,2.3vh,19px) auto 0}
+.field{background:#fff;border:3px solid var(--ink);box-shadow:0 4px #2c1453;border-radius:18px;display:flex;align-items:center;padding:0 13px}
+.field:focus-within{box-shadow:0 0 0 3px #74f1ec,0 6px #2c1453}
+.field input{flex:1;outline:none!important;width:100%;min-width:0;user-select:text;border:none;padding:15px 2px;background:none;font-size:18px;font-weight:800;color:var(--ink)}
+.field input::placeholder{color:#9886ab}
+.field small{color:#88739b;font-weight:900}
+form .btn,.advance{margin:13px auto 0;width:100%;min-height:54px;font-size:20px;box-shadow:inset 0 3px #fff493,0 5px #ef792d,0 8px #28154f,0 0 0 3px #28154f}
+.btn .arrow{font:1000 25px/1 system-ui}
+#notice{min-height:20px;text-align:center;font-size:14px;margin-top:10px;color:#ffed9d}
+.bottom{background:linear-gradient(#33157c45,#281269aa);padding:13px 8px 15px;margin-top:4px;text-align:center}
+.lineup{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,1.7vw,23px);margin:0 auto;max-width:850px}
+.player{width:clamp(52px,17vw,95px);min-width:0;position:relative;color:#f5ebff}
+.player .av{width:min(100%,6.6vh,57px);height:auto}
+.player .clip{font-size:13px;margin:1px auto}
+.player b{font-size:15px;font-weight:1000;color:#ffda66;font-variant-numeric:tabular-nums}
+.player.me .clip{color:#70ffe0}
+.player i{position:absolute;right:3%;top:0;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#5bf4b6;color:#2a1559;font-style:normal;border:2px solid #27144a}
+.bottom .tag{color:#e8cfff;font-size:10px;letter-spacing:1.2px;margin-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:4px;margin-top:7px}
+.answer{display:flex;align-items:center;padding:8px 9px;background:var(--cream);color:var(--ink);min-height:46px;border:2px solid var(--ink);border-radius:14px;box-shadow:0 3px var(--ink);font-size:clamp(14px,2.1vh,18px);font-weight:900;overflow-wrap:anywhere;text-align:left;gap:7px}
+.answer button{font:inherit}
+.letter{flex:none;width:26px;height:26px;border-radius:8px;background:#e0c7ff;display:grid;place-items:center;color:#53218e;font-size:14px}
+.answer small{display:block;font-size:12px;color:#613e85;font-weight:800}
+.answer.mine{background:#c698fe}.answer.hit{background:#70ecc6}.answer.chosen{box-shadow:0 0 0 3px #ffcf1d}
+.stage.compact .hero{height:clamp(60px,9vh,108px)}.compact .imp{margin-top:-10px}
+.stage.compact .ticket{padding-top:22px;padding-bottom:12px}
+.stage.compact h1{font-size:clamp(17px,2.9vh,25px)}
+.stage.compact .prompt{margin-top:20px;font-size:20px}
+.compact .advance{min-height:42px;width:min(100%,360px);margin-top:11px}
+.result{color:#ffea6a}
+@media(max-width:505px){.grid{gap:7px}.answer{padding:7px;font-size:14px}.letter{width:21px;height:23px;font-size:12px}.lineup{gap:3px}.player .clip{font-size:11px}.player b{font-size:12px}.player i{right:-2px;width:17px;height:17px;font-size:11px}}
+@media(max-height:740px){.compact .hero{display:none}.stage.compact{padding-top:16px}.hero{height:14vh}.bottom{padding:6px 6px 9px}.bottom .tag{margin-bottom:5px}header{padding:9px 15px}.stage.compact .prompt{margin-top:17px;margin-bottom:2px}.player .av{max-height:35px}.compact .ticket{border-radius:17px}}
+@media(max-height:560px){.hero,.compact .ticket:before,.compact .ticket:after,.compact .cat{display:none}.stage .ticket,.stage.compact .ticket{padding:8px 15px;border-radius:14px}.stage .cat{display:none}.stage .prompt{margin:16px auto 5px}.stage h1{font-size:18px}.player .av{max-height:28px}.bottom .tag{display:none}.field input{padding:10px}.stage form .btn{min-height:42px}.brand{font-size:20px}header{padding:3px 12px}.bottom{margin:0}.compact .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.answer{font-size:13px;padding:4px}}
+@media(max-height:660px){
+ #notice:empty{display:none}
+ .stage form{margin-top:9px}.stage form .btn{min-height:44px;font-size:18px}
+ .field input{padding:10px 2px}.stage .ticket{padding-block:19px 12px}.stage h1{font-size:19px}
+ .stage .prompt{margin:17px auto 4px;font-size:19px}
+ .stage .hero{height:12vh}
+ .stage.compact .answer{min-height:41px;padding:4px 6px}
+}
 </style>
-
-<div id="game-root">
-  <div class="header" id="header">
-    <span class="round-badge" id="round-badge" data-round="">Round 1/5</span>
-    <span class="my-score" id="my-score" data-scores="">0</span>
-  </div>
-  <div class="timer-bar-wrap"><div class="timer-bar-fill" id="timer-fill"></div></div>
-  <div class="scoreboard" id="scoreboard"></div>
-  <div class="main" id="main" data-phase="" data-status="" data-submission-status="" data-submissions-revealed=""></div>
-</div>
-<div id="player-container"></div>
-
+<div class="rays"></div><div class="dots"></div>
+<main id="game"></main>
 <script>
-(function() {
-  var E2E_GAME_SLUG = "liarliar";
-  var E2E = window.__playgentE2EState || {
-    version: 1,
-    regions: [],
-    lastPhase: "loading",
-    lastStatus: "loading",
-    lastPlayerId: "",
-    lastCurrentPlayer: "",
-    lastLegalActionCount: 0,
-    lastVisibleLegalActionCount: 0,
-    lastActions: [],
-    lastRawActions: []
-  };
-  window.__playgentE2EState = E2E;
-
-  function setE2EAttr(el, name, value) {
-    if (!el) return;
-    el.setAttribute(name, value == null ? "" : String(value));
+(function(){
+  var E=Arcade.escape;
+  var mascot='<div class="hero" aria-hidden="true"><span class="star s1">✦</span><span class="star s2">✦</span><span class="star s3">✦</span><span class="star s4">✦</span>'+
+    '<svg class="imp" viewBox="0 0 258 190" fill="none" stroke="#241345" stroke-linejoin="round" stroke-linecap="round" stroke-width="6">'+
+    '<path d="M55 149Q21 142 30 101L10 108 31 70 51 105 39 101Q31 126 57 127" fill="#ff5769"/>'+
+    '<path d="M71 79Q34 69 54 19Q65 45 96 36M180 47Q210 45 216 13Q242 76 185 83" fill="#ffb733"/>'+
+    '<path d="M50 33L66 44M206 43L220 33" stroke="#fff2a6" stroke-width="5"/>'+
+    '<path d="M57 169Q26 135 53 79Q70 46 103 40L97 25Q106 14 133 31L144 10Q157 17 161 35Q212 46 216 111Q217 155 199 170Z" fill="#ff516e"/>'+
+    '<path d="M69 69Q80 55 103 52M114 49h2" stroke="#ffa5a2" stroke-width="8"/>'+
+    '<path d="M53 129Q128 178 207 123L198 165H62Z" fill="#e43067" stroke="none"/>'+
+    '<g class="eyes"><ellipse cx="103" cy="90" rx="26" ry="31" fill="#fff9dd"/><ellipse cx="156" cy="89" rx="27" ry="32" fill="#fff9dd"/>'+
+    '<ellipse cx="114" cy="94" rx="10" ry="15" fill="#241345"/><ellipse cx="146" cy="94" rx="10" ry="15" fill="#241345"/>'+
+    '<path d="M112 88h1m30 0h1" stroke="#fff" stroke-width="6"/></g>'+
+    '<path d="M79 54L110 66M145 67 181 50" stroke-width="9"/>'+
+    '<path d="M87 122Q126 133 174 112Q166 156 134 155Q105 153 87 122Z" fill="#32144b"/>'+
+    '<path d="M110 147Q144 119 163 142Q136 166 110 147" fill="#ff8d9e" stroke-width="3"/>'+
+    '<path d="M96 124L111 140 120 126M150 122L160 130 166 117" fill="#fff8d1" stroke-width="3"/>'+
+    '<path d="M63 110h8m116-3h8" stroke="#ffac99" stroke-width="8"/>'+
+    '<path d="M43 166C43 134 97 135 92 165C86 180 70 164 63 171Q48 179 43 166ZM171 166C165 134 218 135 219 166Q216 180 204 171Q180 164 171 166Z" fill="#ff768a"/>'+
+    '<path d="M58 165V157M74 165V157M185 165V157M203 165V157" stroke-width="4"/></svg></div>';
+  var saved="";
+  function lineup(v){
+    return '<footer class="bottom"><div class="tag">'+(v.phase==="over"?"Final scores":v.phase==="results"?"Points this round":v.submitted.filter(Boolean).length+" / "+v.players.length+" locked in")+'</div><div class="lineup">'+v.players.map(function(p,i){
+      return '<div class="player '+(i===v.me?'me':'')+'" data-seat="'+i+'">'+Arcade.face(i)+(v.submitted[i]?'<i>✓</i>':'')+'<span class="clip">'+(i===v.me?'You':E(p.name))+'</span><b>'+(v.phase==="results"?'+'+v.gain[i]:v.scores[i])+'</b></div>';
+    }).join("")+"</div></footer>";
   }
-
-  function unwrapE2EAction(option) {
-    if (option && typeof option === "object" && option.decision !== undefined) return option.decision;
-    if (option && typeof option === "object" && option.action !== undefined) return option.action;
-    return option;
+  function ballot(m,api){
+    var v=m.v;
+    return '<div class="grid">'+v.answers.map(function(a,k){
+      var ix=m.actions.findIndex(function(d){return d.optionId===a.id});
+      var mine=v.mine&&v.mine.trim().toLowerCase()===a.text.toLowerCase();
+      var cl="answer"+(a.truth?" hit":"")+(v.pick===a.id?" chosen":"")+(mine?" mine":"");
+      var note=a.truth?"Truth":a.authors?a.authors.map(function(i){return i===v.me?"You":v.players[i].name}).join(", ")||"House bluff":mine?"Your bluff":v.pick===a.id?"Your pick":"";
+      var inside='<span class="letter">'+(a.truth?'✓':String.fromCharCode(65+k))+'</span><span style="min-width:0">'+E(a.text)+'<small class="clip">'+E(note)+(a.voters?.length?" · "+a.voters.length+" vote"+(a.voters.length===1?"":"s"):"")+'</small></span>';
+      return ix>=0?api.press(ix,a.text,cl,inside):'<div class="'+cl+'">'+inside+'</div>';
+    }).join("")+"</div>";
   }
-
-  function isVisibleE2EAction(action) {
-    action = unwrapE2EAction(action);
-    if (!action || typeof action !== "object") return false;
-    if (action.type === "advance_phase" || action.type === "system" || action.type === "noop") return false;
-    return true;
-  }
-
-  function getVisibleE2EActions(actions) {
-    var out = [];
-    for (var i = 0; actions && i < actions.length; i++) {
-      if (isVisibleE2EAction(actions[i])) out.push(unwrapE2EAction(actions[i]));
+  function render(m,api){
+    var v=m.v, root=api.root;
+    var writing=v.phase==="writing",voting=v.phase==="voting",over=v.phase==="over",act=m.actions.length>0;
+    var changed=!m.prev||m.prev.phase!==v.phase;
+    if(changed)saved="";
+    if(!changed&&writing&&act&&root.querySelector("#bluff")){
+      root.querySelector("footer").outerHTML=lineup(v);return;
     }
-    return out;
-  }
-
-  function ensureE2ETelemetry() {
-    var el = document.getElementById("e2e-telemetry");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "e2e-telemetry";
-      if (document.body) document.body.appendChild(el);
+    var title=writing?(act?"Make up a believable lie":v.mine?"Bluff locked in!":"The table is bluffing…"):voting?(act?"Which one is true?":v.pick?"Vote locked in!":"Voting in progress"):"The truth is out!";
+    var hint=writing?(act?"Earn 250 points for each player you fool.":v.mine?'“'+E(v.mine)+'”':"Answers will appear together."):voting?(act?"Find the real answer for 500 points.":"Waiting for the other votes…"):"";
+    if(over){
+      var winners=v.players.filter(function(_,i){return v.scores[i]===Math.max.apply(null,v.scores)});
+      title=winners.length>1?"It’s a tie!":E(winners[0].name)+" wins!";
     }
-    el.setAttribute("aria-hidden", "true");
-    el.style.cssText = "position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:0;top:0;";
-    setE2EAttr(el, "data-game", E2E_GAME_SLUG);
-    setE2EAttr(el, "data-phase", E2E.lastPhase);
-    setE2EAttr(el, "data-status", E2E.lastStatus);
-    setE2EAttr(el, "data-player", E2E.lastPlayerId || "spectator");
-    return el;
-  }
-
-  function addUnique(list, el) {
-    if (!el) return;
-    for (var i = 0; i < list.length; i++) if (list[i] === el) return;
-    list.push(el);
-  }
-
-  function getE2ERoots() {
-    var roots = [];
-    addUnique(roots, ensureE2ETelemetry());
-    addUnique(roots, document.getElementById("telemetry"));
-    addUnique(roots, document.getElementById("game"));
-    addUnique(roots, document.getElementById("game-container"));
-    addUnique(roots, document.querySelector("[data-board]"));
-    return roots;
-  }
-
-  function getCurrentPlayerE2E(view) {
-    if (!view) return "";
-    return view.currentPlayer || view.currentPlayerId || view.currentActor || view.turn || "";
-  }
-
-  function updateE2EPlayers(players) {
-    var telemetry = ensureE2ETelemetry();
-    var host = document.getElementById("e2e-players");
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "e2e-players";
-      telemetry.appendChild(host);
+    if(!writing&&!voting&&v.me>=0)hint='<b class="result">+'+v.gain[v.me]+' points</b> · '+v.scores[v.me]+' total';
+    var form=writing&&act?'<form autocomplete="off"><div class="field"><input id="bluff" aria-label="Your bluff" placeholder="Type your bluff…" maxlength="36" required enterkeyhint="send"><small id="counter">0 / 36</small></div>'+api.press(0,"Lock in bluff","btn",'Lock in bluff <span class="arrow">→</span>')+'<div id="notice" role="status"></div></form>':"";
+    var next=v.phase==="results"&&(act||v.me>=0)?act?api.press(0,"Next round","btn advance","Next round &nbsp; →"):'<div class="tag" style="margin:12px">Ready ✓</div>':"";
+    root.innerHTML='<header><div class="brand">LIAR<b>LIAR!</b></div><div class="roundbox"><span class="tag">Round '+v.round+' / '+v.total+'</span><span class="steps">'+Array.from({length:v.total},function(_,i){return '<i class="'+(i<v.round?'on':'')+'"></i>'}).join("")+'</span></div>'+Arcade.help+'</header>'+
+      '<article class="stage '+(writing?"":"compact")+'">'+mascot+'<section class="ticket"><div class="cat tag">'+E(v.category)+'</div><h1 class="heavy">'+E(v.question)+'</h1></section>'+
+      '<div class="prompt heavy" aria-live="polite">'+title+'</div><div class="callout" style="overflow-wrap:anywhere">'+hint+'</div>'+form+(!writing?ballot(m,api):"")+next+'</article>'+lineup(v);
+    var input=root.querySelector("#bluff");
+    if(input){
+      function update(){saved=input.value;root.querySelector("#counter").textContent=saved.length+" / 36";root.querySelector("#notice").textContent=""}
+      input.value=saved;update();
+      input.oninput=update;
+      input.form.onsubmit=function(e){e.preventDefault();send(api)};
     }
-    host.textContent = "";
-    for (var i = 0; players && i < players.length; i++) {
-      var p = players[i] || {};
-      var span = document.createElement("span");
-      setE2EAttr(span, "data-player", p.id || "");
-      setE2EAttr(span, "data-player-name", p.name || p.id || "");
-      span.textContent = p.name || p.id || "";
-      host.appendChild(span);
-    }
-  }
-
-  function updateE2ELandmarks(view, legalActions, context) {
-    var visibleActions = getVisibleE2EActions(legalActions || []);
-    var phase = context && context.gameOver ? "game-over" : (view && (view.phase || view.mode || view.stage) ? (view.phase || view.mode || view.stage) : "playing");
-    var status = context && context.gameOver ? "game-over" : (visibleActions.length > 0 ? "your-turn" : "waiting");
-    var playerId = context && context.myId ? context.myId : "spectator";
-    var currentPlayer = getCurrentPlayerE2E(view);
-    var roots = getE2ERoots();
-    E2E.lastPhase = phase;
-    E2E.lastStatus = status;
-    E2E.lastPlayerId = playerId;
-    E2E.lastCurrentPlayer = currentPlayer;
-    E2E.lastRawActions = legalActions || [];
-    E2E.lastActions = visibleActions;
-    E2E.lastLegalActionCount = (legalActions || []).length;
-    E2E.lastVisibleLegalActionCount = visibleActions.length;
-    for (var i = 0; i < roots.length; i++) {
-      setE2EAttr(roots[i], "data-game", E2E_GAME_SLUG);
-      setE2EAttr(roots[i], "data-phase", phase);
-      setE2EAttr(roots[i], "data-status", status);
-      setE2EAttr(roots[i], "data-player", playerId);
-      setE2EAttr(roots[i], "data-current-player", currentPlayer);
-      if (view && view.round != null) setE2EAttr(roots[i], "data-round", view.round);
-      if (view && view.turnNumber != null) setE2EAttr(roots[i], "data-turn", view.turnNumber);
-    }
-    updateE2EPlayers(context && context.players ? context.players : []);
-  }
-
-  function actionTypeForIndex(idx) {
-    var raw = E2E.lastRawActions && E2E.lastRawActions[idx] ? unwrapE2EAction(E2E.lastRawActions[idx]) : null;
-    return raw && raw.type ? raw.type : "choose";
-  }
-
-  function safeLabelFromNode(node) {
-    var label = node.getAttribute("data-action-label") || node.getAttribute("aria-label") || node.title || node.textContent || node.value || "";
-    return String(label).replace(/\s+/g, " ").trim().slice(0, 100);
-  }
-
-  function decorateE2EDOMControls() {
-    var nodes = document.querySelectorAll("[data-action-idx], [data-action], button, [role='button'], input[type='button'], input[type='submit'], input:not([type='hidden']), select, textarea, [data-cell], [data-card], [data-card-id], [data-option-id], [data-brainrot], canvas");
-    for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      if (node.hasAttribute("data-action") && !node.hasAttribute("data-action-idx")) {
-        node.setAttribute("data-action-idx", node.getAttribute("data-action"));
+    if(changed){
+      api.animate(root.querySelector(".imp"),[
+        {scale:"1.12 .82",rotate:"-5deg"},
+        {scale:".92 1.09",rotate:"4deg",offset:.45},
+        {scale:"1.04 .98",rotate:"-1deg",offset:.79},
+        {scale:1,rotate:"0deg"}
+      ],310);
+      api.pop(".answer");
+      api.track(Motion.animate(root.querySelector(".ticket"),{y:[12,-3,0],scale:[.95,1.012,1]},{duration:api.reduced()?0:.22,ease:"easeOut"}));
+      if(m.step&&voting)playgent.sound("card.fan.light");
+      if(m.step&&writing)playgent.sound("info.neutral.change");
+      if(!writing&&!voting&&m.step){
+        var truthful=root.querySelector(".hit");
+        api.burst(truthful,"Truth!");
+        playgent.sound("info.reveal");
+        api.pop(".player b");
       }
-      if (node.hasAttribute("data-action-idx")) {
-        var idx = parseInt(node.getAttribute("data-action-idx"), 10);
-        if (!isNaN(idx) && !node.hasAttribute("data-action-type")) node.setAttribute("data-action-type", actionTypeForIndex(idx));
-        if (!node.hasAttribute("data-action-label")) node.setAttribute("data-action-label", safeLabelFromNode(node));
-      }
-      if (node.hasAttribute("data-cell") && !node.getAttribute("aria-label")) {
-        node.setAttribute("aria-label", "cell " + node.getAttribute("data-cell"));
-      }
-      if ((node.hasAttribute("data-card") || node.hasAttribute("data-card-id")) && !node.getAttribute("aria-label")) {
-        node.setAttribute("aria-label", "card " + (node.getAttribute("data-card") || node.getAttribute("data-card-id")));
-      }
-      if (node.tagName === "CANVAS" && !node.getAttribute("aria-label")) {
-        node.setAttribute("aria-label", E2E_GAME_SLUG + " canvas");
-      }
+    }else if(m.step&&voting&&v.pick&&!m.prev.pick)playgent.sound("ui.confirm");
+    else if(m.step&&writing&&v.mine&&!m.prev.mine)playgent.sound("ui.confirm");
+  }
+  function send(api){
+    var input=api.root.querySelector("#bluff");
+    if(!input)return;
+    if(!input.value.trim()){
+      api.root.querySelector("#notice").textContent="Write a bluff before locking it in.";
+      input.focus();playgent.sound("ui.error");return;
     }
+    playgent.sound("ui.tap.bright");
+    api.submit(0,{text:input.value.trim()});
   }
-
-  function e2eBeginFrame(view, legalActions, context) {
-    E2E.regions = [];
-    updateE2ELandmarks(view || {}, legalActions || [], context || {});
-  }
-
-  function e2eAfterRender() {
-    decorateE2EDOMControls();
-  }
-
-  function isVisibleE2ENode(node) {
-    if (!node || !node.getBoundingClientRect) return false;
-    var rect = node.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-    if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= window.innerWidth || rect.top >= window.innerHeight) return false;
-    var style = window.getComputedStyle ? window.getComputedStyle(node) : null;
-    if (style && (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")) return false;
-    if (node.disabled || node.getAttribute("aria-disabled") === "true") return false;
-    return true;
-  }
-
-  function regionKindForNode(node) {
-    if (node.tagName === "CANVAS") return "canvas";
-    if (node.tagName === "INPUT" || node.tagName === "SELECT" || node.tagName === "TEXTAREA") return "input";
-    if (node.hasAttribute("data-cell")) return "cell";
-    if (node.hasAttribute("data-card") || node.hasAttribute("data-card-id")) return "card";
-    return "button";
-  }
-
-  function getDOMActionRegions() {
-    decorateE2EDOMControls();
-    var nodes = document.querySelectorAll("[data-action-idx], button, [role='button'], input[type='button'], input[type='submit'], input:not([type='hidden']), select, textarea, [data-cell], [data-card], [data-card-id], [data-option-id], [data-brainrot], canvas");
-    var out = [];
-    for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      if (!isVisibleE2ENode(node)) continue;
-      var r = clipE2ERect(node.getBoundingClientRect());
-      if (!r) continue;
-      var id = node.id || node.getAttribute("data-action-idx") || node.getAttribute("data-cell") || node.getAttribute("data-card") || node.getAttribute("data-card-id") || node.getAttribute("data-option-id") || node.getAttribute("data-brainrot") || ("control-" + i);
-      out.push({
-        id: String(id),
-        kind: regionKindForNode(node),
-        label: safeLabelFromNode(node),
-        actionType: node.getAttribute("data-action-type") || "",
-        selector: node.id ? ("#" + node.id) : "",
-        rect: { x: r.left, y: r.top, width: r.width, height: r.height },
-        center: { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-      });
-    }
-    return out;
-  }
-
-  function clipE2ERect(rect) {
-    if (!rect) return null;
-    var x = Number(rect.x != null ? rect.x : rect.left) || 0;
-    var y = Number(rect.y != null ? rect.y : rect.top) || 0;
-    var width = Number(rect.width) || 0;
-    var height = Number(rect.height) || 0;
-    var left = Math.max(0, x);
-    var top = Math.max(0, y);
-    var right = Math.min(window.innerWidth, x + width);
-    var bottom = Math.min(window.innerHeight, y + height);
-    if (right - left <= 0 || bottom - top <= 0) return null;
-    return { x: left, y: top, width: right - left, height: bottom - top };
-  }
-
-  function e2eRegisterRegion(region) {
-    if (!region || !region.id || !region.rect) return;
-    var r = clipE2ERect(region.rect);
-    if (!r || r.width == null || r.height == null) return;
-    var item = {
-      id: String(region.id),
-      kind: region.kind || "button",
-      label: region.label || "",
-      actionType: region.actionType || "",
-      rect: { x: Number(r.x) || 0, y: Number(r.y) || 0, width: Number(r.width) || 0, height: Number(r.height) || 0 },
-      center: region.center || { x: (Number(r.x) || 0) + (Number(r.width) || 0) / 2, y: (Number(r.y) || 0) + (Number(r.height) || 0) / 2 }
-    };
-    for (var i = 0; i < E2E.regions.length; i++) {
-      if (E2E.regions[i].id === item.id) {
-        E2E.regions[i] = item;
-        return;
-      }
-    }
-    E2E.regions.push(item);
-  }
-
-  function e2eCanvasRect(localRect, app) {
-    var canvas = app && app.canvas ? app.canvas : document.querySelector("canvas");
-    var screen = app && app.screen ? app.screen : null;
-    if (!canvas || !localRect) return null;
-    var canvasRect = canvas.getBoundingClientRect();
-    var screenW = screen && screen.width ? screen.width : canvasRect.width;
-    var screenH = screen && screen.height ? screen.height : canvasRect.height;
-    var sx = canvasRect.width / (screenW || canvasRect.width || 1);
-    var sy = canvasRect.height / (screenH || canvasRect.height || 1);
-    return {
-      x: canvasRect.left + localRect.x * sx,
-      y: canvasRect.top + localRect.y * sy,
-      width: localRect.width * sx,
-      height: localRect.height * sy
-    };
-  }
-
-  function e2ePixiBounds(displayObject, app) {
-    if (!displayObject || !displayObject.getBounds) return null;
-    var b = displayObject.getBounds();
-    return e2eCanvasRect({ x: b.x, y: b.y, width: b.width, height: b.height }, app);
-  }
-
-  function getE2ECanvasInfo() {
-    var canvas = document.querySelector("canvas");
-    if (!canvas) return null;
-    var rect = canvas.getBoundingClientRect();
-    return { selector: "canvas", width: rect.width, height: rect.height };
-  }
-
-  function getAllE2ERegions() {
-    var out = E2E.regions.slice();
-    var dom = getDOMActionRegions();
-    var seen = {};
-    var merged = [];
-    for (var i = 0; i < out.length; i++) { seen[out[i].id] = true; merged.push(out[i]); }
-    for (var j = 0; j < dom.length; j++) {
-      if (!seen[dom[j].id]) merged.push(dom[j]);
-    }
-    return merged;
-  }
-
-  function runE2ELayoutChecks() {
-    var failures = [];
-    var regions = getAllE2ERegions();
-    var canvas = getE2ECanvasInfo();
-    if (E2E.lastVisibleLegalActionCount > 0 && regions.length === 0) {
-      failures.push({ severity: "error", message: "active legal actions did not create visible controls" });
-    }
-    if (canvas && (canvas.width <= 0 || canvas.height <= 0)) {
-      failures.push({ severity: "error", message: "canvas has empty bounds" });
-    }
-    for (var i = 0; i < regions.length; i++) {
-      var region = regions[i];
-      var r = region.rect;
-      if (!r) {
-        failures.push({ severity: "error", message: region.id + " has no rect" });
-        continue;
-      }
-      if (r.width <= 0 || r.height <= 0) failures.push({ severity: "error", message: region.id + " has empty bounds" });
-      if (r.x < -1 || r.y < -1 || r.x + r.width > window.innerWidth + 1 || r.y + r.height > window.innerHeight + 1) {
-        failures.push({ severity: "error", message: region.id + " is offscreen" });
-      }
-      if (region.kind !== "canvas" && (r.width < 36 || r.height < 36)) {
-        failures.push({ severity: "warning", message: region.id + " is a small touch target" });
-      }
-    }
-    return failures;
-  }
-
-  window.__playgentE2EBegin = e2eBeginFrame;
-  window.__playgentE2EAfterRender = e2eAfterRender;
-  window.__playgentE2ERegisterRegion = e2eRegisterRegion;
-  window.__playgentE2ECanvasRect = e2eCanvasRect;
-  window.__playgentE2EPixiBounds = e2ePixiBounds;
-  window.__playgentE2ERunLayoutChecks = runE2ELayoutChecks;
-  window.__playgentE2E = {
-    version: 1,
-    getSnapshot: function() {
-      return {
-        phase: E2E.lastPhase,
-        status: E2E.lastStatus,
-        playerId: E2E.lastPlayerId,
-        currentPlayer: E2E.lastCurrentPlayer,
-        legalActionCount: E2E.lastVisibleLegalActionCount,
-        regionCount: getAllE2ERegions().length,
-        canvas: getE2ECanvasInfo()
-      };
-    },
-    getInteractiveRegions: function() { return getAllE2ERegions(); },
-    checkLayout: function() { return runE2ELayoutChecks(); }
-  };
-
-  if (typeof window.__playgentCheckLayout !== "function") {
-    window.__playgentCheckLayout = function() { return runE2ELayoutChecks(); };
-  }
-
-  function patchPlaygentE2E() {
-    if (!window.playgent || !window.playgent.onStateChange || window.playgent.__e2ePatched) return false;
-    var original = window.playgent.onStateChange;
-    window.playgent.onStateChange = function(cb) {
-      return original.call(window.playgent, function(view, legalActions, context) {
-        e2eBeginFrame(view, legalActions, context || {});
-        var result = cb.apply(this, arguments);
-        e2eAfterRender();
-        return result;
-      });
-    };
-    window.playgent.__e2ePatched = true;
-    return true;
-  }
-
-  ensureE2ETelemetry();
-  decorateE2EDOMControls();
-  if (!patchPlaygentE2E()) {
-    var tries = 0;
-    var timer = setInterval(function() {
-      tries++;
-      if (patchPlaygentE2E() || tries > 80) clearInterval(timer);
-    }, 50);
-  }
+  Arcade.mount({slug:"liarliar",title:"How to play LiarLiar",motion:Motion,
+    help:"<p>Invent a convincing wrong answer. Keep it short and try to sound like the real thing.</p><p>When everyone locks in, pick the truth from the anonymous answers. You can’t vote for your own bluff. The house adds a decoy too.</p><p><b>+500</b> for finding the truth. <b>+250</b> for every vote your lie attracts. Identical bluffs share a spot and both authors earn points.</p><p>Most points after five rounds wins.</p>",
+    click:function(el,m,api){if(m.v.phase!=="writing")return false;send(api);return true},render:render});
 }());
-</script>
-
-<script>
-(function() {
-  var COLORS = ['#a855f7','#ef4444','#3b82f6','#22c55e','#f59e0b','#ec4899','#06b6d4','#f97316'];
-  var LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  var selectedVote = null;
-  var lastPhase = null;
-  var lastRound = 0;
-  var shownPoints = false;
-  var lastHadActions = false;
-  var timerStart = null;
-  var timerDuration = null;
-  var timerRAF = null;
-
-  function uiNow() {
-    return (window.performance && typeof window.performance.now === 'function')
-      ? window.performance.now()
-      : Date.now();
-  }
-
-  function getPlayerName(id, players) {
-    if (!players) return id;
-    for (var i = 0; i < players.length; i++) {
-      if (players[i].id === id) return players[i].name || id;
-    }
-    return id;
-  }
-
-  function getPlayerColor(id, playerIds) {
-    if (!playerIds) return COLORS[0];
-    for (var i = 0; i < playerIds.length; i++) {
-      if (playerIds[i] === id) return COLORS[i % COLORS.length];
-    }
-    return COLORS[0];
-  }
-
-  function formatQuestion(text) {
-    return text.replace(/<BLANK>/g, '<span class="blank">_______</span>')
-               .replace(/<i>/g, '<em>').replace(/<\/i>/g, '</em>');
-  }
-
-  function startTimer(durationMs) {
-    timerStart = uiNow();
-    timerDuration = durationMs;
-    if (timerRAF) cancelAnimationFrame(timerRAF);
-    function tick() {
-      var elapsed = uiNow() - timerStart;
-      var pct = Math.max(0, 1 - elapsed / timerDuration) * 100;
-      var fill = document.getElementById('timer-fill');
-      if (fill) {
-        fill.style.width = pct + '%';
-        fill.className = 'timer-bar-fill';
-        if (pct < 15) fill.classList.add('danger');
-        else if (pct < 40) fill.classList.add('warning');
-      }
-      if (pct > 0) timerRAF = requestAnimationFrame(tick);
-    }
-    tick();
-  }
-
-  function showPointsPopup(text, cls) {
-    var el = document.createElement('div');
-    el.className = 'points-popup ' + cls;
-    el.textContent = text;
-    document.body.appendChild(el);
-    setTimeout(function() { el.remove(); }, 1600);
-  }
-
-  // Simple hash-based PRNG for visual effects (Math.random() is disabled by platform)
-  var _confettiSeed = 12345;
-  function _uiRandom() {
-    _confettiSeed = (_confettiSeed * 16807 + 0) % 2147483647;
-    return _confettiSeed / 2147483647;
-  }
-
-  function spawnConfetti() {
-    var container = document.createElement('div');
-    container.className = 'confetti-container';
-    document.body.appendChild(container);
-    var colors = ['#ffd700','#ff1493','#a855f7','#22c55e','#3b82f6','#ef4444','#f59e0b','#06b6d4'];
-    for (var i = 0; i < 50; i++) {
-      var c = document.createElement('div');
-      c.className = 'confetti';
-      c.style.left = (_uiRandom() * 100) + '%';
-      c.style.background = colors[Math.floor(_uiRandom() * colors.length)];
-      c.style.animationDelay = (_uiRandom() * 2) + 's';
-      c.style.borderRadius = _uiRandom() > 0.5 ? '50%' : '2px';
-      c.style.width = (6 + _uiRandom() * 6) + 'px';
-      c.style.height = (6 + _uiRandom() * 6) + 'px';
-      container.appendChild(c);
-    }
-    setTimeout(function() { container.remove(); }, 4000);
-  }
-
-  function updateStatusDots(view) {
-    var dots = document.querySelectorAll('.status-dot');
-    var ids = view.players || [];
-    for (var i = 0; i < dots.length && i < ids.length; i++) {
-      var field = view.phase === 'voting' ? 'hasVoted' : 'hasWritten';
-      if (view[field][ids[i]]) {
-        dots[i].classList.add('done');
-      } else {
-        dots[i].classList.remove('done');
-      }
-    }
-  }
-
-  function renderScoreboard(view, ctx) {
-    var sb = document.getElementById('scoreboard');
-    sb.innerHTML = '';
-    var ids = view.players || [];
-    for (var i = 0; i < ids.length; i++) {
-      var pid = ids[i];
-      var pill = document.createElement('div');
-      pill.className = 'score-pill';
-      if (pid === ctx.myId) pill.classList.add('highlight');
-
-      var av = document.createElement('div');
-      av.className = 'score-avatar';
-      av.style.background = getPlayerColor(pid, ids);
-      av.textContent = getPlayerName(pid, ctx.players).charAt(0).toUpperCase();
-
-      var val = document.createElement('span');
-      val.className = 'score-value';
-      val.textContent = (view.scores[pid] || 0);
-
-      pill.appendChild(av);
-      pill.appendChild(val);
-      sb.appendChild(pill);
-    }
-  }
-
-  function renderWriting(main, view, legalActions, ctx) {
-    var html = '';
-
-    // Question
-    html += '<div class="question-card">';
-    html += '<div class="question-category">' + (view.currentQuestion.category || '') + '</div>';
-    html += '<div class="question-text">' + formatQuestion(view.currentQuestion.question) + '</div>';
-    html += '</div>';
-
-    // Status dots
-    html += '<div class="status-row">';
-    var ids = view.players || [];
-    for (var i = 0; i < ids.length; i++) {
-      var done = view.hasWritten[ids[i]] ? ' done' : '';
-      html += '<div class="status-dot' + done + '" title="' + getPlayerName(ids[i], ctx.players) + '"></div>';
-    }
-    html += '</div>';
-
-    if (legalActions.length > 0) {
-      html += '<div class="write-area">';
-      html += '<input class="write-input" type="text" maxlength="45" placeholder="Type your lie..." id="lie-input" autocomplete="off">';
-      html += '<div class="char-count"><span id="char-count">0</span>/45</div>';
-      html += '<button class="submit-btn" id="submit-lie" disabled>Submit Lie</button>';
-      html += '</div>';
-    } else if (view.myLie) {
-      html += '<div class="submitted-msg">Lie submitted! Waiting for others...</div>';
-      html += '<div class="submitted-lie">"' + escapeHtml(view.myLie) + '"</div>';
-    } else {
-      html += '<div class="submitted-msg">Waiting for players...</div>';
-    }
-
-    main.innerHTML = html;
-    main.setAttribute('data-submission-status', legalActions.length > 0 ? 'pending' : 'submitted');
-
-    if (legalActions.length > 0) {
-      var input = document.getElementById('lie-input');
-      var btn = document.getElementById('submit-lie');
-      var cc = document.getElementById('char-count');
-      if (input) {
-        input.focus();
-        input.addEventListener('input', function() {
-          var len = input.value.trim().length;
-          cc.textContent = len;
-          btn.disabled = len === 0;
-        });
-        input.addEventListener('keydown', function(e) {
-          if (e.key === 'Enter' && input.value.trim().length > 0) {
-            if (playgent.sound) playgent.sound('ui.confirm');
-            playgent.submitAction({ type: 'write', text: input.value.trim() });
-            btn.disabled = true;
-            input.disabled = true;
-          }
-        });
-      }
-      if (btn) {
-        btn.addEventListener('click', function() {
-          if (input && input.value.trim().length > 0) {
-            if (playgent.sound) playgent.sound('ui.confirm');
-            playgent.submitAction({ type: 'write', text: input.value.trim() });
-            btn.disabled = true;
-            input.disabled = true;
-          }
-        });
-      }
-    }
-
-    startTimer(60000);
-  }
-
-  function renderVoting(main, view, legalActions, ctx) {
-    var html = '';
-    selectedVote = null;
-
-    html += '<div class="question-card">';
-    html += '<div class="question-category">' + (view.currentQuestion.category || '') + '</div>';
-    html += '<div class="question-text">' + formatQuestion(view.currentQuestion.question) + '</div>';
-    html += '</div>';
-
-    // Status dots for voting
-    html += '<div class="status-row">';
-    var ids = view.players || [];
-    for (var i = 0; i < ids.length; i++) {
-      var done = view.hasVoted[ids[i]] ? ' done' : '';
-      html += '<div class="status-dot' + done + '" title="' + getPlayerName(ids[i], ctx.players) + '"></div>';
-    }
-    html += '</div>';
-
-    var hasVoted = legalActions.length === 0 && view.myVote;
-    var canVote = legalActions.length > 0;
-
-    html += '<div class="vote-options" id="vote-options">';
-    var options = view.options || [];
-    for (var i = 0; i < options.length; i++) {
-      var opt = options[i];
-      var isMine = opt.isMine;
-      var cls = 'vote-card';
-      if (isMine) cls += ' mine';
-      if (hasVoted) cls += ' voted';
-
-      html += '<div class="' + cls + '" data-option-id="' + opt.id + '">';
-      html += '<div class="vote-badge">' + LETTERS[i] + '</div>';
-      html += '<div class="vote-text">' + escapeHtml(opt.text) + '</div>';
-      if (isMine) html += '<div class="vote-mine-label">Your lie</div>';
-      html += '</div>';
-    }
-    html += '</div>';
-
-    if (canVote) {
-      html += '<button class="confirm-btn" id="confirm-vote" disabled>Select an answer</button>';
-    } else if (hasVoted) {
-      html += '<div class="submitted-msg">Vote locked in! Waiting for others...</div>';
-    }
-
-    main.innerHTML = html;
-    main.setAttribute('data-submission-status', canVote ? 'pending' : 'submitted');
-
-    if (canVote) {
-      var cards = main.querySelectorAll('.vote-card:not(.mine)');
-      var confirmBtn = document.getElementById('confirm-vote');
-
-      for (var c = 0; c < cards.length; c++) {
-        cards[c].addEventListener('click', function() {
-          var optId = this.getAttribute('data-option-id');
-          // Deselect all
-          var all = main.querySelectorAll('.vote-card');
-          for (var x = 0; x < all.length; x++) all[x].classList.remove('selected');
-          this.classList.add('selected');
-          selectedVote = optId;
-          if (playgent.sound) playgent.sound('ui.select');
-          confirmBtn.disabled = false;
-          confirmBtn.textContent = 'Lock in ' + LETTERS[Array.prototype.indexOf.call(main.querySelectorAll('.vote-card'), this)] + '!';
-        });
-      }
-
-      if (confirmBtn) {
-        confirmBtn.addEventListener('click', function() {
-          if (selectedVote) {
-            if (playgent.sound) playgent.sound('social.vote');
-            playgent.submitAction({ type: 'vote', optionId: selectedVote });
-            confirmBtn.disabled = true;
-            confirmBtn.textContent = 'Voted!';
-          }
-        });
-      }
-    }
-
-    startTimer(30000);
-  }
-
-  function renderResults(main, view, ctx) {
-    var html = '';
-    var results = view.roundResults;
-
-    html += '<div class="question-card">';
-    html += '<div class="question-category">' + (view.currentQuestion.category || '') + '</div>';
-    html += '<div class="question-text">' + formatQuestion(view.currentQuestion.question) + '</div>';
-    html += '</div>';
-
-    if (results) {
-      html += '<div class="results-section">';
-      var options = view.options || [];
-      for (var i = 0; i < options.length; i++) {
-        var opt = options[i];
-        var isTruth = opt.isTruth;
-        var cls = 'result-card';
-        if (isTruth) cls += ' truth-card';
-        else cls += ' lie-card';
-
-        html += '<div class="' + cls + '" style="animation-delay:' + (i * 0.15) + 's">';
-        html += '<div class="result-header">';
-        if (isTruth) {
-          html += '<span class="result-label truth">THE TRUTH</span>';
-        } else {
-          var authorName = opt.authorId ? getPlayerName(opt.authorId, ctx.players) : '?';
-          html += '<span class="result-label lie">LIE by ' + escapeHtml(authorName) + '</span>';
-        }
-        html += '</div>';
-        html += '<div class="result-answer">' + escapeHtml(opt.text) + '</div>';
-
-        // Who voted for this option
-        var voters = [];
-        var ids = view.players || [];
-        for (var v = 0; v < ids.length; v++) {
-          if (results.votes[ids[v]] && results.votes[ids[v]].optionId === opt.id) {
-            voters.push(ids[v]);
-          }
-        }
-        if (voters.length > 0) {
-          html += '<div class="result-voters">';
-          for (var vv = 0; vv < voters.length; vv++) {
-            html += '<span class="voter-chip">' + escapeHtml(getPlayerName(voters[vv], ctx.players)) + ' voted</span>';
-          }
-          html += '</div>';
-        }
-
-        html += '</div>';
-      }
-      html += '</div>';
-
-      // Show points animations
-      if (!shownPoints && ctx.myId && results.pointsEarned) {
-        shownPoints = true;
-        var earned = results.pointsEarned[ctx.myId] || 0;
-        if (playgent.sound) playgent.sound(earned > 0 ? 'score.tick' : 'info.reveal');
-        if (earned > 0) {
-          document.body.classList.add('shake');
-          setTimeout(function() { document.body.classList.remove('shake'); }, 500);
-
-          if (results.votes[ctx.myId] && results.votes[ctx.myId].wasCorrect) {
-            setTimeout(function() { showPointsPopup('+500 TRUTH!', 'truth-points'); }, 200);
-          }
-          var fooled = earned - (results.votes[ctx.myId] && results.votes[ctx.myId].wasCorrect ? 500 : 0);
-          if (fooled > 0) {
-            setTimeout(function() { showPointsPopup('+' + fooled + ' FOOLED!', 'fool-points'); }, 800);
-          }
-        }
-      }
-    }
-
-    main.innerHTML = html;
-    main.setAttribute('data-submissions-revealed', 'true');
-  }
-
-  function renderGameOver(main, view, ctx) {
-    var html = '';
-
-    // Sort players by score descending
-    var ids = (view.players || []).slice();
-    ids.sort(function(a, b) { return (view.scores[b] || 0) - (view.scores[a] || 0); });
-
-    html += '<div style="text-align:center;padding:16px">';
-    html += '<div style="font-size:28px;font-weight:900;background:linear-gradient(135deg,var(--gold),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px">GAME OVER</div>';
-    html += '</div>';
-
-    // Podium (top 3)
-    html += '<div class="podium">';
-    var podiumOrder = [1, 0, 2]; // 2nd, 1st, 3rd positions
-    for (var p = 0; p < podiumOrder.length; p++) {
-      var rank = podiumOrder[p];
-      if (rank >= ids.length) continue;
-      var pid = ids[rank];
-      html += '<div class="podium-spot podium-' + (rank + 1) + '">';
-      html += '<div class="podium-name">' + escapeHtml(getPlayerName(pid, ctx.players)) + '</div>';
-      html += '<div class="podium-score">' + (view.scores[pid] || 0) + ' pts</div>';
-      html += '<div class="podium-avatar" style="background:' + getPlayerColor(pid, view.players) + '">' + getPlayerName(pid, ctx.players).charAt(0).toUpperCase() + '</div>';
-      html += '<div class="podium-bar">' + (rank === 0 ? '\u{1F451}' : rank === 1 ? '2' : '3') + '</div>';
-      html += '</div>';
-    }
-    html += '</div>';
-
-    // Full leaderboard
-    html += '<div style="display:flex;flex-direction:column;gap:8px">';
-    for (var i = 0; i < ids.length; i++) {
-      var pid2 = ids[i];
-      html += '<div class="score-pill" style="width:100%;padding:10px 14px;justify-content:space-between">';
-      html += '<div style="display:flex;align-items:center;gap:8px">';
-      html += '<span style="font-weight:900;color:var(--gold);min-width:20px">#' + (i + 1) + '</span>';
-      html += '<div class="score-avatar" style="background:' + getPlayerColor(pid2, view.players) + '">' + getPlayerName(pid2, ctx.players).charAt(0).toUpperCase() + '</div>';
-      html += '<span>' + escapeHtml(getPlayerName(pid2, ctx.players)) + '</span>';
-      html += '</div>';
-      html += '<span class="score-value" style="font-size:16px">' + (view.scores[pid2] || 0) + '</span>';
-      html += '</div>';
-    }
-    html += '</div>';
-
-    main.innerHTML = html;
-
-    if (lastPhase !== 'gameOver') {
-      spawnConfetti();
-      if (playgent.sound) playgent.sound(ids[0] === ctx.myId ? 'game.victory' : (ctx.myId ? 'game.defeat' : 'game.over'));
-    }
-  }
-
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-
-  playgent.onStateChange(function(view, legalActions, ctx) {
-    var main = document.getElementById('main');
-    var phase = view.phase || 'writing';
-
-    // Reset points popup flag on phase change
-    if (phase !== lastPhase || view.round !== lastRound) {
-      shownPoints = false;
-    }
-
-    // Universal data attributes
-    main.setAttribute('data-phase', phase);
-    var status = 'waiting';
-    if (ctx.gameOver) status = 'game-over';
-    else if (legalActions.length > 0) status = 'your-turn';
-    main.setAttribute('data-status', status);
-
-    // Round badge
-    var badge = document.getElementById('round-badge');
-    badge.textContent = 'Round ' + (view.round || 1) + '/' + (view.maxRounds || 5);
-    badge.setAttribute('data-round', String(view.round || 1));
-
-    // My score
-    var myScoreEl = document.getElementById('my-score');
-    var myScore = ctx.myId && view.scores ? (view.scores[ctx.myId] || 0) : 0;
-    myScoreEl.textContent = myScore;
-    myScoreEl.setAttribute('data-scores', String(myScore));
-
-    // Scoreboard
-    renderScoreboard(view, ctx);
-
-    // Player container
-    var pc = document.getElementById('player-container');
-    pc.innerHTML = '';
-    var allPlayers = ctx.players || [];
-    for (var i = 0; i < allPlayers.length; i++) {
-      var span = document.createElement('span');
-      span.setAttribute('data-player', allPlayers[i].id);
-      span.textContent = allPlayers[i].name || allPlayers[i].id;
-      pc.appendChild(span);
-    }
-
-    // Render phase — skip full re-render during simultaneous phases when only
-    // other players' status changed (preserves local input/selection)
-    var hasActions = legalActions.length > 0;
-    var samePhase = phase === lastPhase && view.round === lastRound;
-    var submissionUnchanged = hasActions === lastHadActions;
-
-    if (samePhase && submissionUnchanged && (phase === 'writing' || phase === 'voting')) {
-      updateStatusDots(view);
-    } else if (phase === 'writing') {
-      renderWriting(main, view, legalActions, ctx);
-    } else if (phase === 'voting') {
-      renderVoting(main, view, legalActions, ctx);
-    } else if (phase === 'results') {
-      renderResults(main, view, ctx);
-    } else if (phase === 'gameOverDisplay' || phase === 'gameOver') {
-      renderGameOver(main, view, ctx);
-    }
-
-    lastPhase = phase;
-    lastRound = view.round;
-    lastHadActions = hasActions;
-  });
-})();
 </script>

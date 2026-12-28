@@ -26,7 +26,7 @@ export function buildTestHtml(params) {
 
   let bodyContent = rawHtml.replace(styleRegex, "").replace(scriptRegex, "");
   bodyContent = bodyContent
-    .replace(/<\/?(html|head|body|!doctype)[^>]*>/gi, "")
+    .replace(/<\/?(html|head|body|!doctype)(?=[\s/>])[^>]*>/gi, "")
     .trim();
 
   const additionalCss = [];
@@ -45,6 +45,10 @@ export function buildTestHtml(params) {
 
   const pixiTag =
     usesPixi && hasPixiLib ? '<script src="/lib/pixi.min.js"></script>' : "";
+  const libraryTags = (params.libraries ?? [])
+    .filter((name) => name === "motion" || name === "arcade")
+    .map((name) => '<script src="/lib/' + name + '.js"></script>')
+    .join("\n");
   const platformSoundIds = JSON.stringify(PLATFORM_SOUND_IDS);
   const mockPlaygent = `
 const __playgentPlatformSoundIds = new Set(${platformSoundIds});
@@ -94,6 +98,7 @@ window.__playgentPush = function(view, legalActions, playerId, players, gameOver
 ${styles}
 ${additionalCss.join("\n")}
 ${pixiTag}
+${libraryTags}
 </head>
 <body>
 ${bodyContent}

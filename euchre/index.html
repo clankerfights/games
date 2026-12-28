@@ -73,7 +73,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 <script>
 (function(){
   var esc=Arcade.escape, icons={H:"♥",D:"♦",S:"♠",C:"♣"},names={H:"Hearts",D:"Diamonds",C:"Clubs",S:"Spades"};
-  var solo=false, draw;
+  var solo=false, pending=null, draw;
   function card(c,ix,api,extra,style,trump){
     var rank=c[0]==="T"?"10":c[0],s=icons[c[1]],red="HD".includes(c[1]);
     var suit=c==="J"+({H:"D",D:"H",C:"S",S:"C"})[trump]?trump:c[1];
@@ -134,9 +134,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
     });
     return controls;
   }
+  // One decision per projection, even when the same player leads the next trick.
+  function syncPending(root){
+    var tray=root.querySelector(".tray");
+    tray.setAttribute("aria-busy",String(!!pending));
+    tray.querySelectorAll("button").forEach(function(button){button.disabled=!!pending});
+  }
+  playgent.onActionRejected?.(function(){
+    if(!pending)return;
+    pending=null;
+    syncPending(document.getElementById("game"));
+  });
   function render(m,api){
     var v=m.v,root=api.root;
     if(!draw)mountFrame(root);
+    if(pending&&(pending.serial!==v.serial||pending.player!==m.ctx.myId||!m.actions.length))pending=null;
     if(!m.same)solo=false;
     var bidding=v.phase==="offer"||v.phase==="call";
     var turn=m.actions.length>0, final=v.phase==="over",spectator=v.me<0;
@@ -164,6 +176,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
     var spectatorCards=spectator&&v.hands?'<div class="watching">'+v.hands.map(function(hand,i){return '<div>'+esc(v.players[i].name)+" · "+hand.map(function(c){return c[0]+icons[c[1]]}).join(" ")+"</div>"}).join("")+"</div>":"";
     root.querySelector(".tray").innerHTML='<div class="prompt heavy '+(final?"finish":"")+'" aria-live="polite">'+title+'</div><div class="hint clip">'+(final?v.award.reason+" +"+v.award.points:hint)+'</div>'+
       (cards&&!final?'<div class="hand '+(v.cards.length===6?"six":"")+'">'+cards+'</div>':"")+(turn&&bidding?'<div class="choice">'+bids(m,api)+'</div>':"")+spectatorCards;
+    syncPending(root);
     var collected=m.step&&["point","trick"].includes(v.event);
     var sweep=v.event==="point"?v.award.sweep:v.sweep;
     draw({direction:sweep?relative(v,sweep.winner):0},collected);
@@ -192,6 +205,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
   Arcade.mount({slug:"euchre",title:"How to play Euchre",motion:Motion,
     help:"<p><b>First team to 10 wins.</b> Your partner sits opposite. Take at least three of five tricks.</p><p>Order the upcard suit or pass. If everyone passes, choose another suit. The dealer can’t pass twice. Go solo to play without your partner.</p><p>Follow the leading suit when possible. The trump jack beats the same-color jack, then A K Q 10 9. Both jacks count as trump. Other suits rank A K Q J 10 9.</p><p>Win 3–4 for 1 point. Sweep for 2 or 4 solo. If the makers fall short the defenders get 2.</p>",
     click:function(el,m,api){
+      if(pending)return true;
+      if(el.hasAttribute("data-action-idx")){
+        pending={serial:m.v.serial,player:m.ctx.myId};
+        syncPending(api.root);
+        return false;
+      }
       if(el.id!=="solo")return false;
       solo=!solo;
       api.root.querySelector(".choice").innerHTML=bids(m,api);

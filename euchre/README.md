@@ -28,6 +28,10 @@ The goal each hand is to win at least three of five tricks.
 - [Renderer](./index.html) places each seat relative to the viewer. `card`
   builds a keyboard-accessible action only when the hand contains a matching
   legal option. `bids` filters team versus solo bids without renumbering.
+  A bid, pass, discard or play locks the tray for that seat and decision
+  serial. Refreshes of the same decision keep the lock. The next decision
+  or an explicit rejection unlocks it immediately, even mid-animation.
+  Toggling **Go solo** only changes the choices and never locks the tray.
 - The last play resolves a trick in one transition. `sweep` records the
   public cards and winner so the UI can draw a 260 ms collection while the
   next player acts. `award.sweep` preserves the last trick across a redeal.

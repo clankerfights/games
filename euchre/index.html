@@ -44,13 +44,16 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 .card .royal{position:absolute;inset:21% 8%;width:84%;height:58%}
 .hand{display:flex;align-items:center;justify-content:center;gap:clamp(3px,1.1vw,12px);margin:12px auto 8px}
 .hand.six{--cw:clamp(43px,min(14vw,12vh),99px)}
+.hand:has(button){margin-top:28px}
 .hand .card{rotate:var(--angle);translate:0 var(--lift)}
 .hand button.card{outline:3px solid #aaffe6;box-shadow:0 4px #47c9a5,0 6px 15px #24ffbc73}
-.hand button.card:hover,.hand button.card:focus-visible{translate:0 -9px;outline-color:var(--gold)}
+.hand button.card:hover,.hand button.card:focus-visible{outline-color:var(--gold);box-shadow:0 5px #e9ad44,0 6px 18px #edcb5499}
+.hand button.card:focus-visible{translate:0 -8px;z-index:1;outline:4px solid #ffdd42}
 .hand .off{filter:brightness(.72) saturate(.5)}
 .trump{position:absolute;top:-9px;right:6%;border-radius:12px;background:#ffcf47;color:#401d08;box-shadow:0 2px #ad6322;font-size:12px;padding:1px 4px}
 .center{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;pointer-events:none}
 .placed{position:absolute;--cw:clamp(44px,min(14vw,10.6vh),89px);translate:var(--x) var(--y);rotate:var(--a)}
+.placed.high{outline:3px solid var(--gold);box-shadow:0 0 20px #ffcd40}
 .crest{font-size:clamp(80px,16vh,150px);color:#ccffe553;font-family:Georgia;text-align:center}.crest small{display:block;font:900 11px system-ui;letter-spacing:3px;color:#c4ffd286}.crest:before{position:absolute;content:"";inset:50% auto auto 50%;width:clamp(93px,17vh,170px);aspect-ratio:1;rotate:45deg;translate:-50% -50%;border:4px double #b2f79b3b;border-radius:20%}
 .statusRow{position:absolute;left:50%;translate:-50% 0;white-space:nowrap;bottom:1%;text-align:center;display:flex;gap:9px;justify-content:center;align-items:center;max-width:95%;color:#fff1ad;font-size:clamp(12px,2vh,16px)}
 .statusRow span{background:#052e35b8;padding:6px 10px;border-radius:99px}
@@ -60,13 +63,18 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 .choice .solo{min-height:44px;border:1px solid #90c9bc;box-shadow:none;color:white;background:#123847;padding:7px 12px;font-size:14px}
 .choice .solo[aria-pressed=true]{background:#8a52dd;border-color:white}
 .choice .suitBtn{min-width:46px;min-height:45px;font:900 28px/1 Georgia;padding:6px 12px}
+.suitBtn small{font:900 15px system-ui;vertical-align:middle;margin-left:6px}
+.keys{font-size:12px;color:#d1e7e8;margin-top:15px}
+.keys kbd{display:inline-block;background:#153e4b;border:1px solid #9ac5ce;border-radius:5px;font:700 12px system-ui;padding:1px 5px;color:#fff}
+@media(max-width:620px){.suitBtn small{display:none}}
+@media(hover:none),(max-height:600px){.keys{display:none}}
 .prompt{font-size:clamp(16px,2.6vh,25px);color:white;letter-spacing:-.5px}
 .hint{font-size:clamp(12px,1.8vh,16px);color:#b9e3dc;margin-top:5px}
 .finish{color:#ffdf77;font-size:clamp(22px,4.2vh,46px)}
 .watching{font-size:12px;color:#f1e4bc;letter-spacing:.6px}
 @media(max-width:520px){header{padding:10px 12px}.score{gap:6px;padding:6px 10px}.choice{gap:7px}.choice .btn{padding:8px 13px;font-size:15px}.choice .suitBtn{min-width:41px;padding:6px;font-size:25px}.brand i{display:none}.choice .solo{padding:5px 8px;min-width:65px;font-size:13px}.chair em{letter-spacing:0}.score small{display:none}}
-@media(max-height:620px){header{padding:5px 10px}.table{min-height:208px}.chair.top{display:flex;align-items:center;justify-content:center;width:44%;max-width:230px}.chair .av{height:32px}.hand{margin:6px auto}.tray{padding:3px 5px 11px}.choice{margin-top:4px}.choice .btn{min-height:37px}.hint{margin:2px 0}.turnup{gap:4px}.chair .pack{display:none}.statusRow{bottom:0}.statusRow span{padding:3px 7px}}
-@media(max-height:470px) and (orientation:landscape){#game{display:grid;grid-template-rows:50px 1fr;grid-template-columns:1fr 45%}header{grid-column:1/-1}.tray{display:flex;flex-direction:column;justify-content:center}.hand,.hand.six{--cw:6.7vw}.choice{gap:5px}.choice .btn{min-width:40px;font-size:14px}.table{min-height:240px}}
+@media(max-height:670px){header{padding:5px 10px}.table{min-height:208px}.chair.top{display:flex;align-items:center;justify-content:center;width:44%;max-width:230px}.chair .av{height:32px}.hand{margin:10px auto 6px}.tray{padding:3px 5px 17px}.choice{margin-top:4px}.choice .btn{min-height:37px}.hint{margin:2px 0}.turnup{gap:4px}.chair .pack{display:none}.statusRow{bottom:0}.statusRow span{padding:3px 7px}}
+@media(max-height:470px) and (orientation:landscape){#game{display:grid;grid-template-rows:50px 1fr;grid-template-columns:1fr 45%}header{grid-column:1/-1}.tray{display:flex;min-width:0;flex-direction:column;justify-content:center}.hand{--cw:6.7vw}.hand.six{--cw:max(36px,6.2vw);gap:.65vw}.choice{gap:5px}.choice .btn{min-width:40px;font-size:14px;padding:5px 7px}.choice .suitBtn{font-size:22px}.suitBtn small{display:none}.table{min-height:240px;margin-bottom:8px}}
 @media(max-height:540px){.turnup .card{--cw:52px}.turnup{margin-top:0}.chair .clip{font-size:11px}.crest small{display:none}.choice{padding-top:5px}}
 </style>
 <div class="felt"></div><main id="game"></main>
@@ -74,17 +82,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 (function(){
   var esc=Arcade.escape, icons={H:"♥",D:"♦",S:"♠",C:"♣"},names={H:"Hearts",D:"Diamonds",C:"Clubs",S:"Spades"};
   var solo=false, pending=null, draw;
-  function card(c,ix,api,extra,style,trump){
+  function card(c,ix,api,extra,style,v,owner){
     var rank=c[0]==="T"?"10":c[0],s=icons[c[1]],red="HD".includes(c[1]);
-    var suit=c==="J"+({H:"D",D:"H",C:"S",S:"C"})[trump]?trump:c[1];
+    var trump=v?.trump, isTrump=trump&&(c===v.leftBower||c[1]===trump);
     var tag=ix<0?"div":"button";
-    var label=rank+" of "+names[c[1]]+(trump===suit?", trump":"");
+    var label=({J:"Jack",Q:"Queen",K:"King",A:"Ace"})[rank]||rank;
+    label+=" of "+names[c[1]];
+    if(isTrump)label+=c===v.leftBower?", left bower, counts as "+names[trump]:rank==="J"?", right bower, highest trump":", trump";
+    if(owner)label=owner+" · "+label;
+    if(ix>=0)label=(v.phase==="discard"?"Discard ":"Play ")+label;
     var corner=rank+'<i>'+s+'</i>';
     var art='<span class="pip">'+s+'</span>';
     if("KQJ".includes(rank)){
       art='<svg class="royal" viewBox="0 0 90 90"><path fill="currentColor" d="M45 0 85 45 45 90 5 45Z"/><path fill="#ffcc5b" d="M17 24 32 33 45 13 58 33 73 24 65 49H25Z"/><circle cx="45" cy="36" r="5" fill="currentColor"/><path fill="#fff8de" d="M26 53H64Q62 77 45 77T26 53"/><path stroke="currentColor" stroke-width="4" stroke-linecap="round" d="M37 58v2m16-2v2"/><text x="45" y="73" font-size="15" fill="currentColor" text-anchor="middle">'+s+'</text></svg>';
     }
-    return "<"+tag+' class="card '+(red?"red ":"")+(extra||"")+'" data-card="'+c+'" style="'+(style||"")+'" '+(ix<0?'aria-label="'+label+'"':api.attrs(ix,label))+'><span class="rank">'+corner+'</span>'+art+'<span class="rank reverse">'+corner+'</span>'+(trump&&suit===trump?'<span class="trump">★</span>':'')+'</'+tag+'>';
+    return "<"+tag+' class="card '+(red?"red ":"")+(extra||"")+'" data-card="'+c+'" title="'+esc(label)+'" style="'+(style||"")+'" '+(ix<0?'role="img" aria-label="'+esc(label)+'"':api.attrs(ix,label))+'><span class="rank">'+corner+'</span>'+art+'<span class="rank reverse">'+corner+'</span>'+(isTrump?'<span class="trump">★</span>':'')+'</'+tag+'>';
   }
   function lights(layer,w,h,state){
     var cx=w/2,cy=h*.5;
@@ -110,7 +122,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
     };
   }
   function mountFrame(root){
-    root.innerHTML='<header></header><section class="table"><div class="rim"></div><div id="scene"></div><div class="center"></div><div id="people"></div></section><section class="tray"></section>';
+    root.innerHTML='<header></header><section class="table"><div class="rim"></div><div id="scene"></div><div class="center"></div><div id="people"></div></section><section class="tray"><div class="prompt heavy clip" aria-live="polite"></div><div class="hint clip"></div><div class="controls"></div></section>';
+    root.querySelector(".tray").addEventListener("keydown",navigate);
     draw=Arcade.stage(PIXI,Motion,lights);
   }
   function relative(v,i){return (i-Math.max(v.me,0)+4)%4}
@@ -122,14 +135,30 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
   }
   function position(v,entry,api){
     var side=relative(v,entry.seat);
-    return card(entry.card,-1,api,"placed","--x:"+[0,-74,0,74][side]+"%;--y:"+[36,0,-36,0][side]+"%;--a:"+[6,-11,-6,11][side]+"deg");
+    var high=v.high?.seat===entry.seat;
+    return card(entry.card,-1,api,"placed"+(high?" high":""),"--x:"+[0,-74,0,74][side]+"%;--y:"+[36,0,-36,0][side]+"%;--a:"+[6,-11,-6,11][side]+"deg",v,v.players[entry.seat].name+(high?" currently winning":""));
+  }
+  function navigate(e){
+    if(e.defaultPrevented||e.target.tagName!=="BUTTON")return;
+    if(e.key==="Enter"||e.key===" "){
+      if(e.repeat||e.isComposing)e.preventDefault();
+      return;
+    }
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.isComposing)return;
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+    var choices=Array.from(e.currentTarget.querySelectorAll("button:enabled"));
+    var i=choices.indexOf(e.target);
+    if(i<0)return;
+    e.preventDefault();
+    var next=e.key==="Home"?0:e.key==="End"?choices.length-1:i+(e.key==="ArrowLeft"?-1:1);
+    choices[(next+choices.length)%choices.length].focus();
   }
   function bids(m,api){
-    var controls='<button class="btn solo" type="button" id="solo" aria-pressed="'+solo+'">'+(solo?"✓ Solo":"Go solo")+'</button>';
+    var controls='<button class="btn solo" type="button" id="solo" aria-label="Go solo" aria-pressed="'+solo+'">'+(solo?"✓ Solo":"Go solo")+'</button>';
     m.actions.forEach(function(d,i){
       if(d.type==="pass")controls+=api.press(i,"Pass","btn alt");
       if(d.type!=="bid"||d.alone!==solo)return;
-      var text=m.v.phase==="offer"?"Order "+icons[d.suit]:icons[d.suit];
+      var text=m.v.phase==="offer"?"Order "+icons[d.suit]:icons[d.suit]+"<small>"+names[d.suit]+"</small>";
       controls+=api.press(i,(solo?"Solo ":"Team ")+names[d.suit],"btn"+(m.v.phase==="call"?" suitBtn":""),'<span style="color:'+("HD".includes(d.suit)?"#972440":"#182134")+'">'+text+'</span>');
     });
     return controls;
@@ -142,12 +171,34 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
   }
   playgent.onActionRejected?.(function(){
     if(!pending)return;
+    var root=document.getElementById("game"),idx=pending.index;
     pending=null;
-    syncPending(document.getElementById("game"));
+    syncPending(root);
+    if(document.activeElement===document.body)root.querySelector('[data-action-idx="'+idx+'"]')?.focus();
   });
+  function bidHint(m){
+    if(solo)return "Choose trump to play without your partner.";
+    if(m.v.phase==="offer")return m.v.me===m.v.dealer?"Pick it up and discard, or pass.":"Order it up for the dealer or pass.";
+    return m.actions.some(function(a){return a.type==="pass"})?"Choose another suit or pass.":"You deal and must choose a suit.";
+  }
+  function playPrompt(v,actions){
+    if(!v.leadSuit)return "Lead any card";
+    var first=actions[0].card;
+    var canFollow=(first===v.leftBower?v.trump:first[1])===v.leadSuit;
+    return canFollow?"Follow "+icons[v.leadSuit]+" "+names[v.leadSuit]:"Out of "+names[v.leadSuit]+" · Play any card";
+  }
+  function focusedControl(root){
+    var focus=document.activeElement;
+    if(!root.contains(focus))return null;
+    if(focus.id==="solo")return "#solo";
+    if(focus.hasAttribute("data-help"))return "[data-help]";
+    if(focus.hasAttribute("data-action-idx"))return '[data-action-idx="'+focus.dataset.actionIdx+'"]';
+    return null;
+  }
   function render(m,api){
     var v=m.v,root=api.root;
     if(!draw)mountFrame(root);
+    var restore=m.same?focusedControl(root):null;
     if(pending&&(pending.serial!==v.serial||pending.player!==m.ctx.myId||!m.actions.length))pending=null;
     if(!m.same)solo=false;
     var bidding=v.phase==="offer"||v.phase==="call";
@@ -155,14 +206,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
     var namesTeam=["Mint","Coral"];
     var partner=v.me>=0?v.players[(v.me+2)%4].name:"";
     var active=v.players.find(function(p){return p.id===m.ctx.currentPlayerId});
-    var title=turn?({offer:"Make "+names[v.up[1]]+" trump?",call:"Choose a trump suit",discard:"Discard one card",play:"Play a glowing card"})[v.phase]:
-      active?esc(active.name)+"’s turn":({offer:"Choosing trump",call:"Calling trump",discard:"Dealer discards",play:"Playing the trick"})[v.phase];
+    var title=turn?(v.phase==="play"?playPrompt(v,m.actions):({offer:"Make "+names[v.up[1]]+" trump?",call:"Choose a trump suit",discard:"Discard one card"})[v.phase]):
+      active?active.name+"’s turn":({offer:"Choosing trump",call:"Calling trump",discard:"Dealer discards",play:"Playing the trick"})[v.phase];
     if(final)title=namesTeam[v.award.team]+" wins!";
-    var hint=turn?({offer:"Order it up or let the next player choose.",call:m.actions.some(function(a){return a.type==="pass"})?"Tap a suit or pass.":"Dealer must call. Tap a suit.",discard:"Tap one card to bury it face down.",play:v.table.length?"Follow suit if you can. ★ marks trump.":"Lead any card. ★ marks trump."})[v.phase]:
-      spectator?"Spectating · partners sit opposite":(v.bench===v.me?"Partner is playing solo.":"You + "+esc(partner)+" · "+namesTeam[v.me%2]+" team");
+    var hint=turn?(bidding?bidHint(m):v.phase==="discard"?"Choose one card to bury face down.":"Play a glowing card. ★ marks trump."):
+      spectator?(v.trump?"Spectating · Trump "+names[v.trump]:"Spectating · partners sit opposite"):(v.bench===v.me?"Partner is playing solo.":"You + "+partner+" · "+namesTeam[v.me%2]+" team");
     root.querySelector("header").innerHTML='<div class="brand"><i>♠</i> EUCHRE</div><div class="score"><b>Mint <strong>'+v.score[0]+'</strong></b><small>TO 10</small><b><strong>'+v.score[1]+'</strong> Coral</b></div>'+Arcade.help;
     var chairs=v.players.map(function(_,i){return i===v.me?"":chair(v,i,m.ctx)}).join("");
     var last=v.sweep?esc(v.players[v.sweep.winner].name)+" took it":v.award?namesTeam[v.award.team]+" +"+v.award.points:"";
+    if(v.high)last="High · "+["You","Left","Partner","Right"][relative(v,v.high.seat)]+" "+(v.high.card[0]==="T"?"10":v.high.card[0])+icons[v.high.card[1]];
     var marker=v.trump?'<span>Trump '+icons[v.trump]+' '+names[v.trump]+'</span>':'';
     root.querySelector("#people").innerHTML=chairs+'<div class="counts">HAND<strong>'+v.hand+'</strong></div><div class="tricks">TRICKS<b>'+v.tricks.join("–")+'</b></div>'+(!spectator?'<div class="statusRow">'+(bidding?'<span>✦ &nbsp; You · '+namesTeam[v.me%2]+' team &nbsp; ✦</span>':marker)+(last?'<span class="clip">'+last+'</span>':v.me===v.dealer?'<span>You deal</span>':"")+'</div>':"");
     var center=root.querySelector(".center");
@@ -171,12 +223,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
     var cards=v.cards.map(function(c,j){
       var ix=m.actions.findIndex(function(d){return d.card===c});
       var angle=(j-(v.cards.length-1)/2);
-      return card(c,ix,api,ix<0&&turn&&!bidding?"off":"","--angle:"+angle*3.5+"deg;--lift:"+Math.pow(angle,2)*1.7+"px",v.trump);
+      return card(c,ix,api,ix<0&&turn&&!bidding?"off":"","--angle:"+angle*3.5+"deg;--lift:"+Math.pow(angle,2)*1.7+"px",v);
     }).join("");
     var spectatorCards=spectator&&v.hands?'<div class="watching">'+v.hands.map(function(hand,i){return '<div>'+esc(v.players[i].name)+" · "+hand.map(function(c){return c[0]+icons[c[1]]}).join(" ")+"</div>"}).join("")+"</div>":"";
-    root.querySelector(".tray").innerHTML='<div class="prompt heavy '+(final?"finish":"")+'" aria-live="polite">'+title+'</div><div class="hint clip">'+(final?v.award.reason+" +"+v.award.points:hint)+'</div>'+
-      (cards&&!final?'<div class="hand '+(v.cards.length===6?"six":"")+'">'+cards+'</div>':"")+(turn&&bidding?'<div class="choice">'+bids(m,api)+'</div>':"")+spectatorCards;
+    var prompt=root.querySelector(".prompt");
+    prompt.classList.toggle("finish",final);
+    if(prompt.textContent!==title)prompt.textContent=title;
+    root.querySelector(".hint").textContent=final?v.award.reason+" +"+v.award.points:hint;
+    var keys=turn?'<div class="keys"><kbd>Tab</kbd> or <kbd>←</kbd> <kbd>→</kbd> to move &nbsp; <kbd>Enter</kbd> to choose</div>':"";
+    root.querySelector(".controls").innerHTML=(cards&&!final?'<div class="hand '+(v.cards.length===6?"six":"")+'">'+cards+'</div>':"")+(turn&&bidding?'<div class="choice">'+bids(m,api)+'</div>':"")+spectatorCards+keys;
     syncPending(root);
+    if(restore)root.querySelector(restore)?.focus({preventScroll:true});
     var collected=m.step&&["point","trick"].includes(v.event);
     var sweep=v.event==="point"?v.award.sweep:v.sweep;
     draw({direction:sweep?relative(v,sweep.winner):0},collected);
@@ -203,17 +260,19 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
     playgent.sound(({pass:"card.slide.short",bid:"ui.confirm",discard:"card.slide.felt",play:"card.place",trick:"card.fan.wide",point:"score.milestone"})[v.event]||"card.fan.light");
   }
   Arcade.mount({slug:"euchre",title:"How to play Euchre",motion:Motion,
-    help:"<p><b>First team to 10 wins.</b> Your partner sits opposite. Take at least three of five tricks.</p><p>Order the upcard suit or pass. If everyone passes, choose another suit. The dealer can’t pass twice. Go solo to play without your partner.</p><p>Follow the leading suit when possible. The trump jack beats the same-color jack, then A K Q 10 9. Both jacks count as trump. Other suits rank A K Q J 10 9.</p><p>Win 3–4 for 1 point. Sweep for 2 or 4 solo. If the makers fall short the defenders get 2.</p>",
+    help:"<p><b>First team to 10 wins.</b> Your partner sits opposite. Take at least three of five tricks.</p><p>Click a choice or use Tab to reach your controls. Left and right arrows move between legal choices. Home and End jump to the first and last. Enter or Space selects.</p><p>Order the upcard suit or pass. The dealer picks up the ordered card and discards one face down. If everyone passes, choose another suit. The dealer can’t pass twice. Toggle Go solo before bidding to play without your partner.</p><p>Follow the leading suit when possible. ★ marks trump. The trump jack beats the same-color jack, then A K Q 10 9. Both jacks count as trump. Other suits rank A K Q J 10 9. Gold marks the winning card on the table.</p><p>Win 3–4 for 1 point. Sweep for 2 or 4 solo. If the makers fall short the defenders get 2.</p>",
     click:function(el,m,api){
       if(pending)return true;
       if(el.hasAttribute("data-action-idx")){
-        pending={serial:m.v.serial,player:m.ctx.myId};
+        pending={serial:m.v.serial,player:m.ctx.myId,index:el.dataset.actionIdx};
         syncPending(api.root);
         return false;
       }
       if(el.id!=="solo")return false;
       solo=!solo;
       api.root.querySelector(".choice").innerHTML=bids(m,api);
+      api.root.querySelector(".hint").textContent=bidHint(m);
+      api.root.querySelector("#solo").focus({preventScroll:true});
       playgent.sound("ui.click");
       return true;
     },render:render});

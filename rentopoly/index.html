@@ -11,7 +11,7 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
 
 .top{gap:8px}
 .round{white-space:nowrap}
-.history{background:#fff4cd;color:#132743;min-height:38px;padding:0 13px;border-radius:22px;font-size:13px;box-shadow:0 3px #186597}
+.history{background:#fff4cd;color:#132743;min-height:38px;min-width:38px;padding:0 13px;border-radius:22px;font-size:13px;box-shadow:0 3px #186597}
 .board{display:grid;grid-template:repeat(11,minmax(0,1fr))/repeat(11,minmax(0,1fr));position:relative;flex:none;width:var(--size);height:var(--size);container-type:inline-size;background:#13375d;border-radius:calc(var(--size)*.044);padding:calc(var(--size)*.011);gap:calc(var(--size)*.0035);margin:4px auto 13px;box-shadow:0 4px #102747,0 8px #55ebdc,0 13px #117fae,0 23px 34px #0e558875}
 .tile{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;min-height:0;background:linear-gradient(#fffef6,#fcf1ce);color:#112845;line-height:1.02;border-radius:1.62cqw;box-shadow:inset 0 -.56cqw #d7b977;padding:.45cqw .1cqw .62cqw;gap:.2cqw}
 .tile .stripe{position:absolute;inset:0 0 auto;height:30%;border-radius:1.55cqw 1.55cqw .5cqw .5cqw;background:var(--paint);box-shadow:inset 0 .24cqw #ffffff70}
@@ -25,6 +25,10 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
 .tile .level{position:absolute;z-index:2;top:0;right:0;padding:.2cqw .36cqw;background:#096a56;color:white;border-radius:.6cqw;font-size:1.6cqw}
 .tile.loan{background:#bcc4d2}.loan .shopicon,.loan .stripe{filter:grayscale(.9)}
 .tile.selected{outline:.62cqw solid #fff352;outline-offset:.12cqw;box-shadow:0 0 3cqw #fdec62;z-index:1}
+.tile:focus-visible{outline:3px solid white;outline-offset:1px;box-shadow:0 0 0 6px #132747;z-index:3}
+.board .inspect{display:none}
+.board:has(.tile:focus-visible) .plaque{display:none}
+.board:has(.tile:focus-visible) .inspect{display:block}
 .tile.complete .price{color:#007356}
 .resort{position:relative;overflow:hidden;grid-area:2 / 2 / 11 / 11;border-radius:2.8cqw;background:#ffdb8b;color:var(--ink);display:grid;place-items:center;outline:1px solid #13375d}
 .island{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(#66dafa 0%,#93ebff 39%,#1ac1dc 39%,#65ded8 70%)}
@@ -79,6 +83,10 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
 .console .buttons.dense .btn{min-height:38px}
 .console .log{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .console .notice{color:#a03d2d}
+.amounts{display:flex;gap:6px;justify-content:center;margin-top:12px}
+.amounts button{flex:1;background:#d8eef4;color:#17375b;min-height:36px;padding:4px;font-size:14px}
+.amounts button:hover{background:#abdef0}
+.amounts button:disabled{opacity:.55}
 .sheet{width:min(455px,95vw);max-height:94%;padding:20px;overscroll-behavior:contain}
 .sheet h2{padding-right:40px;font-size:22px;line-height:1.15}
 .sheet .close{width:37px;height:37px;position:absolute;right:12px;top:10px;border-radius:50%;background:#dde6ed;font-size:23px}
@@ -129,7 +137,8 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
 @media(max-width:395px){.brand{font-size:19px}.top{gap:5px}.history{padding-inline:8px}}
 @media(max-width:350px){.brand{font-size:16px}.top{gap:3px;padding-inline:1px}.round,.history{font-size:11px;padding-inline:6px}}
 @media(max-height:500px) and (orientation:landscape){
- :root{--size:min(52vw,78vh)}#game{padding:5px;gap:6px;justify-content:center}.top{width:94%;height:39px}.brand{font-size:25px}
+ :root{--size:min(52vw,78vh)}#game{padding:5px;gap:6px;justify-content:safe center}.top{width:94%;height:39px}.brand{font-size:25px}
+ .play{grid-template-rows:auto auto}
  .play{display:grid;grid-template-columns:var(--size) minmax(0,1fr);width:97%;align-items:center;gap:10px}
  .board{grid-area:1/1/3/2;margin:0}.standings{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-self:end}.account .av{height:22px}.account{padding:4px}.account b{font-size:13px}.account .clip{font-size:10px}.console{align-self:start;padding:7px 7px 12px}.console h2{font-size:17px}.console p{margin:4px 0;font-size:12px}.console .btn{min-height:37px;font-size:14px;padding:5px 8px}.log{font-size:12px;margin-top:5px;padding-top:5px}
 }
@@ -205,7 +214,7 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
  }
 
 
- function tile(t,k,v){
+ function tile(t,k,v,start){
    var p=spot(k);
    var active=t.owner!==-1;
    var price=t.mortgaged?"Loan":"$"+(active?t.rent:t.cost);
@@ -214,10 +223,43 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
    var count=v.pos.filter(function(at,i){return at===k&&!v.out[i]}).length;
    if(count)cl+=" occupied";
    if(count>3&&t.cost)cl+=" crowd";
-   return '<button type="button" data-cell="'+k+'" aria-label="Inspect '+esc(title)+'" title="'+esc(title)+'" class="tile'+cl+(v.focus===k?" selected":"")+(t.mortgaged?" loan":"")+(t.complete?" complete":"")+'" style="--paint:'+paint(t)+';grid-area:'+(p[1]+1)+'/'+(p[0]+1)+'">'+
+   return '<button type="button" data-cell="'+k+'" tabindex="'+(k===start?0:-1)+'" aria-label="Inspect '+esc(title)+'" title="'+esc(title)+'" class="tile'+cl+(v.focus===k?" selected":"")+(t.mortgaged?" loan":"")+(t.complete?" complete":"")+'" style="--paint:'+paint(t)+';grid-area:'+(p[1]+1)+'/'+(p[0]+1)+'">'+
      (t.cost?'<span class="stripe"></span>':'')+storeArt(t)+'<strong>'+esc(t.name)+'</strong>'+(t.cost?'<span class="price">'+price+'</span>':'')+
      (active?'<span class="owner" style="--coat:'+Arcade.colors[t.owner]+'">'+(t.owner+1)+'</span>':'')+
      (t.level?'<span class="level">'+(t.level===5?"H":"⌂"+t.level)+'</span>':'')+'</button>';
+ }
+ // The perimeter is one Tab stop. Moving focus never spends money.
+ function browseBoard(event){
+   var tile=event.target;
+   var board=tile.closest(".board");
+   if(!board||!tile.matches(".tile"))return;
+   board.querySelector('.tile[tabindex="0"]').tabIndex=-1;
+   tile.tabIndex=0;
+   board.querySelector(".inspect span").textContent=tile.title;
+ }
+ function keyboard(event){
+   if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+   var el=event.target;
+   if(event.key==="Enter"){
+     if(event.repeat||event.isComposing){event.preventDefault();return}
+     if(el.id==="bid"||el.id==="price"){
+       event.preventDefault();
+       var type=el.id==="bid"?"bid":"propose_trade";
+       el.closest(".console,.sheet").querySelector('[data-action-type="'+type+'"]').click();
+     }
+     return;
+   }
+   if(!el.matches(".tile")||event.isComposing)return;
+   var delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+   if(!delta&&event.key!=="Home"&&event.key!=="End")return;
+   event.preventDefault();
+   var tiles=el.closest(".board").querySelectorAll(".tile");
+   var from=spot(Number(el.dataset.cell));
+   var next=delta?Array.from(tiles).find(function(_,k){
+     var p=spot(k);
+     return p[0]===from[0]+delta[0]&&p[1]===from[1]+delta[1];
+   }):tiles[event.key==="Home"?0:tiles.length-1];
+   if(next)next.focus();
  }
  function loc(index,ix,v) {
    var p=spot(index);
@@ -322,6 +364,7 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
    box.setAttribute("aria-label",title);
    box.onclick=function(e){if(e.target===box)box.close()};
    if(!box.open)box.showModal();
+   else box.querySelector(".close").focus({preventScroll:true});
    box.scrollTop=0;
    box.dataset.page="";
    return box;
@@ -402,6 +445,20 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
    select.onchange=refresh;
    refresh();
  }
+ function adjustments(input,list){
+   return '<div class="amounts" data-input="'+input+'" role="group" aria-label="Adjust '+(input==="bid"?"bid":"cash offer")+'">'+list.map(function(item){
+     return '<button type="button" data-adjust="'+item[0]+'">'+item[1]+'</button>';
+   }).join("")+'</div>';
+ }
+ function adjust(el,root){
+   var field=root.querySelector("#"+el.closest(".amounts").dataset.input);
+   var op=el.dataset.adjust;
+   var min=Number(field.min),max=Number(field.max);
+   var current=field.checkValidity()?field.valueAsNumber:min;
+   var next=op==="min"?min:op==="even"?0:op.startsWith("=")?Number(op.slice(1)):current+Number(op);
+   field.value=Math.max(min,Math.min(max,next));
+   field.dispatchEvent(new Event("input",{bubbles:true}));
+ }
  function propose(m,api,first){
    var v=m.v,ix=indexOf(m,"propose_trade"),d=m.actions[ix];
    var me=v.players.findIndex(function(p){return p.id===m.ctx.myId});
@@ -409,11 +466,13 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
     '<label for="take">You receive</label><select id="take">'+optionsHtml(v,values(m,d.type,"take"),first===undefined?d.take:first)+'</select>'+
     '<label for="give">You give</label><select id="give">'+optionsHtml(v,values(m,d.type,"give"),d.give)+'</select>'+
     '<label for="price">Cash you pay ($)</label><input id="price" type="number" step="1" required value="'+d.price+'">'+
+    adjustments("price",[[-50,"−$50"],["even","Even swap"],[50,"+$50"]])+
     '<p id="terms" aria-live="polite"></p>'+api.press(ix,"Send offer"));
    var take=box.querySelector("#take"),give=box.querySelector("#give"),cash=box.querySelector("#price");
    function refresh(){
      var seller=v.spaces[Number(take.value)].owner;
      var swap=Number(give.value)!==-1;
+     box.querySelector('[data-adjust="even"]').disabled=!swap;
      cash.min=swap?-v.cash[seller]:1;
      cash.max=v.cash[me];
      var text=box.querySelector("#terms");
@@ -423,7 +482,8 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
    }
    take.onchange=function(){cash.value=Math.min(v.cash[me],v.spaces[Number(take.value)].cost+20);refresh()};
    give.onchange=refresh;cash.oninput=refresh;
-   refresh();
+   if(first!==undefined)take.onchange();
+   else refresh();
  }
  function dealSummary(v){
    var o=v.offer;
@@ -437,7 +497,7 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
  function dock(m,api,me,who){
    var v=m.v,act=m.actions.length>0,t=v.spaces[v.focus];
    var head=act?"Your turn":who?esc(who.name)+"’s turn":"Watching the table";
-   var hint="",buttons="";
+   var hint="",buttons="",amounts="";
    function button(type,label,cl){
      var i=indexOf(m,type);
      return i<0?"":api.press(i,label,"btn "+(cl||""));
@@ -455,14 +515,19 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
      var a=v.auction;
      head="Auction · "+esc(t.name);
      hint=(a.bidder>=0?esc(v.players[a.bidder].name)+" leads at $"+a.high:"List price $"+t.cost)+(act?" · Min $"+(a.high+1):" · "+(who?esc(who.name):"Next bidder")+" to bid");
-     if(act)buttons=button("withdraw","Pass","alt")+'<input aria-label="Your bid in dollars" type="number" required id="bid" step="1" min="'+(a.high+1)+'" max="'+v.cash[me]+'" value="'+(a.high+1)+'">'+button("bid","Bid");
+     if(act){
+       buttons=button("withdraw","Pass","alt")+'<input aria-label="Your bid in dollars" type="number" required id="bid" step="1" min="'+(a.high+1)+'" max="'+v.cash[me]+'" value="'+(a.high+1)+'">'+button("bid","Bid");
+       var presets=[["min","Min"],[10,"+$10"],[50,"+$50"]];
+       if(t.cost>a.high&&t.cost<=v.cash[me])presets.push(["="+t.cost,"List $"+t.cost]);
+       amounts=adjustments("bid",presets);
+     }
    }else if(v.phase==="shop"){
      head=esc(t.name);
      hint=(act?"":"Waiting for "+(who?esc(who.name):"buyer")+" · ")+(t.districtName?esc(t.districtName)+" · ":t.kind==="ferry"?"Ferry line · ":"Utility · ")+"Rent $"+t.rent;
      buttons=button("pass","Auction","alt")+button("buy","Buy $"+t.cost);
    }else if(v.phase==="debt"){
      head=(act?"You owe":"Debt")+" $"+v.debt.amount;
-     hint=esc(v.debt.reason)+(act?" · Need $"+(v.debt.amount-v.cash[me])+" more":"");
+     hint=esc(v.debt.reason)+(act?" · Need $"+v.debt.shortfall+" more":"");
      if(canManage(m))buttons=button(m.actions[0].type,"Raise cash");
      else buttons=button("bankrupt","Declare bankruptcy");
    }else{
@@ -473,27 +538,28 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
      }else if(act){
        if(v.streak)head=v.streak===2?"Doubles again!":"Doubles · roll again!";
        hint=v.streak===2?"One more pair sends you to Dry Dock.":v.round===v.maxRound?"Final round · highest net worth wins":"Collect districts. Build hotels. Stay solvent.";
+       if(v.streak!==2&&(canManage(m)||v.changesLeft===0))hint=v.changesLeft===0?"No changes left. Roll the dice.":v.changesLeft+" deed change"+(v.changesLeft===1?"":"s")+" left before you roll.";
      }else hint=me>=0&&v.out[me]?"Bankrupt · watching the remaining owners":"Tap a space to inspect its deed.";
      buttons=button("roll",held?"Try doubles":"Roll dice")+button("pay_fee","Pay $50","mint");
      if(canManage(m))buttons+='<button type="button" class="btn alt" data-manage>Manage</button>';
      buttons+=button("propose_trade","Trade","mint");
    }
    var count=buttons.split("<button").length-1;
-   return '<section class="console"><h2 class="heavy clip" aria-live="polite">'+head+'</h2><p id="hint">'+hint+'</p>'+(buttons?'<div class="buttons'+(count>3?" dense":"")+'">'+buttons+'</div>':'')+
+   return '<section class="console"><h2 class="heavy clip" aria-live="polite">'+head+'</h2><p id="hint">'+hint+'</p>'+(buttons?'<div class="buttons'+(count>3?" dense":"")+'">'+buttons+'</div>':'')+amounts+
      '<div class="log">'+(v.log.length?esc(v.log[0]):"Cross Marina for $200 · Tap any space for details")+'</div></section>';
  }
  // The roll and the decision it reveals occupy the same strip on phones.
  // Gate the in-flight decision by serial, and the physical tap by location.
- var rolling=null, rollTap=null;
- function rollBusy(root){
+ var pending=null, rollTap=null, renderedControls=null;
+ function updateBusy(root){
    var panel=root.querySelector(".console");
    if(!panel)return;
-   panel.setAttribute("aria-busy",String(!!rolling));
-   panel.querySelectorAll(".buttons button").forEach(function(button){
-     button.disabled=!!rolling;
-     if(button.dataset.actionType==="roll"||button.dataset.actionType==="pay_fee"){
-       button.textContent=rolling&&button.dataset.actionType===rolling.type?"Rolling…":button.getAttribute("aria-label");
-     }
+   panel.setAttribute("aria-busy",String(!!pending));
+   panel.querySelectorAll("button").forEach(function(button){
+     button.disabled=!!pending;
+     var type=button.dataset.actionType;
+     if(type)button.textContent=pending&&type===pending.type?
+       (type==="roll"||type==="pay_fee"?"Rolling…":"Sending…"):button.getAttribute("aria-label");
    });
  }
  function guardTap(event){
@@ -510,14 +576,18 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
    rollTap=type==="roll"||type==="pay_fee"?{time:event.timeStamp,x:event.clientX,y:event.clientY}:null;
  }
  playgent.onActionRejected?.(function(){
-   if(!rolling)return;
-   rolling=null;
+   if(!pending)return;
+   pending=null;
    rollTap=null;
-   rollBusy(document.getElementById("game"));
+   updateBusy(document.getElementById("game"));
  });
  function render(m,api){
    var v=m.v,me=v.players.findIndex(function(p){return p.id===m.ctx.myId});
-   if(rolling&&(rolling.serial!==v.serial||rolling.player!==m.ctx.myId||!m.actions.length))rolling=null;
+   if(pending&&(pending.serial!==v.serial||pending.player!==m.ctx.myId||!m.actions.length))pending=null;
+   // A context refresh must leave the focused control and local edits in place.
+   var controls=JSON.stringify([m.ctx.currentPlayerId,m.options]);
+   if(m.same&&renderedControls===controls)return;
+   renderedControls=controls;
    var who=v.players.find(function(p){return p.id===m.ctx.currentPlayerId});
    var title=v.focus!==null?v.spaces[v.focus].name:v.move?v.spaces[v.pos[v.move.seat]].name:"Marina Bay";
    var msg=v.focus!==null?"Tap the deed for details":v.move?v.move.steps+" spaces · "+esc(v.players[v.move.seat].name):"Last owner standing wins";
@@ -528,16 +598,27 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
      return '<div class="account '+(who===p?"now ":"")+(v.out[i]?"out":"")+'">'+Arcade.face(i)+'<div><span class="clip">'+(i+1)+' · '+(i===me?"You":esc(p.name))+(v.dock[i]!==-1?" ⚓":"")+'</span><b>'+(v.out[i]?"Out":"$"+(v.phase==="over"?v.net[i]:v.cash[i])+' <small>· '+owned+'⌂</small>')+'</b></div></div>';
    }).join("");
    var dialog=api.root.querySelector("dialog");
-   if(dialog&&dialog.open&&m.same)return;
    var page=dialog&&dialog.open&&m.step&&!m.actions.length&&v.phase!=="over"?dialog.dataset.page:"";
    var scroll=dialog?dialog.scrollTop:0;
    if(dialog)dialog.close();
+   var focused=m.prev&&api.root.querySelector(".tile:focus");
+   var start=focused?Number(focused.dataset.cell):v.focus??v.pos[me]??0;
    api.root.innerHTML='<header class="top"><div class="brand">RENTO<b>POLY</b></div><span class="round">Round '+v.round+'/'+v.maxRound+'</span><button class="history" type="button" data-book>Deeds</button><button class="history" type="button" data-log>Log</button>'+Arcade.help+'</header><div class="play">'+
-     '<section class="board"><div class="resort">'+shore+'<div class="banner">Lap +$200 · '+(me>=0&&!v.out[me]?"Worth $"+v.net[me]:"Round "+v.round+" / "+v.maxRound)+'</div><div class="diceBox">'+die(v.dice[0]||5)+die(v.dice[1]||3)+'</div><div class="plaque heavy"><span class="clip">'+esc(title)+'</span><small class="clip">'+msg+'</small></div></div>'+
-     v.spaces.map(function(t,i){return tile(t,i,v)}).join("")+v.players.map(function(_,i){return token(v,i)}).join("")+'</section>'+
+     '<section class="board" aria-label="Board. Use arrow keys to move, Enter to inspect."><div class="resort">'+shore+'<div class="banner">Lap +$200 · '+(me>=0&&!v.out[me]?"Worth $"+v.net[me]:"Round "+v.round+" / "+v.maxRound)+'</div><div class="diceBox">'+die(v.dice[0]||5)+die(v.dice[1]||3)+'</div><div class="plaque heavy"><span class="clip">'+esc(title)+'</span><small class="clip">'+msg+'</small></div>'+
+     '<div class="plaque heavy inspect" aria-hidden="true"><span class="clip"></span><small>Arrow keys to move · Enter to inspect</small></div></div>'+
+     v.spaces.map(function(t,i){return tile(t,i,v,start)}).join("")+v.players.map(function(_,i){return token(v,i)}).join("")+'</section>'+
      '<section class="standings" style="--cols:'+(v.players.length===4?2:Math.min(3,v.players.length))+'">'+chips+'</section>'+dock(m,api,me,who)+'</div><dialog class="sheet"></dialog>';
    api.root.querySelector(".console").addEventListener("click",guardTap);
-   if(rolling)rollBusy(api.root);
+   var bid=api.root.querySelector("#bid");
+   if(bid){
+     var hint=api.root.querySelector("#hint"),status=hint.textContent;
+     bid.oninput=function(){
+       hint.className="";
+       hint.textContent=bid.checkValidity()?status+" · $"+(v.cash[me]-bid.valueAsNumber)+" left":status;
+     };
+   }
+   if(pending)updateBusy(api.root);
+   if(focused)api.root.querySelector('.tile[tabindex="0"]').focus({preventScroll:true});
    if(page==="book")book(m,api,dialog.dataset.owner,scroll);
    if(page==="deed")info(m,Number(dialog.dataset.lot),api);
    var moved=m.step&&v.move&&v.move.serial===v.serial;
@@ -562,6 +643,7 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
  }
  function click(el,m,api){
    var box=api.root.querySelector(".sheet");
+   if(el.hasAttribute("data-adjust")){adjust(el,api.root);return true}
    if(el.hasAttribute("data-dismiss")){box.close();return true}
    if(el.hasAttribute("data-book")){book(m,api);return true}
    if(el.hasAttribute("data-log")){
@@ -573,10 +655,11 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
    if(el.hasAttribute("data-trade")){propose(m,api,Number(el.dataset.trade));return true}
    var type=el.dataset.actionType;
    var ix=Number(el.dataset.actionIdx);
-   if(rolling&&type)return true;
-   if(type==="roll"||type==="pay_fee"){
-     rolling={serial:m.v.serial,player:m.ctx.myId,type:type};
-     rollBusy(api.root);
+   if(pending&&type)return true;
+   function commit(fields){
+     pending={serial:m.v.serial,player:m.ctx.myId,type:type};
+     updateBusy(api.root);
+     if(fields)api.submit(ix,fields);
    }
    if(type==="bid"){
      var bid=api.root.querySelector("#bid");
@@ -586,24 +669,28 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
        hint.textContent="Enter $"+bid.min+" to $"+bid.max+" in whole dollars.";
        playgent.sound("ui.error");bid.focus();return true;
      }
-     api.submit(ix,{price:bid.valueAsNumber});return true;
+     commit({price:bid.valueAsNumber});return true;
    }
    if(type==="propose_trade"){
      if(!box.contains(el)){propose(m,api);return true}
      var price=box.querySelector("#price");
      if(!price.reportValidity()){playgent.sound("ui.error");return true}
      var offer={price:price.valueAsNumber,take:Number(box.querySelector("#take").value),give:Number(box.querySelector("#give").value)};
-     box.close();api.submit(ix,offer);return true;
+     box.close();commit(offer);return true;
    }
    if(management.includes(type)){
      if(!box.contains(el)){manage(m,api);return true}
      var tile=Number(box.dataset.lot);
-     box.close();api.submit(ix,{tile:tile});return true;
+     box.close();commit({tile:tile});return true;
    }
+   if(type)commit();
    return false;
  }
+ var game=document.getElementById("game");
+ game.addEventListener("focusin",browseBoard);
+ game.addEventListener("keydown",keyboard);
  Arcade.mount({slug:"rentopoly",title:"How to play Rentopoly",motion:Motion,
-   help:"<p><b>Last solvent owner wins.</b> If several owners reach the end of round 50, highest net worth wins. Move left from the bottom-right Marina. Earn $200 at Marina. Your cash and deed count appear by your portrait.</p><p><b>Buy or auction.</b> Any owner can raise the high bid by $1 or more. Passing in the auction drops you out. Unowned spaces display prices, owned ones show rent and the owner’s seat number.</p><p><b>Build a set.</b> Collect every deed in a color to double base rent. Use Manage up to three times before rolling to build evenly, up to four houses and then a hotel. Open Deeds to inspect rent, browse all 40 spaces in order or propose one trade before you finish managing.</p><p><b>Stay afloat.</b> Mortgage undeveloped deeds for half price, then clear the loan for the borrowed amount plus 10% interest, rounded up. Mortgaged deeds pay no rent. When short, sell buildings for half before mortgaging. Unpaid debts cost you your estate.</p><p><b>Doubles</b> earn another roll. Three consecutive pairs or a squall sends you to Dry Dock. Pay $50 or try for doubles. After a third miss, pay $50 and move on that roll.</p>",
+   help:"<p><b>Controls.</b> Click a space or Tab to the board. Move along the edges with the arrow keys. Home and End jump to the first and last space. Enter inspects, Escape closes. Tab from the board to your turn controls. Edit amounts with the buttons or type a number. Enter in the field sends the bid or offer.</p><p><b>Last solvent owner wins.</b> If several owners reach the end of round 50, highest net worth wins. Move left from the bottom-right Marina. Earn $200 at Marina. Your cash and deed count appear by your portrait.</p><p><b>Buy or auction.</b> Any owner can raise the high bid by $1 or more. Passing in the auction drops you out. Unowned spaces display prices, owned ones show rent and the owner’s seat number.</p><p><b>Build a set.</b> Collect every deed in a color to double base rent. Use Manage up to three times before rolling to build evenly, up to four houses and then a hotel. Open Deeds to inspect rent, browse all 40 spaces in order or propose one trade before you finish managing.</p><p><b>Stay afloat.</b> Mortgage undeveloped deeds for half price, then clear the loan for the borrowed amount plus 10% interest, rounded up. Mortgaged deeds pay no rent. When short, sell buildings for half before mortgaging. Unpaid debts cost you your estate.</p><p><b>Doubles</b> earn another roll. Three consecutive pairs or a squall sends you to Dry Dock. Pay $50 or try for doubles. After a third miss, pay $50 and move on that roll.</p>",
    click:click,render:render});
 }());
 </script>

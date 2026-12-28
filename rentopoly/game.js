@@ -100,7 +100,8 @@ var GameLogic = (function () {
     ],
   };
   var salary = 200,
-    dockFee = 50;
+    dockFee = 50,
+    maxChanges = 3;
   function setup(ctx) {
     var n = ctx.players.length;
     return {
@@ -309,7 +310,7 @@ var GameLogic = (function () {
       list.push(choice("roll", s.dock[i] === -1 ? "Roll dice" : "Try doubles"));
       if (s.dock[i] !== -1 && s.cash[i] >= dockFee)
         list.push(choice("pay_fee", "Pay $50 and roll"));
-      if (s.changes >= 3) return list;
+      if (s.changes >= maxChanges) return list;
     }
     var labels = {
       sell:
@@ -746,6 +747,8 @@ var GameLogic = (function () {
         return worth(s, i);
       }),
       streak: s.streak,
+      changesLeft: maxChanges - s.changes,
+      tradeUsed: s.traded,
       maxRound: s.maxRound,
       stock: bank,
       phase: s.phase,
@@ -766,6 +769,7 @@ var GameLogic = (function () {
       debt: s.debt
         ? {
             amount: s.debt.amount,
+            shortfall: s.debt.amount - s.cash[s.seat],
             reason: s.debt.reason,
             creditor: s.debt.creditor,
           }
@@ -775,9 +779,16 @@ var GameLogic = (function () {
     return {
       view: view,
       agentView: {
+        me: s.players.findIndex(function (p) {
+          return p.id === id;
+        }),
         phase: s.phase,
         round: s.round,
         maxRound: s.maxRound,
+        dice: view.dice,
+        streak: view.streak,
+        changesLeft: view.changesLeft,
+        tradeUsed: view.tradeUsed,
         stock: view.stock,
         players: s.players.map(function (p, i) {
           return {
@@ -787,10 +798,11 @@ var GameLogic = (function () {
             position: s.pos[i],
             out: s.out[i],
             dock: s.dock[i] >= 0,
+            dockMisses: Math.max(0, s.dock[i]),
           };
         }),
         columns:
-          "tile,name,district or kind,price or tax,owner seat (-1 if none),level,loan,rent,build",
+          "tile,name,district or kind,price or tax,owner (-1 bank),level,loan,rent,build cost,shop rents by level 0–5,redeem cost,sale proceeds",
         spaces: spaces.map(function (t, k) {
           return [
             k,
@@ -802,6 +814,9 @@ var GameLogic = (function () {
             t.mortgaged,
             t.rent,
             t.buildCost,
+            t.rents,
+            t.redeemCost,
+            t.salePrice,
           ];
         }),
         offer: view.offer,

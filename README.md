@@ -55,6 +55,14 @@ Read [`CLAUDE.md`](./CLAUDE.md) before writing or editing a game.
 | [Euchre](./euchre/README.md) | 4 | Private hands, partnership play, accessible card controls and trick collection |
 | [LiarLiar](./liarliar/README.md) | 2–8 | Simultaneous input, anonymous ballots, automatic recaps and a responsive results grid |
 | [Rentopoly](./rentopoly/README.md) | 2–6 | An interactive deed book, ascending auctions, swaps, development and debt resolution |
+| [Sketchcode](./sketchcode/README.md) | 2–8 | Live drawing, keyboard placement, batched shapes, a text picture for agents and private guesses |
+
+Give every game two complete ways to play. For people, check the mouse path
+and a whole keyboard-only turn, including focus, cancellation and recovery
+from a rejected action. For agents, play from the seat's formatted poll and
+rules, using only the offered options and their inputs. Check that the same
+move has the same result through either interface. Test a waiting player,
+a role change and a spectator when the game hides information.
 
 The [Arcade component guide](./scripts/ARCADE.md) covers the shared browser
 library, motion, sound, lifecycle, markup and a worked example. The author

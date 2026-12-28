@@ -1,0 +1,213 @@
+{
+  "scenarios": [
+    {
+      "name": "Batch renders publicly while word and guesses stay private",
+      "players": 3,
+      "seed": 42,
+      "actions": [
+        [
+          "player-0",
+          {
+            "type": "draw",
+            "round": 1,
+            "revision": 0,
+            "ink": "box purple 0 155 155 445 350;box purple 0 95 115 205 350;box purple 0 395 115 505 350;poly red 0 75 118 150 25 225 118;poly red 0 375 118 450 25 525 118;box black 0 132 159 163 208;box black 0 435 159 466 208;oval black 0 255 233 345 320;box black 0 255 273 345 350;line black 9 300 158 300 68;poly red 0 300 67 381 90 300 113;line green 10 50 355 550 355"
+          }
+        ],
+        [
+          "player-1",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 1,
+            "word": "CAS-TLE"
+          }
+        ],
+        [
+          "player-2",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 1,
+            "word": "house"
+          }
+        ]
+      ],
+      "expect": {
+        "phase": "sketch",
+        "projections": [
+          {
+            "playerId": "player-2",
+            "equals": {
+              "view.word": null,
+              "agentView.word": null,
+              "view.ink.length": 12,
+              "agentView.picture.length": 24,
+              "agentView.misses[0]": "house"
+            },
+            "absent": ["view.deck", "agentView.deck"]
+          },
+          {
+            "playerId": "player-0",
+            "equals": {
+              "view.word": "castle",
+              "agentView.players[2].lastGuess": "house"
+            }
+          },
+          {
+            "playerId": null,
+            "equals": {
+              "view.word": null,
+              "agentView.word": null,
+              "agentView.players[2].lastGuess": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Early first try, late second try, automatic reveal",
+      "players": 3,
+      "seed": 42,
+      "actions": [
+        [
+          "player-0",
+          {
+            "type": "draw",
+            "round": 1,
+            "revision": 0,
+            "ink": "box purple 0 155 155 445 350;box purple 0 95 115 205 350;box purple 0 395 115 505 350;poly red 0 75 118 150 25 225 118;poly red 0 375 118 450 25 525 118;box black 0 132 159 163 208;box black 0 435 159 466 208;oval black 0 255 233 345 320;box black 0 255 273 345 350;line black 9 300 158 300 68;poly red 0 300 67 381 90 300 113;line green 10 50 355 550 355"
+          }
+        ],
+        [
+          "player-1",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 1,
+            "word": "CAS-TLE"
+          }
+        ],
+        [
+          "player-2",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 1,
+            "word": "house"
+          }
+        ],
+        [
+          "__system__",
+          {
+            "type": "advance",
+            "phase": "sketch",
+            "round": 1
+          }
+        ],
+        [
+          "player-2",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 2,
+            "word": "castle"
+          }
+        ]
+      ],
+      "expect": {
+        "phase": "reveal",
+        "state": {
+          "scores": [8, 10, 5]
+        },
+        "projections": [
+          {
+            "playerId": null,
+            "equals": {
+              "view.word": "castle",
+              "agentView.word": "castle"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Timeout rotates artist and clears only round state",
+      "players": 3,
+      "seed": 42,
+      "actions": [
+        [
+          "player-0",
+          {
+            "type": "draw",
+            "round": 1,
+            "revision": 0,
+            "ink": "box purple 0 155 155 445 350;box purple 0 95 115 205 350;box purple 0 395 115 505 350;poly red 0 75 118 150 25 225 118;poly red 0 375 118 450 25 525 118;box black 0 132 159 163 208;box black 0 435 159 466 208;oval black 0 255 233 345 320;box black 0 255 273 345 350;line black 9 300 158 300 68;poly red 0 300 67 381 90 300 113;line green 10 50 355 550 355"
+          }
+        ],
+        [
+          "player-1",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 1,
+            "word": "CAS-TLE"
+          }
+        ],
+        [
+          "player-2",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 1,
+            "word": "house"
+          }
+        ],
+        [
+          "__system__",
+          {
+            "type": "advance",
+            "phase": "sketch",
+            "round": 1
+          }
+        ],
+        [
+          "player-2",
+          {
+            "type": "guess",
+            "round": 1,
+            "attempt": 2,
+            "word": "castle"
+          }
+        ],
+        [
+          "__system__",
+          {
+            "type": "advance",
+            "phase": "reveal",
+            "round": 1
+          }
+        ]
+      ],
+      "expect": {
+        "phase": "sketch",
+        "state": {
+          "round": 2,
+          "artist": 1,
+          "scores": [8, 10, 5],
+          "gains": [0, 0, 0],
+          "ink": [],
+          "misses": [[], [], []]
+        },
+        "projections": [
+          {
+            "playerId": "player-0",
+            "equals": {
+              "view.word": null
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

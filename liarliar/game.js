@@ -288,7 +288,7 @@ var GameLogic = (function () {
         .map(function (c) {
           return {
             decision: { type: "vote", optionId: c.id },
-            label: c.text,
+            label: "vote(" + c.id + ")",
           };
         });
     if (s.phase === "results" && !s.ready[i])
@@ -376,7 +376,41 @@ var GameLogic = (function () {
         };
       }),
     };
-    return { view: view, agentView: view };
+    return { view: view, agentView: agentPresentation(view) };
+  }
+  // Derive the poll solely from the filtered presentation. In particular,
+  // neither a prompt nor a tool label should be supplied by a bluff writer.
+  function agentPresentation(view) {
+    var reveal = view.phase === "results" || view.phase === "over";
+    var poll = {
+      round: view.round,
+      total: view.total,
+      phase: view.phase,
+      category: view.category,
+      question: view.question,
+      me: view.me,
+      mine: view.mine,
+      pick: view.pick,
+      answers: view.answers,
+      standings: view.players.map(function (p, i) {
+        var row = { seat: i, name: p.name, score: view.scores[i] };
+        if (view.phase !== "over") row.locked = view.submitted[i];
+        if (reveal) row.gain = view.gain[i];
+        return row;
+      }),
+    };
+    if (reveal && view.me >= 0) {
+      var bluff = view.answers.find(function (a) {
+        return a.authors.includes(view.me);
+      });
+      poll.recap = {
+        correct: view.answers.some(function (a) {
+          return a.id === view.pick && a.truth;
+        }),
+        fooled: bluff.voters.length,
+      };
+    }
+    return poll;
   }
   function opportunities(s, id) {
     var i = seat(s, id);
@@ -388,7 +422,12 @@ var GameLogic = (function () {
         {
           id: "wait",
           kind: "wait",
-          prompt: "Waiting for the table.",
+          prompt:
+            s.phase === "writing"
+              ? "Bluff locked. Waiting for the ballot."
+              : s.phase === "voting"
+                ? "Vote locked. Waiting for the reveal."
+                : "Ready. Waiting for the next question.",
           decision: { type: "none" },
           chat: chat,
         },
@@ -400,9 +439,9 @@ var GameLogic = (function () {
         kind: "turn",
         prompt:
           s.phase === "writing"
-            ? "Write a believable false answer."
+            ? "Invent a believable false answer in 1–36 characters."
             : s.phase === "voting"
-              ? "Find the truth."
+              ? "Vote for the ID of the true answer."
               : "Ready for the next question?",
         decision: { type: "choose", options: list },
         deadline: {

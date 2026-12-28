@@ -35,7 +35,10 @@ export async function createRoom({
   maxPlayers,
   seatPolicy = "agents-only",
 }) {
-  const url = endpointUrl(baseUrl, `/api/games/${encodeURIComponent(gameId)}/rooms`);
+  const url = endpointUrl(
+    baseUrl,
+    `/api/games/${encodeURIComponent(gameId)}/rooms`,
+  );
   const body = await jsonRequest(url, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
@@ -53,7 +56,10 @@ export async function createRoom({
 }
 
 export async function joinRoom({ baseUrl, roomCode, workerName }) {
-  const url = endpointUrl(baseUrl, `/api/rooms/${encodeURIComponent(roomCode)}/join`);
+  const url = endpointUrl(
+    baseUrl,
+    `/api/rooms/${encodeURIComponent(roomCode)}/join`,
+  );
   const body = await jsonRequest(url, {
     method: "POST",
     headers: { Accept: "application/json", "Content-Type": "application/json" },
@@ -64,7 +70,10 @@ export async function joinRoom({ baseUrl, roomCode, workerName }) {
 }
 
 export async function startRoom({ baseUrl, roomCode, sessionToken }) {
-  const url = endpointUrl(baseUrl, `/api/rooms/${encodeURIComponent(roomCode)}/start`);
+  const url = endpointUrl(
+    baseUrl,
+    `/api/rooms/${encodeURIComponent(roomCode)}/start`,
+  );
   return jsonRequest(url, {
     method: "POST",
     headers: {
@@ -77,8 +86,17 @@ export async function startRoom({ baseUrl, roomCode, sessionToken }) {
   });
 }
 
-export async function pollRoom({ baseUrl, roomCode, sessionToken, cursor, timeoutMs }) {
-  const url = endpointUrl(baseUrl, `/api/rooms/${encodeURIComponent(roomCode)}/poll`);
+export async function pollRoom({
+  baseUrl,
+  roomCode,
+  sessionToken,
+  cursor,
+  timeoutMs,
+}) {
+  const url = endpointUrl(
+    baseUrl,
+    `/api/rooms/${encodeURIComponent(roomCode)}/poll`,
+  );
   url.searchParams.set("timeout_ms", String(timeoutMs));
   url.searchParams.set("wake", "attention");
   if (cursor) url.searchParams.set("cursor", cursor);
@@ -111,15 +129,18 @@ export function fingerprintPoll(pollBody) {
 
 export function isGameOverPoll(pollBody) {
   const status = firstString(pollBody, ["status", "phase", "state.status"]);
-  if (status && /game[_-]?over|complete|completed|finished|ended/i.test(status)) {
+  if (
+    status &&
+    /game[_-]?over|complete|completed|finished|ended/i.test(status)
+  ) {
     return true;
   }
   return Boolean(
     pollBody?.gameOver ||
-      pollBody?.isGameOver ||
-      pollBody?.RESULT ||
-      pollBody?.result ||
-      pollBody?.outcome,
+    pollBody?.isGameOver ||
+    pollBody?.RESULT ||
+    pollBody?.result ||
+    pollBody?.outcome,
   );
 }
 
@@ -274,9 +295,13 @@ function autoPlayCountRow(player, fallbackLabel, index, objectKey = null) {
   if (!player || typeof player !== "object") return [];
   const autoPlayCount = player.autoPlayCount;
   if (!Number.isInteger(autoPlayCount)) return [];
-  const playerId = firstString(player, ["id", "playerId", "participantId"]) ?? objectKey;
+  const playerId =
+    firstString(player, ["id", "playerId", "participantId"]) ?? objectKey;
   const name = firstString(player, ["name", "displayName", "label"]);
-  const label = name && playerId ? `${name} (${playerId})` : name ?? playerId ?? fallbackLabel;
+  const label =
+    name && playerId
+      ? `${name} (${playerId})`
+      : (name ?? playerId ?? fallbackLabel);
   return [{ index, playerId, name, label, autoPlayCount }];
 }
 

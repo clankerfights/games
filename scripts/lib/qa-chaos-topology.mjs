@@ -52,7 +52,9 @@ export function resolvePlayerCount(manifest, requestedPlayers, gameDir) {
 
 export function buildRoster({ adapter, playerCount, browser = false }) {
   if (!ADAPTERS.has(adapter)) {
-    throw new Error(`Unsupported --adapter ${adapter}; expected claude, codex, or mixed`);
+    throw new Error(
+      `Unsupported --adapter ${adapter}; expected claude, codex, or mixed`,
+    );
   }
   if (!browser) {
     return Array.from({ length: playerCount }, (_, index) => {
@@ -68,7 +70,9 @@ export function buildRoster({ adapter, playerCount, browser = false }) {
   }
 
   if (playerCount < 2) {
-    throw new Error("--browser requires at least two players: REST-1 host plus UI-1");
+    throw new Error(
+      "--browser requires at least two players: REST-1 host plus UI-1",
+    );
   }
 
   const roster = [
@@ -88,7 +92,11 @@ export function buildRoster({ adapter, playerCount, browser = false }) {
     },
   ];
 
-  for (let zeroBasedSeatIndex = 2; zeroBasedSeatIndex < playerCount; zeroBasedSeatIndex += 1) {
+  for (
+    let zeroBasedSeatIndex = 2;
+    zeroBasedSeatIndex < playerCount;
+    zeroBasedSeatIndex += 1
+  ) {
     const restNumber = zeroBasedSeatIndex;
     roster.push({
       seatIndex: zeroBasedSeatIndex + 1,
@@ -103,7 +111,8 @@ export function buildRoster({ adapter, playerCount, browser = false }) {
 }
 
 export function resolveSeatAdapter(adapter, zeroBasedSeatIndex) {
-  if (adapter === "mixed") return zeroBasedSeatIndex % 2 === 0 ? "claude" : "codex";
+  if (adapter === "mixed")
+    return zeroBasedSeatIndex % 2 === 0 ? "claude" : "codex";
   return adapter;
 }
 

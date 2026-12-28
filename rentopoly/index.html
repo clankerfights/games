@@ -1,1898 +1,568 @@
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  margin: 0;
-  overflow: hidden;
-  background: #07120f;
-  color: #f8fafc;
-  width: 100vw;
-  height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
+:root{--bg:#12b3cf;--ink:#142444;--pop:#ffdb48;--base:#de7c1d;--size:min(97vw,55vh,675px)}
+body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
+#scene{inset:0;position:fixed;pointer-events:none;overflow:hidden}
+#game{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:7px;padding:9px 5px 14px}
+.top{width:100%;max-width:680px;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:0 7px}
+.brand{font-size:clamp(25px,6.4vw,44px);color:white;font-style:italic;-webkit-text-stroke:.16em #153061;text-shadow:0 .105em #153061;paint-order:stroke fill;rotate:-3deg;letter-spacing:-.07em}
+.brand b{color:#ffdf53}
+.round{background:#0968a8;border-radius:18px;padding:9px 13px;margin-left:auto;color:#fff;box-shadow:inset 0 2px #00568b;font-size:13px}
+.play{display:contents}
+
+.top{gap:8px}
+.round{white-space:nowrap}
+.history{background:#fff4cd;color:#132743;min-height:38px;padding:0 13px;border-radius:22px;font-size:13px;box-shadow:0 3px #186597}
+.board{display:grid;grid-template:repeat(11,minmax(0,1fr))/repeat(11,minmax(0,1fr));position:relative;flex:none;width:var(--size);height:var(--size);container-type:inline-size;background:#13375d;border-radius:calc(var(--size)*.044);padding:calc(var(--size)*.011);gap:calc(var(--size)*.0035);margin:4px auto 13px;box-shadow:0 4px #102747,0 8px #55ebdc,0 13px #117fae,0 23px 34px #0e558875}
+.tile{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;min-width:0;min-height:0;background:linear-gradient(#fffef6,#fcf1ce);color:#112845;line-height:1.02;border-radius:1.62cqw;box-shadow:inset 0 -.56cqw #d7b977;padding:.45cqw .1cqw .62cqw;gap:.2cqw}
+.tile .stripe{position:absolute;inset:0 0 auto;height:30%;border-radius:1.55cqw 1.55cqw .5cqw .5cqw;background:var(--paint);box-shadow:inset 0 .24cqw #ffffff70}
+.tile .shopicon{position:relative;flex:1;height:40%;max-height:64%;min-height:0;width:75%;filter:drop-shadow(0 .2cqw .15cqw #14244436)}
+.tile strong{font-size:1.47cqw;letter-spacing:-.055em;font-weight:950;white-space:nowrap}
+.tile .price{font-size:1.63cqw;letter-spacing:-.03em;font-weight:850;color:#29476c}
+.tile.corner{background:linear-gradient(#fff491,#ffb13b);box-shadow:inset 0 -.58cqw #e38733}
+.tile.special{background:#d2f5ff;box-shadow:inset 0 -.58cqw #77c2d3}
+.tile.corner strong,.tile.special strong{font-size:1.6cqw}
+.tile .owner{font-size:1.7cqw;position:absolute;top:0;left:-.05cqw;z-index:2;padding:.18cqw .44cqw;border:.2cqw solid #152448;border-radius:.55cqw;background:var(--coat);font-weight:950}
+.tile .level{position:absolute;z-index:2;top:0;right:0;padding:.2cqw .36cqw;background:#096a56;color:white;border-radius:.6cqw;font-size:1.6cqw}
+.tile.loan{background:#bcc4d2}.loan .shopicon,.loan .stripe{filter:grayscale(.9)}
+.tile.selected{outline:.62cqw solid #fff352;outline-offset:.12cqw;box-shadow:0 0 3cqw #fdec62;z-index:1}
+.tile.complete .price{color:#007356}
+.resort{position:relative;overflow:hidden;grid-area:2 / 2 / 11 / 11;border-radius:2.8cqw;background:#ffdb8b;color:var(--ink);display:grid;place-items:center;outline:1px solid #13375d}
+.island{position:absolute;inset:0;width:100%;height:100%;background:linear-gradient(#66dafa 0%,#93ebff 39%,#1ac1dc 39%,#65ded8 70%)}
+.diceBox{position:absolute;display:flex;align-items:center;justify-content:center;gap:3cqw;top:36%;left:0;right:0;pointer-events:none}
+.die{width:15cqw;aspect-ratio:1;rotate:-12deg;background:linear-gradient(145deg,#fff,#fff4dd);border:.7cqw solid #132446;border-radius:3.7cqw;box-shadow:inset 0 -1.2cqw #f8c581,0 1cqw #152448,0 1.8cqw 0 #91584251;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:1.35cqw 1.2cqw 2.2cqw;gap:.55cqw}
+.die:last-child{rotate:13deg;translate:0 1.5cqw;background:linear-gradient(150deg,#ff9490,#ff645f);box-shadow:inset 0 -1.2cqw #ca374b,0 1cqw #152448,0 1.8cqw 0 #91584251}
+.die b{border-radius:50%;background:#152448;aspect-ratio:1}
+.die:last-child b{background:#fff8e2}
+
+.banner{position:absolute;top:7%;font-size:2cqw;background:#104677;color:#eaffff;border-radius:20px;padding:1cqw 2.4cqw;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.plaque{position:absolute;bottom:5%;width:94%;font-size:4.1cqw;text-align:center}
+.plaque small{font-size:2.55cqw;letter-spacing:.015em;display:block;margin-top:.7cqw}
+.token{position:absolute;width:4.45cqw;pointer-events:none;z-index:4;translate:-50% -50%;background:white;border-radius:50%;box-shadow:0 .44cqw #142444,0 .6cqw 1cqw #13294442}
+.token .av{display:block;width:100%;height:auto}
+.token.pair{width:4.05cqw}.token.packed{width:2.68cqw}
+.tile.occupied .shopicon{visibility:hidden}
+.tile.crowd strong{display:none}
+@container (max-width:500px){
+ .tile strong{display:none}.tile .price{font-size:2.17cqw}.tile .shopicon{max-height:68%}
+ .tile.corner strong,.tile.special strong{display:block;font-size:1.9cqw}
+ .tile .owner,.tile .level{font-size:1.93cqw}.tile .owner{padding:.24cqw .5cqw}
+ .plaque small{font-size:2.9cqw}.banner{font-size:2.4cqw}
 }
-#game-root { position: fixed; inset: 0; overflow: hidden; }
-#canvas-container { position: absolute; inset: 0; z-index: 1; }
-#dom-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.standings{width:min(100%,600px);display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px}
+.account{background:#0b5e98cc;border-radius:14px;display:flex;align-items:center;justify-content:center;padding:6px;gap:4px;min-width:0;color:#e7faff}
+.account.now{outline:2px solid #ffea73;background:#184e86}
+.account{position:relative}
+.delta{position:absolute;top:0;right:6px;border:2px solid #152448;background:#78f6ba;color:#112d4c;border-radius:20px;padding:2px 7px;z-index:6;pointer-events:none;box-shadow:0 3px #152448;font-size:15px}
+.delta.loss{background:#ffb29b}
+
+.account .av{height:clamp(28px,4vh,43px);width:auto}
+.account .clip{font-size:12px;max-width:100%}
+.account b{display:block;font-weight:1000;color:#fff;font-size:16px;letter-spacing:-.02em}
+.account div{min-width:0}
+.console{background:#fffbeb;color:var(--ink);border:3px solid #12385b;border-radius:25px;padding:12px 12px 17px;text-align:center;width:min(100%,600px);box-shadow:0 6px #163256}
+.console h2{margin:0;font-size:clamp(19px,3.1vh,29px);text-wrap:balance}
+.console p{font-size:clamp(12px,1.76vh,16px);margin:5px 0;color:#496184}
+.console .buttons{display:flex;gap:10px;margin:12px auto 0;align-items:center;justify-content:center}
+.console .btn{flex:1;font-size:18px;min-width:0;min-height:48px;padding:8px 12px}
+.console .alt{--pop:#cff2fe;--base:#75bed2}
+.console .mint{--pop:#91f0c5;--base:#34b990}
+.console input{color:var(--ink);min-width:52px;width:27%;text-align:center;border:2px solid #5c9bc7;background:white;border-radius:12px;padding:8px;height:45px;font-size:16px}
+.log{font-weight:900;color:#1d638b;border-top:1px dashed #e3cc98;margin-top:10px;padding-top:8px;font-size:13px}
+
+.account.out{opacity:.65;background:#0b477a}
+.console{position:relative}
+.console p{line-height:1.22;overflow-wrap:anywhere}
+.console .buttons{gap:8px}
+.console .btn{font-size:clamp(14px,4.3vw,18px);padding-inline:7px}
+.console .buttons.dense .btn{font-size:14px}
+.console .buttons.dense{display:grid;grid-template-columns:repeat(2,1fr)}
+.console .buttons.dense .btn{min-height:38px}
+.console .log{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.console .notice{color:#a03d2d}
+.sheet{width:min(455px,95vw);max-height:94%;padding:20px;overscroll-behavior:contain}
+.sheet h2{padding-right:40px;font-size:22px;line-height:1.15}
+.sheet .close{width:37px;height:37px;position:absolute;right:12px;top:10px;border-radius:50%;background:#dde6ed;font-size:23px}
+.sheet label{display:block;font-size:13px;font-weight:850;margin:10px 0 4px}
+.sheet input,.sheet select{color:#142444;background:white;border:2px solid #bbcfdf;border-radius:12px;padding:9px;font-size:16px;max-width:100%;width:100%}
+.sheet p{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.sheet .btn{margin-top:10px;font-size:16px;white-space:normal}
+.sheet .listing{display:grid;align-items:center;grid-template-columns:38px minmax(0,1fr) auto;min-height:52px;text-align:left;gap:9px;border:1px solid #21426622;background:white;border-left:8px solid var(--paint);padding:6px 9px;margin-top:8px;width:100%;font-size:15px;line-height:1.2}
+.listing small{display:block;margin-top:3px;color:#40617e}
+.listing b{font-size:13px}
+.listing .shopicon{width:100%}
+.sheet .warn{color:#a03d2d}
+.slip{padding:10px 12px;background:white;border:2px solid #17375b;border-top:10px solid var(--paint);border-radius:12px;line-height:1.25;margin-top:14px}
+.slip p{margin:5px 0}.slip b{font-weight:900}
+.prices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:4px;font-size:12px;margin:10px 0}
+.prices div{background:#ecf6ff;border-radius:8px;padding:4px 0;font-weight:650}
+.prices div:last-child{background:#ffeda8}
+.prices div.current{outline:2px solid #1b83a6}
+.prices b{display:block;font-size:14px}
+@media(min-aspect-ratio:11/10) and (min-width:730px){
+ :root{--size:min(56vw,79vh,800px)}
+ #game{justify-content:center;gap:clamp(15px,3vh,32px);padding:1vh 2vw 3vh}
+ .top,.play{width:min(100%,calc(var(--size) + min(35vw,430px) + 3vw));max-width:none}
+ .play{display:grid;grid-template-columns:var(--size) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:20px 3vw;align-items:center}
+ .board{grid-area:1/1/3/2;margin:0}
+ .standings{align-self:end;grid-template-columns:1fr 1fr;gap:10px}
+ .console{align-self:start;padding:18px 13px 23px}
+ .account{padding:11px 7px;gap:7px;justify-content:flex-start}
+ .account .av{height:clamp(28px,5vh,52px)}.account .clip{font-size:15px}.account b{font-size:20px}
+ .brand{font-size:42px}.round{font-size:16px}.console p{margin:9px 0}.console .btn{font-size:clamp(14px,1.4vw,19px)}
+ .console .buttons.dense .btn{font-size:16px}
 }
-#top-hud {
-  pointer-events: none;
-  padding: max(10px, env(safe-area-inset-top)) 10px 0;
-  display: grid;
+@media(min-aspect-ratio:11/10) and (max-width:990px){
+ .console .btn{font-size:14px}.console .buttons{flex-wrap:wrap}.console .log{font-size:11px}
 }
-#status-bar {
-  margin: 0 auto;
-  width: min(720px, calc(100vw - 20px));
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  align-items: center;
-  padding: 8px 10px;
-  border: 1px solid rgba(246, 196, 83, 0.2);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(10, 35, 30, 0.78), rgba(3, 10, 9, 0.74));
-  backdrop-filter: blur(10px);
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+@media(max-height:735px) and (max-aspect-ratio:11/10){
+ :root{--size:min(96vw,51vh)}
+ #game{padding:5px 4px 9px;gap:4px}
+ .console{padding:8px 8px 12px}.console .btn{min-height:40px;font-size:15px}.account{padding:3px}.log{padding-top:4px;margin-top:6px}.account .av{height:26px}.account b{font-size:14px}.account .clip{font-size:11px}.board{margin:3px auto 11px}.console .buttons{margin-top:6px}
 }
-.phase-copy { min-width: 0; }
-#phase-title {
-  font-size: clamp(13px, 3.4vw, 16px);
-  font-weight: 900;
-  letter-spacing: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+@media(max-height:635px) and (max-aspect-ratio:11/10){
+ :root{--size:min(95vw,47vh)}
+ .board{margin:0 auto 10px}.standings{gap:4px}
+ .console{padding:6px 6px 9px}.console .btn{padding:5px 7px;font-size:14px}
+ .console h2{font-size:17px}.console p{margin:4px 0}.log{font-size:11px;margin-top:5px;padding-top:3px}
 }
-#phase-sub {
-  margin-top: 2px;
-  font-size: 11px;
-  color: #b8c7bd;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#dice-box {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  justify-content: flex-end;
-  min-width: 54px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 900;
-}
-.die {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  display: grid;
-  place-items: center;
-  background: #f8fafc;
-  color: #06110f;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.28);
-}
-#bottom-ui {
-  width: 100%;
-  padding: 0 10px max(12px, env(safe-area-inset-bottom));
-  display: grid;
-  gap: 8px;
-}
-#info-panel {
-  pointer-events: none;
-  width: min(720px, calc(100vw - 20px));
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(248, 250, 252, 0.14);
-  background: rgba(3, 10, 9, 0.72);
-  backdrop-filter: blur(8px);
-}
-@media (min-width: 700px) {
-  #info-panel {
-    position: absolute;
-    left: var(--board-info-left, 50%);
-    top: var(--board-info-top, 20%);
-    width: var(--board-info-width, min(460px, 50vw));
-    margin: 0;
-    transform: none;
-    z-index: 5;
-  }
-}
-#tile-line {
-  min-height: 17px;
-  color: #f8fafc;
-  font-size: 13px;
-  font-weight: 800;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#log-line {
-  min-height: 15px;
-  color: #b8c7bd;
-  font-size: 11px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-#action-tray {
-  pointer-events: auto;
-  width: min(720px, calc(100vw - 20px));
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
-  gap: 8px;
-  max-height: 34vh;
-  overflow-y: auto;
-}
-.action-btn {
-  min-height: 50px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
-  padding: 10px 12px;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 900;
-  color: #06110f;
-  background: linear-gradient(180deg, #fff4b8, #f6c453);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-  cursor: pointer;
-}
-.action-btn.secondary { color: #f8fafc; background: rgba(22, 36, 33, 0.92); }
-.action-btn.money { background: linear-gradient(180deg, #bef7d5, #37d987); }
-.action-btn.warn { background: linear-gradient(180deg, #ffd0c0, #ff7a59); }
-.action-btn.danger { background: linear-gradient(180deg, #ffd1c5, #ff6f61); }
-.action-btn:active { transform: scale(0.985); }
-.empty-actions {
-  min-height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  color: #b8c7bd;
-  background: rgba(3, 10, 9, 0.55);
-  font-size: 13px;
-  font-weight: 700;
-}
-#player-container { display: none; }
-#center-board-panel {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(50vw, 390px);
-  max-height: min(54vh, 430px);
-  display: grid;
-  gap: 6px;
-  pointer-events: auto;
-  z-index: 3;
-  overflow: hidden;
-}
-.center-roster {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-  gap: 5px;
-}
-.mini-player {
-  appearance: none;
-  border-radius: 7px;
-  padding: 6px 7px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(235, 241, 232, 0.93));
-  color: #121212;
-  border: 2px solid #121212;
-  min-width: 0;
-  text-align: left;
-  font: inherit;
-  cursor: pointer;
-}
-.mini-player.active { outline: 3px solid #d83b2d; }
-.mini-player.selected { box-shadow: 0 0 0 4px rgba(246, 196, 83, 0.9), 0 10px 24px rgba(0,0,0,0.25); }
-.mini-player.out { opacity: 0.48; }
-.mini-name { font-size: 10px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mini-line { margin-top: 2px; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; color: #333; }
-.player-detail {
-  min-width: 0;
-  max-height: 260px;
-  overflow-y: auto;
-  border: 2px solid #121212;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #fffdf0, #e9f4df);
-  color: #121212;
-  padding: 9px;
-  box-shadow: 0 18px 50px rgba(0,0,0,0.32);
-}
-.detail-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: start;
-}
-.detail-name { font-size: 15px; font-weight: 950; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.detail-close {
-  width: 28px;
-  height: 28px;
-  border: 2px solid #121212;
-  border-radius: 6px;
-  background: #121212;
-  color: #fffdf0;
-  font: inherit;
-  font-weight: 950;
-  cursor: pointer;
-}
-.detail-stats {
-  margin-top: 7px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-}
-.detail-stat {
-  min-width: 0;
-  border: 1px solid rgba(18,18,18,0.18);
-  border-radius: 6px;
-  padding: 5px;
-  background: rgba(255,255,255,0.66);
-}
-.detail-stat span { display: block; font-size: 9px; font-weight: 900; color: #48524c; text-transform: uppercase; }
-.detail-stat strong { display: block; margin-top: 2px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.detail-deeds { margin-top: 8px; display: grid; gap: 4px; }
-.detail-deed {
-  display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto;
-  gap: 6px;
-  align-items: center;
-  border-radius: 5px;
-  padding: 4px 5px;
-  background: rgba(255,255,255,0.58);
-  font-size: 10px;
-  font-weight: 850;
-}
-.detail-deed.mortgaged { opacity: 0.62; }
-.detail-deed .deed-swatch { width: 10px; height: 20px; }
-.detail-deed-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.detail-empty { margin-top: 8px; color: #48524c; font-size: 11px; font-weight: 850; }
-.trade-notice {
-  border-radius: 8px;
-  border: 2px solid #121212;
-  background: #fff7d6;
-  color: #121212;
-  padding: 8px;
-  box-shadow: 0 10px 26px rgba(0,0,0,0.25);
-}
-.trade-title { font-size: 12px; font-weight: 900; color: #d83b2d; }
-.trade-body { margin-top: 3px; font-size: 11px; line-height: 1.35; }
-#modal-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  background: rgba(0,0,0,0.35);
-  pointer-events: auto;
-}
-#modal-layer.open { display: flex; }
-.deed-card {
-  width: min(360px, 92vw);
-  border: 3px solid #111;
-  background: linear-gradient(180deg, #fffaf0, #f5ebcf);
-  color: #111;
-  border-radius: 7px;
-  padding: 10px;
-  box-shadow: 0 24px 80px rgba(0,0,0,0.48);
-}
-.deed-band {
-  min-height: 62px;
-  display: grid;
-  place-items: center;
-  border: 2px solid #111;
-  color: #111;
-  text-align: center;
-  padding: 8px;
-}
-.deed-title { font-size: 18px; font-weight: 900; text-transform: uppercase; }
-.deed-section { padding: 10px 6px 4px; font-size: 14px; }
-.deed-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid rgba(0,0,0,0.12); }
-.deed-foot { margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; }
-.debt-copy {
-  margin-top: 10px;
-  font-size: 13px;
-  line-height: 1.35;
-  font-weight: 800;
-}
-.debt-plan {
-  margin-top: 10px;
-  display: grid;
-  gap: 5px;
-}
-.debt-step {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: center;
-  padding: 6px;
-  border-radius: 5px;
-  background: rgba(255,255,255,0.64);
-  border: 1px solid rgba(17,17,17,0.18);
-  font-size: 12px;
-  font-weight: 850;
-}
-.debt-step span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.modal-action.danger { background: linear-gradient(180deg, #ffd1c5, #ff7d6e); }
-.modal-close {
-  margin-top: 10px;
-  width: 100%;
-  min-height: 42px;
-  border: 2px solid #111;
-  border-radius: 4px;
-  background: #111;
-  color: #fff8df;
-  font: inherit;
-  font-weight: 900;
-}
-.modal-actions { margin-top: 10px; display: grid; gap: 6px; }
-.modal-action {
-  width: 100%;
-  min-height: 42px;
-  border: 2px solid #111;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #bef7d5, #37d987);
-  color: #06110f;
-  font: inherit;
-  font-weight: 950;
-  cursor: pointer;
-}
-.mortgage-chip {
-  display: inline-grid;
-  place-items: center;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: #121212;
-  color: #fff8df;
-  font-size: 10px;
-  font-weight: 950;
-}
-#trade-panel {
-  position: relative;
-  z-index: 7;
-  display: none;
-  pointer-events: auto;
-  width: min(720px, calc(100vw - 20px));
-  margin: 0 auto;
-  padding: 8px;
-  border-radius: 8px;
-  background: rgba(255, 248, 223, 0.96);
-  color: #111;
-  border: 2px solid #111;
-  gap: 8px;
-}
-#trade-panel.open { display: grid; }
-.trade-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(118px, 0.36fr) minmax(118px, 0.36fr);
-  gap: 6px;
-}
-.trade-money-row {
-  grid-template-columns: minmax(110px, 1fr) repeat(2, minmax(78px, 96px));
-  align-items: end;
-}
-.trade-card-row {
-  grid-template-columns: minmax(118px, 148px) minmax(0, 1fr);
-  align-items: end;
-}
-.trade-head label, .trade-side-label { display: grid; gap: 3px; font-size: 10px; font-weight: 900; text-transform: uppercase; }
-.trade-head input, .trade-head select {
-  min-height: 34px;
-  border: 1px solid #111;
-  border-radius: 4px;
-  padding: 6px;
-  font: 12px ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.trade-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.trade-side {
-  min-width: 0;
-  display: grid;
-  gap: 5px;
-}
-.deed-list {
-  display: grid;
-  gap: 5px;
-  max-height: 124px;
-  overflow-y: auto;
-}
-.deed-option {
-  min-height: 34px;
-  display: grid;
-  grid-template-columns: 18px 12px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 6px;
-  border: 1px solid rgba(17, 17, 17, 0.28);
-  border-radius: 5px;
-  background: rgba(255,255,255,0.58);
-  font-size: 11px;
-  font-weight: 800;
-}
-.deed-option input { width: 16px; height: 16px; }
-.deed-option.disabled { opacity: 0.45; }
-.deed-swatch {
-  width: 10px;
-  height: 22px;
-  border: 1px solid rgba(17,17,17,0.45);
-  border-radius: 3px;
-}
-.deed-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.deed-meta { font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; color: #333; }
-.empty-deeds {
-  min-height: 34px;
-  display: grid;
-  place-items: center;
-  border: 1px dashed rgba(17, 17, 17, 0.28);
-  border-radius: 5px;
-  color: #555;
-  font-size: 11px;
-  font-weight: 800;
-}
-.trade-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.auction-bid-panel {
-  pointer-events: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px;
-  padding: 8px;
-  border-radius: 8px;
-  border: 2px solid #121212;
-  background: rgba(255, 248, 223, 0.96);
-  color: #121212;
-}
-.auction-bid-panel label {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-  font-size: 10px;
-  font-weight: 950;
-  text-transform: uppercase;
-}
-.auction-bid-panel input {
-  min-height: 38px;
-  border: 1px solid #121212;
-  border-radius: 5px;
-  padding: 7px;
-  font: 13px ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.auction-bid-panel button { min-height: 38px; align-self: end; }
-@media (max-width: 560px) {
-  #center-board-panel { width: 56vw; max-height: 34vh; overflow: hidden; }
-  .center-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mini-player { padding: 4px 5px; }
-  .mini-line { display: none; }
-  .player-detail { max-height: 150px; padding: 6px; }
-  .detail-stats { grid-template-columns: 1fr; }
-  .trade-head, .trade-columns { grid-template-columns: 1fr; }
-  .trade-money-row { grid-template-columns: minmax(86px, 1fr) repeat(2, minmax(72px, 84px)); }
-  .trade-card-row { grid-template-columns: minmax(112px, 138px) minmax(0, 1fr); }
-  .auction-bid-panel { grid-template-columns: 1fr; }
-  .deed-list { max-height: 86px; }
+@media(max-width:450px){.brand{font-size:22px}.top{gap:6px;padding:0 3px}.round,.history{font-size:12px;padding:7px 9px}}
+@media(max-width:395px){.brand{font-size:19px}.top{gap:5px}.history{padding-inline:8px}}
+@media(max-width:350px){.brand{font-size:16px}.top{gap:3px;padding-inline:1px}.round,.history{font-size:11px;padding-inline:6px}}
+@media(max-height:500px) and (orientation:landscape){
+ :root{--size:min(52vw,78vh)}#game{padding:5px;gap:6px;justify-content:center}.top{width:94%;height:39px}.brand{font-size:25px}
+ .play{display:grid;grid-template-columns:var(--size) minmax(0,1fr);width:97%;align-items:center;gap:10px}
+ .board{grid-area:1/1/3/2;margin:0}.standings{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-self:end}.account .av{height:22px}.account{padding:4px}.account b{font-size:13px}.account .clip{font-size:10px}.console{align-self:start;padding:7px 7px 12px}.console h2{font-size:17px}.console p{margin:4px 0;font-size:12px}.console .btn{min-height:37px;font-size:14px;padding:5px 8px}.log{font-size:12px;margin-top:5px;padding-top:5px}
 }
 </style>
-
-<div id="game-root">
-  <div id="canvas-container" data-board></div>
-  <div id="dom-overlay">
-    <div id="top-hud">
-      <div id="status-bar" data-turn-phase>
-        <div class="phase-copy">
-          <div id="phase-title">Loading Rentopoly</div>
-          <div id="phase-sub">Preparing the board</div>
-        </div>
-        <div id="dice-box"><span class="die">-</span><span class="die">-</span></div>
-      </div>
-    </div>
-    <div id="bottom-ui">
-      <div id="info-panel">
-        <div id="tile-line" data-market></div>
-        <div id="log-line" data-resources></div>
-      </div>
-      <div id="trade-panel"></div>
-      <div id="action-tray"></div>
-    </div>
-  </div>
-  <div id="center-board-panel"></div>
-  <div id="modal-layer"></div>
-  <div id="player-container"></div>
-  <div id="board-landmarks" style="display:none" data-current-player="" data-move-history=""></div>
-</div>
-
+<div id="scene"></div><main id="game"></main>
 <script>
-(function() {
-  var E2E_GAME_SLUG = "rentopoly";
-  var E2E = window.__playgentE2EState || {
-    version: 1,
-    regions: [],
-    lastPhase: "loading",
-    lastStatus: "loading",
-    lastPlayerId: "",
-    lastCurrentPlayer: "",
-    lastLegalActionCount: 0,
-    lastVisibleLegalActionCount: 0,
-    lastActions: [],
-    lastRawActions: []
-  };
-  window.__playgentE2EState = E2E;
+(function(){
+ var esc=Arcade.escape, colors=["#b8724f","#74d3ff","#fa83c6","#ff992e","#f64d54","#ffdc33","#27c984","#5863e4"];
+ function paint(t){
+   return colors[t.district] || (t.kind==="ferry"?"#75c8ff":"#ffe468");
+ }
+ function spot(i){
+   if(i<=10)return [10-i,10];
+   if(i<=20)return [0,20-i];
+   if(i<=30)return [i-20,0];
+   return [10,i-30];
+ }
+ var shore='<svg class="island" viewBox="0 0 220 220" fill="none">'+
+ '<circle cx="149" cy="48" r="29" fill="#fff093"/><circle cx="149" cy="48" r="35" stroke="#fff7b1" stroke-width="3" opacity=".44"/>'+
+ '<path d="M-3 56H66Q80 47 59 43Q56 29 41 36Q34 8 14 28L0 18M220 76H162Q154 65 173 64Q177 50 192 58Q204 31 225 53" fill="#fefae2"/>'+
+ '<path d="M80 23q8 -3 13 6q2 -9 12 -8M104 41q4 -2 7 3q3 -6 8 -5" stroke="#134574" stroke-width="3" stroke-linecap="round"/>'+
+ '<path d="M-6 89 15 63 34 81 53 74 80 89M135 89 177 77 194 79 209 62 228 89" fill="#318ca7"/>'+
+ '<path d="M-10 93H236M21 106h34m105 5h37M8 118h29m126 6h20" stroke="#d3ffec" stroke-width="3" opacity=".7" stroke-linecap="round"/>'+
+ '<path d="M0 128Q28 122 61 136T138 134T220 126V220H0Z" fill="#ffd479" stroke="#fff5cf" stroke-width="6"/>'+
+ '<g stroke="#184955" stroke-width="3" stroke-linejoin="round"><path d="M-5 151Q14 93 31 72L36 73Q18 117 15 153Z" fill="#bd6e3c"/>'+
+ '<path d="M34 73Q12 43 -13 71Q4 60 34 73Q5 37 31 21Q24 38 34 73Q55 36 78 55Q54 53 34 73Q66 58 72 80Q53 72 34 73Q9 83 1 105Q-4 78 34 73Z" fill="#61e78e"/>'+
+ '<path d="M225 170Q220 126 196 105L191 104Q208 137 209 174Z" fill="#bf7133"/>'+
+ '<path d="M194 106Q163 72 143 101Q169 93 194 106Q163 98 165 132Q174 113 194 106Q203 78 227 85Q214 87 194 106Q216 92 233 117Q222 106 194 106Z" fill="#40dcb2"/></g>'+
+ '<path d="M0 151Q17 127 32 146Q39 134 49 155Q22 151 -6 180M219 168Q207 141 189 165Q182 152 169 173Q200 165 230 196" fill="#38bb86"/>'+
+ '<path d="m28 181 8 2m-13 5 4 1m143 14h8" stroke="#ec964b" stroke-width="3" stroke-linecap="round"/></svg>';
+ function storeArt(t){
+   var tint=paint(t), ink="#152e56";
+   var symbol={
+    ferry:'<path d="M4 23h42l-7 12H12Z" fill="#64cef5"/><path d="M10 23V12h30v11M16 12V6h17v6" fill="#fff9ce"/><path d="M16 17h3m5 0h3m5 0h2M5 39q6 -4 12 0t12 0t12 0"/>',
+    dock:'<circle cx="25" cy="9" r="5" fill="#fdc846"/><path d="M25 14v22M15 17h20M6 23q19 26 38 0M6 31v-8h8m30 8v-8h-8" stroke-width="4"/>',
+    tide:'<path d="M5 30Q19 4 34 6Q43 7 46 17Q36 9 32 20T47 33L29 37L17 33L5 36Z" fill="#39b7ee"/><path d="M13 27Q22 18 26 14M29 12l2 -1" stroke="#fff" stroke-width="3"/>',
+    mail:'<rect x="4" y="7" width="42" height="28" rx="4" fill="#fffdea"/><path d="M5 8L25 25 45 8M5 34L19 20M45 34L31 20" fill="#ff9589"/>',
+    storm:'<path fill="#879bc6" d="M10 28Q1 20 8 13L16 12Q22 -2 35 7L39 14Q54 18 41 28Z"/><path d="M28 14L15 29h8l-2 10 15 -17h-9Z" fill="#ffe753"/>',
+    wind:'<path d="M22 37l3 -20 4 20Z" fill="#fff"/><path d="M25 18Q5 0 22 2ZM25 18Q48 0 44 17ZM25 18Q10 40 6 27Z" fill="#4ad7bf"/><circle cx="25" cy="18" r="4" fill="#fff"/>',
+    sun:'<path d="M25 1V6m0 28v6M6 20h5m28 0h5M10 5l5 5m20 20 5 5m0 -30 -5 5M15 30l-5 5" stroke-width="3"/><circle cx="25" cy="20" r="11" fill="#ffcc34"/>',
+    duty:'<path d="M11 3H39V38L32 34L25 38L18 34L11 38Z" fill="#fffce2"/><path d="M18 11H32M18 18H32M18 25H26" stroke="#c1433b" stroke-width="3"/>',
+    ice:'<path fill="#ffb347" d="M17 19 25 37 33 19Z"/><circle cx="25" cy="16" r="10" fill="#ff89bf"/><path d="M14 21h22M25 6l4 -4"/>',
+    surf:'<path fill="#fff5a1" d="M15 36Q5 17 34 3Q42 26 15 36Z"/><path d="M15 36 34 3M13 16l21 12" stroke="#118bb1"/>',
+    pizza:'<path d="M6 14Q22 0 43 12L25 38Z" fill="#ffd24d"/><path d="M7 14Q23 2 42 12" stroke="#b95333" stroke-width="5"/><circle fill="#f24459" cx="21" cy="17" r="4"/><circle fill="#f24459" cx="30" cy="22" r="3"/>',
+    arcade:'<path d="M11 12Q25 8 39 12L46 30Q44 41 30 28H20Q6 42 4 30Z" fill="#8e79e9"/><path d="M12 20h9m-5 -4v9M31 22h1m5 -4h1" stroke="#fff7cd" stroke-width="3"/>',
+    cafe:'<path d="M13 13H39Q38 34 26 35Q13 33 13 13M38 14Q54 15 37 26M8 35H43" fill="#fff7da"/><path d="M20 8 23 2m5 6 3 -6" stroke="#fff" stroke-width="3"/>',
+    club:'<path d="m25 1 6 12 15 1 -11 10 3 14 -13 -7 -13 7 3 -14L4 14l15 -1Z" fill="#ffe15d"/><path d="M21 21v2m8 -2v2" stroke-width="3"/>',
+    hotel:'<path d="M8 37V8h23v29M31 16h10v21H5" fill="'+tint+'"/><path d="M16 15h6m-6 8h6m-6 8h6" stroke="white" stroke-width="4"/>',
+    port:'<path d="M3 24H47L40 35H12Z" fill="#fa6a59"/><path d="M24 24V2L42 20H24M20 6V21H8Z" fill="white"/>',
+    wheel:'<circle cx="25" cy="19" r="16" fill="#f97c8c"/><path d="M25 4v31M10 19h30M14 8l22 22M36 8 14 30" stroke="#fff9da"/><path d="M16 38 25 19 34 38Z" fill="#488fd4"/><circle cx="25" cy="19" r="5" fill="white"/>',
+    chest:'<rect x="5" y="7" width="40" height="29" rx="6" fill="#dc6540"/><path d="M13 7v29m25 -29v29M5 19h40" stroke="#ffd23c" stroke-width="5"/><rect x="20" y="15" width="10" height="11" rx="2" fill="#ffdf6d"/>'
+   };
+   return '<svg class="shopicon" viewBox="0 0 50 41" fill="none" stroke="'+ink+'" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+symbol[t.icon]+'</svg>';
+ }
+ function ocean(stage,w,h,v){
+   var water=new PIXI.Graphics();stage.addChild(water);
+   for(var j=0;j<110;j++){
+     var x=(j*137.313)%w,y=(j*77.334)%h;
+     if(j%4===0)water.star(x,y,4,6,2).fill({color:0xffffff,alpha:.54});
+     else water.moveTo(x,y).quadraticCurveTo(x+8,y+6,x+17,y).quadraticCurveTo(x+24,y+6,x+32,y).stroke({width:3,alpha:.21,color:0xc3ffff});
+   }
+   var ripples=new PIXI.Graphics();stage.addChild(ripples);
+   return function(t){
+     ripples.clear();
+     if(t>=1)return;
+     for(var i=0;i<6;i++)ripples.circle(w*(i%2?.93:.07),h*(i+1)/7,10+55*t).stroke({width:3,color:0xffffff,alpha:.7*(1-t)});
+   };
+ }
+ var waves=Arcade.stage(PIXI,Motion,ocean);
+ function die(value){
+   var patterns=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+   return '<span class="die" aria-label="'+value+'">'+patterns[value].map(function(i){return '<b style="grid-area:'+(1+Math.floor(i/3))+'/'+(1+i%3)+'"></b>'}).join("")+'</span>';
+ }
 
-  function setE2EAttr(el, name, value) {
-    if (!el) return;
-    el.setAttribute(name, value == null ? "" : String(value));
-  }
 
-  function unwrapE2EAction(option) {
-    if (option && typeof option === "object" && option.decision !== undefined) return option.decision;
-    if (option && typeof option === "object" && option.action !== undefined) return option.action;
-    return option;
-  }
+ function tile(t,k,v){
+   var p=spot(k);
+   var active=t.owner!==-1;
+   var price=t.mortgaged?"Loan":"$"+(active?t.rent:t.cost);
+   var title=t.name+(t.cost?" · "+price:"")+(active?" · "+v.players[t.owner].name:"");
+   var cl=t.cost?"":k%10===0?" corner":" special";
+   var count=v.pos.filter(function(at,i){return at===k&&!v.out[i]}).length;
+   if(count)cl+=" occupied";
+   if(count>3&&t.cost)cl+=" crowd";
+   return '<button type="button" data-cell="'+k+'" aria-label="Inspect '+esc(title)+'" title="'+esc(title)+'" class="tile'+cl+(v.focus===k?" selected":"")+(t.mortgaged?" loan":"")+(t.complete?" complete":"")+'" style="--paint:'+paint(t)+';grid-area:'+(p[1]+1)+'/'+(p[0]+1)+'">'+
+     (t.cost?'<span class="stripe"></span>':'')+storeArt(t)+'<strong>'+esc(t.name)+'</strong>'+(t.cost?'<span class="price">'+price+'</span>':'')+
+     (active?'<span class="owner" style="--coat:'+Arcade.colors[t.owner]+'">'+(t.owner+1)+'</span>':'')+
+     (t.level?'<span class="level">'+(t.level===5?"H":"⌂"+t.level)+'</span>':'')+'</button>';
+ }
+ function loc(index,ix,v) {
+   var p=spot(index);
+   var group=v.pos.map(function(_,k){return k}).filter(function(k){return v.pos[k]===index&&!v.out[k]});
+   var n=Math.max(0,group.indexOf(ix));
+   var row=Math.floor(n/3);
+   var columns=Math.min(3,group.length-row*3);
+   var step=group.length<=2?4.1:2.7;
+   var dx=group.length>1?(n%3-(columns-1)/2)*step:0;
+   // Board percentages include the padding on both sides and ten gaps.
+   var pitch=(100-2*1.1+.35)/11;
+   var center=1.1+(pitch-.35)/2;
+   return {x:center+pitch*p[0]+dx,y:center+pitch*p[1]-1.45+(group.length>3?row*2.7-1.35:0),cl:group.length>2?" packed":group.length===2?" pair":""};
+ }
+ function token(v,i){
+   if(v.out[i])return "";
+   var p=loc(v.pos[i],i,v);
+   return '<div class="token'+p.cl+'" id="pawn'+i+'" title="'+esc(v.players[i].name)+'" style="left:'+p.x+'%;top:'+p.y+'%">'+Arcade.face(i)+'</div>';
+ }
+ function travel(v,api){
+   var move=v.move;
+   var pawn=document.getElementById("pawn"+move.seat);
+   var coords=[];
+   if(!pawn)return;
+   for(var i=0;i<=move.steps;i++){
+     var index=(move.start+i)%v.spaces.length;
+     var pos=loc(index,move.seat,v);
+     coords.push({left:pos.x+"%",top:pos.y+"%",scale:1});
+     if(i<move.steps){
+       var next=loc((index+1)%v.spaces.length,move.seat,v);
+       coords.push({left:(next.x+pos.x)/2+"%",top:((next.y+pos.y)/2-2.35)+"%",scale:1.15});
+     }
+   }
+   if((move.start+move.steps)%v.spaces.length!==v.pos[move.seat]){
+     var final=loc(v.pos[move.seat],move.seat,v);
+     coords.push({left:final.x+"%",top:final.y+"%",scale:1});
+   }
+   if(!api.reduced())api.track(pawn.animate(coords,{duration:Math.min(470,140+move.steps*40),easing:"ease-out"}));
+   api.root.querySelectorAll(".die").forEach(function(el,i){
+     api.animate(el,[{transform:"translateY(-35%) rotate(-110deg) scale(.6)"},{transform:"translateY(6%) rotate(35deg) scale(1.12)",offset:.6},{transform:"none"}],255,i*34);
+   });
+ }
+ function balances(m,api){
+   if(api.reduced())return;
+   api.root.querySelectorAll(".account").forEach(function(el,i){
+     var change=m.v.cash[i]-m.prev.cash[i];
+     if(!change)return;
+     var badge=document.createElement("span");
+     badge.className="delta heavy"+(change<0?" loss":"");
+     badge.textContent=(change>0?"+":"−")+"$"+Math.abs(change);
+     badge.setAttribute("aria-hidden","true");
+     el.appendChild(badge);
+     var motion=api.animate(badge,[
+       {transform:"translateY(10px) scale(.45)",opacity:0},
+       {transform:"translateY(-11px) scale(1.13)",opacity:1,offset:.29},
+       {transform:"translateY(-9px)",opacity:1,offset:.74},
+       {transform:"translateY(-26px)",opacity:0}
+     ],620);
+     if(motion)motion.onfinish=function(){badge.remove()};
+     api.animate(el.querySelector("b"),[{scale:1},{scale:1.16},{scale:1}],245);
+   });
+ }
 
-  function isVisibleE2EAction(action) {
-    action = unwrapE2EAction(action);
-    if (!action || typeof action !== "object") return false;
-    if (action.type === "advance_phase" || action.type === "system" || action.type === "noop") return false;
-    return true;
-  }
 
-  function getVisibleE2EActions(actions) {
-    var out = [];
-    for (var i = 0; actions && i < actions.length; i++) {
-      if (isVisibleE2EAction(actions[i])) out.push(unwrapE2EAction(actions[i]));
-    }
-    return out;
-  }
+ function indexOf(m,type){return m.actions.findIndex(function(a){return a.type===type});}
+ function field(m,type,key){
+   var ix=indexOf(m,type);
+   return ix<0?null:m.options[ix].schema.fields[key];
+ }
+ function values(m,type,key){
+   var entry=field(m,type,key);
+   return entry?entry.values:[];
+ }
+ var management=["build","sell","mortgage","redeem"];
+ function canManage(m){
+   return management.some(function(type){return indexOf(m,type)>=0});
+ }
+ function textFor(t,type){
+   var cost=t.buildCost;
+   return {
+     build:(t.level===4?"Build hotel":"Add house")+" · $"+cost,
+     sell:(t.sellDistrict?"Sell all district buildings":"Sell one level")+" · +$"+t.salePrice,
+     mortgage:"Mortgage · +$"+t.cost/2,
+     redeem:"Repay loan · $"+t.redeemCost
+   }[type];
+ }
+ function slip(t){
+   var label=t.districtName||({ferry:"Ferry line",utility:"Utility"})[t.kind];
+   var current=t.level?t.level+1:t.complete?1:0;
+   var rates=t.kind==="shop"?'<div class="prices">'+["Bare","Set","1 house","2 houses","3 houses","4 houses","Hotel"].map(function(x,j){
+      var rent=j===1?t.rents[0]*2:t.rents[j===0?0:j-1];
+      return '<div class="'+(j===current&&!t.mortgaged?'current':'')+'">'+x+'<b>$'+rent+'</b></div>';
+   }).join("")+'</div><p>Build evenly · $'+t.buildCost+' per level</p>'+(t.sellDistrict?'<p>Fewer than four houses left. Selling this hotel sells all buildings in the district.</p>':''):
+     t.kind==="ferry"?"<p>One ferry earns $25. Two earn $50 each, three $100 each and four $200 each.</p>":
+     "<p>Rent is the dice total × 4, or × 10 for both utilities. Before the first roll the board uses a total of 7.</p>";
+   return '<section class="slip" style="--paint:'+paint(t)+'"><b>'+esc(label)+' · $'+t.cost+'</b><p>'+(t.mortgaged?"Mortgaged · no rent":"Rent $"+t.rent+(t.complete?" · complete district":""))+'</p>'+rates+
+    '<p>Mortgage $'+t.cost/2+' · Repay $'+t.redeemCost+'</p></section>';
+ }
+ function showSheet(api,title,body){
+   var box=api.root.querySelector(".sheet");
+   box.innerHTML='<button class="close" type="button" aria-label="Close" data-dismiss>×</button><h2 class="heavy">'+esc(title)+'</h2>'+body;
+   box.setAttribute("aria-label",title);
+   box.onclick=function(e){if(e.target===box)box.close()};
+   if(!box.open)box.showModal();
+   box.scrollTop=0;
+   box.dataset.page="";
+   return box;
+ }
+ function optionsHtml(v,available,selected){
+   return available.map(function(k){
+      var t=v.spaces[k];
+      return '<option value="'+k+'" '+(k===selected?'selected':'')+'>'+(k===-1?"Cash only":esc(t.name)+(t.owner>=0?' · '+esc(v.players[t.owner].name):"")+' · $'+t.cost)+'</option>';
+   }).join("");
+ }
+ function book(m,api,owner,top){
+   var v=m.v;
+   var box=showSheet(api,"Deed book",'<p>Bank · '+v.stock.cottages+' houses and '+v.stock.hotels+' hotels left</p><label for="owner">Show</label><select id="owner"><option value="-2">All deeds</option><option value="-3">All 40 spaces in order</option><option value="-1">For sale</option>'+v.players.map(function(p,i){
+     return '<option value="'+i+'">'+esc(p.name)+'</option>';
+   }).join("")+'</select><div id="directory"></div>');
+   box.dataset.page="book";
+   var select=box.querySelector("#owner");
+   select.value=owner===undefined?"-2":String(owner);
+   function refresh(){
+     var chosen=Number(select.value);
+     box.dataset.owner=select.value;
+     box.querySelector("#directory").innerHTML=v.spaces.map(function(t,k){
+       if(chosen!==-3&&(!t.cost||(chosen!==-2&&t.owner!==chosen)))return "";
+       var person=t.owner<0?"For sale":esc(v.players[t.owner].name);
+       var price=t.mortgaged?"On loan":(t.owner<0?"$":"Rent $")+(t.owner<0?t.cost:t.rent);
+       if(!t.cost){
+         person={port:"Lap bonus",dock:"Free to visit",festival:"Rest stop",storm:"Go to Dry Dock",tax:"Pay the bank",tide:"Draw a card",mail:"Draw a card"}[t.kind];
+         price=t.amount?"−$"+t.amount:t.kind==="port"?"+$200":"";
+       }
+       return '<button class="listing" type="button" data-cell="'+k+'" style="--paint:'+paint(t)+'">'+storeArt(t)+'<span class="clip">'+esc(t.name)+'<small class="clip">'+person+'</small></span><b>'+price+'</b></button>';
+     }).join("")||"<p>No deeds in this group.</p>";
+   }
+   select.onchange=refresh;
+   refresh();
+   box.scrollTop=top||0;
+ }
+ function info(m,k,api){
+   var v=m.v,t=v.spaces[k];
+   var effect={
+     port:"Collect $200 when you cross the marina.",
+     dock:"Visitors are free. Grounded owners pay $50 or try for doubles. A third miss costs $50, then you move.",
+     festival:"Take a break at the waterfront. No rent or charges.",
+     storm:"Go straight to Dry Dock without a lap payout.",
+     tax:"Pay $"+t.amount+" to the bank.",
+     tide:"Draw a Tide card. Catch a wave, pay for damage or head to Dry Dock.",
+     mail:"Open a letter for a payout, a bill or a cruise to the marina."
+   };
+   var owner=t.owner<0?"Available":esc(v.players[t.owner].name)+" · "+(t.level===5?"Hotel":t.level?t.level+(t.level===1?" house":" houses"):"Owner");
+   var body=t.cost?'<p>'+owner+'</p>'+slip(t):'<p>'+effect[t.kind]+'</p>';
+   if(t.kind==="shop"){
+     body+='<p>'+v.spaces.filter(function(x){return x.district===t.district}).map(function(x){return esc(x.name)+' · '+(x.owner<0?"Bank":esc(v.players[x.owner].name))}).join("<br>")+'</p>';
+   }
+   var here=v.players.filter(function(_,i){return !v.out[i]&&v.pos[i]===k}).map(function(p){return esc(p.name)});
+   if(here.length)body+='<p>Here now · '+here.join(", ")+'</p>';
+   if(values(m,"propose_trade","take").includes(k))body+='<button class="btn" data-trade="'+k+'">Trade for this deed</button>';
+   var active=management.filter(function(type){return values(m,type,"tile").includes(k)});
+   body+=active.map(function(type){return api.press(indexOf(m,type),textFor(t,type))}).join("");
+   var box=showSheet(api,t.name,body+'<button class="btn alt" type="button" data-book>All deeds</button>');
+   box.dataset.page="deed";
+   box.dataset.lot=k;
+ }
+ function manage(m,api){
+   var v=m.v;
+   var available=v.spaces.map(function(_,k){return k}).filter(function(k){
+     return management.some(function(type){return values(m,type,"tile").includes(k)});
+   });
+   var box=showSheet(api,m.v.phase==="debt"?"Raise cash":"Manage deeds",
+     '<label for="deed">Choose a property</label><select id="deed">'+optionsHtml(v,available,available[0])+'</select><div id="actions"></div>');
+   var select=box.querySelector("#deed");
+   function refresh(){
+     var k=Number(select.value),t=v.spaces[k];
+     box.dataset.lot=k;
+     var actions=management.filter(function(type){return values(m,type,"tile").includes(k)});
+     box.querySelector("#actions").innerHTML=slip(t)+actions.map(function(type){
+       return api.press(indexOf(m,type),textFor(t,type),type==="mortgage"||type==="sell"?"btn alt":"btn");
+     }).join("")+(v.phase==="roll"?"<p>Build on a complete district. Sell evenly before mortgaging any of its deeds.</p>":"");
+   }
+   select.onchange=refresh;
+   refresh();
+ }
+ function propose(m,api,first){
+   var v=m.v,ix=indexOf(m,"propose_trade"),d=m.actions[ix];
+   var me=v.players.findIndex(function(p){return p.id===m.ctx.myId});
+   var box=showSheet(api,"Make a trade",
+    '<label for="take">You receive</label><select id="take">'+optionsHtml(v,values(m,d.type,"take"),first===undefined?d.take:first)+'</select>'+
+    '<label for="give">You give</label><select id="give">'+optionsHtml(v,values(m,d.type,"give"),d.give)+'</select>'+
+    '<label for="price">Cash you pay ($)</label><input id="price" type="number" step="1" required value="'+d.price+'">'+
+    '<p id="terms" aria-live="polite"></p>'+api.press(ix,"Send offer"));
+   var take=box.querySelector("#take"),give=box.querySelector("#give"),cash=box.querySelector("#price");
+   function refresh(){
+     var seller=v.spaces[Number(take.value)].owner;
+     var swap=Number(give.value)!==-1;
+     cash.min=swap?-v.cash[seller]:1;
+     cash.max=v.cash[me];
+     var text=box.querySelector("#terms");
+     var valid=cash.checkValidity();
+     text.className=valid?"":"warn";
+     text.textContent=(valid?(cash.valueAsNumber<0?v.players[seller].name+" pays you $"+-cash.valueAsNumber:cash.valueAsNumber===0?"Even swap":"You pay "+v.players[seller].name+" $"+cash.valueAsNumber):"Enter a whole number from "+cash.min+" to "+cash.max)+". "+(swap?"Use a negative amount to ask for cash.":"Select a deed to swap instead of paying cash.");
+   }
+   take.onchange=function(){cash.value=Math.min(v.cash[me],v.spaces[Number(take.value)].cost+20);refresh()};
+   give.onchange=refresh;cash.oninput=refresh;
+   refresh();
+ }
+ function dealSummary(v){
+   var o=v.offer;
+   var receive=esc(v.spaces[o.take].name),give=o.give<0?"":esc(v.spaces[o.give].name);
+   if(o.price<0)receive+=" + $"+(-o.price);
+   if(o.price>0)give+=(give?" + ":"")+"$"+o.price;
+   return esc(v.players[o.buyer].name)+" offers "+give+" for "+receive;
+ }
 
-  function ensureE2ETelemetry() {
-    var el = document.getElementById("e2e-telemetry");
-    if (!el) {
-      el = document.createElement("div");
-      el.id = "e2e-telemetry";
-      if (document.body) document.body.appendChild(el);
-    }
-    el.setAttribute("aria-hidden", "true");
-    el.style.cssText = "position:fixed;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;left:0;top:0;";
-    setE2EAttr(el, "data-game", E2E_GAME_SLUG);
-    setE2EAttr(el, "data-phase", E2E.lastPhase);
-    setE2EAttr(el, "data-status", E2E.lastStatus);
-    setE2EAttr(el, "data-player", E2E.lastPlayerId || "spectator");
-    return el;
-  }
 
-  function addUnique(list, el) {
-    if (!el) return;
-    for (var i = 0; i < list.length; i++) if (list[i] === el) return;
-    list.push(el);
-  }
-
-  function getE2ERoots() {
-    var roots = [];
-    addUnique(roots, ensureE2ETelemetry());
-    addUnique(roots, document.getElementById("telemetry"));
-    addUnique(roots, document.getElementById("game"));
-    addUnique(roots, document.getElementById("game-container"));
-    addUnique(roots, document.querySelector("[data-board]"));
-    return roots;
-  }
-
-  function getCurrentPlayerE2E(view) {
-    if (!view) return "";
-    return view.currentPlayer || view.currentPlayerId || view.currentActor || view.turn || "";
-  }
-
-  function updateE2EPlayers(players) {
-    var telemetry = ensureE2ETelemetry();
-    var host = document.getElementById("e2e-players");
-    if (!host) {
-      host = document.createElement("div");
-      host.id = "e2e-players";
-      telemetry.appendChild(host);
-    }
-    host.textContent = "";
-    for (var i = 0; players && i < players.length; i++) {
-      var p = players[i] || {};
-      var span = document.createElement("span");
-      setE2EAttr(span, "data-player", p.id || "");
-      setE2EAttr(span, "data-player-name", p.name || p.id || "");
-      span.textContent = p.name || p.id || "";
-      host.appendChild(span);
-    }
-  }
-
-  function updateE2ELandmarks(view, legalActions, context) {
-    var visibleActions = getVisibleE2EActions(legalActions || []);
-    var phase = context && context.gameOver ? "game-over" : (view && (view.phase || view.mode || view.stage) ? (view.phase || view.mode || view.stage) : "playing");
-    var status = context && context.gameOver ? "game-over" : (visibleActions.length > 0 ? "your-turn" : "waiting");
-    var playerId = context && context.myId ? context.myId : "spectator";
-    var currentPlayer = getCurrentPlayerE2E(view);
-    var roots = getE2ERoots();
-    E2E.lastPhase = phase;
-    E2E.lastStatus = status;
-    E2E.lastPlayerId = playerId;
-    E2E.lastCurrentPlayer = currentPlayer;
-    E2E.lastRawActions = legalActions || [];
-    E2E.lastActions = visibleActions;
-    E2E.lastLegalActionCount = (legalActions || []).length;
-    E2E.lastVisibleLegalActionCount = visibleActions.length;
-    for (var i = 0; i < roots.length; i++) {
-      setE2EAttr(roots[i], "data-game", E2E_GAME_SLUG);
-      setE2EAttr(roots[i], "data-phase", phase);
-      setE2EAttr(roots[i], "data-status", status);
-      setE2EAttr(roots[i], "data-player", playerId);
-      setE2EAttr(roots[i], "data-current-player", currentPlayer);
-      if (view && view.round != null) setE2EAttr(roots[i], "data-round", view.round);
-      if (view && view.turnNumber != null) setE2EAttr(roots[i], "data-turn", view.turnNumber);
-    }
-    updateE2EPlayers(context && context.players ? context.players : []);
-  }
-
-  function actionTypeForIndex(idx) {
-    var raw = E2E.lastRawActions && E2E.lastRawActions[idx] ? unwrapE2EAction(E2E.lastRawActions[idx]) : null;
-    return raw && raw.type ? raw.type : "choose";
-  }
-
-  function safeLabelFromNode(node) {
-    var label = node.getAttribute("data-action-label") || node.getAttribute("aria-label") || node.title || node.textContent || node.value || "";
-    return String(label).replace(/\s+/g, " ").trim().slice(0, 100);
-  }
-
-  function decorateE2EDOMControls() {
-    var nodes = document.querySelectorAll("[data-action-idx], [data-action], button, [role='button'], input[type='button'], input[type='submit'], input:not([type='hidden']), select, textarea, [data-cell], [data-card], [data-card-id], [data-option-id], [data-brainrot], canvas");
-    for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      if (node.hasAttribute("data-action") && !node.hasAttribute("data-action-idx")) {
-        node.setAttribute("data-action-idx", node.getAttribute("data-action"));
-      }
-      if (node.hasAttribute("data-action-idx")) {
-        var idx = parseInt(node.getAttribute("data-action-idx"), 10);
-        if (!isNaN(idx) && !node.hasAttribute("data-action-type")) node.setAttribute("data-action-type", actionTypeForIndex(idx));
-        if (!node.hasAttribute("data-action-label")) node.setAttribute("data-action-label", safeLabelFromNode(node));
-      }
-      if (node.hasAttribute("data-cell") && !node.getAttribute("aria-label")) {
-        node.setAttribute("aria-label", "cell " + node.getAttribute("data-cell"));
-      }
-      if ((node.hasAttribute("data-card") || node.hasAttribute("data-card-id")) && !node.getAttribute("aria-label")) {
-        node.setAttribute("aria-label", "card " + (node.getAttribute("data-card") || node.getAttribute("data-card-id")));
-      }
-      if (node.tagName === "CANVAS" && !node.getAttribute("aria-label")) {
-        node.setAttribute("aria-label", E2E_GAME_SLUG + " canvas");
-      }
-    }
-  }
-
-  function e2eBeginFrame(view, legalActions, context) {
-    E2E.regions = [];
-    updateE2ELandmarks(view || {}, legalActions || [], context || {});
-  }
-
-  function e2eAfterRender() {
-    decorateE2EDOMControls();
-  }
-
-  function isVisibleE2ENode(node) {
-    if (!node || !node.getBoundingClientRect) return false;
-    var rect = node.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return false;
-    if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= window.innerWidth || rect.top >= window.innerHeight) return false;
-    var style = window.getComputedStyle ? window.getComputedStyle(node) : null;
-    if (style && (style.display === "none" || style.visibility === "hidden" || style.opacity === "0")) return false;
-    if (node.disabled || node.getAttribute("aria-disabled") === "true") return false;
-    return true;
-  }
-
-  function regionKindForNode(node) {
-    if (node.tagName === "CANVAS") return "canvas";
-    if (node.tagName === "INPUT" || node.tagName === "SELECT" || node.tagName === "TEXTAREA") return "input";
-    if (node.hasAttribute("data-cell")) return "cell";
-    if (node.hasAttribute("data-card") || node.hasAttribute("data-card-id")) return "card";
-    return "button";
-  }
-
-  function getDOMActionRegions() {
-    decorateE2EDOMControls();
-    var nodes = document.querySelectorAll("[data-action-idx], button, [role='button'], input[type='button'], input[type='submit'], input:not([type='hidden']), select, textarea, [data-cell], [data-card], [data-card-id], [data-option-id], [data-brainrot], canvas");
-    var out = [];
-    for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      if (!isVisibleE2ENode(node)) continue;
-      var r = clipE2ERect(node.getBoundingClientRect());
-      if (!r) continue;
-      var id = node.id || node.getAttribute("data-action-idx") || node.getAttribute("data-cell") || node.getAttribute("data-card") || node.getAttribute("data-card-id") || node.getAttribute("data-option-id") || node.getAttribute("data-brainrot") || ("control-" + i);
-      out.push({
-        id: String(id),
-        kind: regionKindForNode(node),
-        label: safeLabelFromNode(node),
-        actionType: node.getAttribute("data-action-type") || "",
-        selector: node.id ? ("#" + node.id) : "",
-        rect: { x: r.left, y: r.top, width: r.width, height: r.height },
-        center: { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-      });
-    }
-    return out;
-  }
-
-  function clipE2ERect(rect) {
-    if (!rect) return null;
-    var x = Number(rect.x != null ? rect.x : rect.left) || 0;
-    var y = Number(rect.y != null ? rect.y : rect.top) || 0;
-    var width = Number(rect.width) || 0;
-    var height = Number(rect.height) || 0;
-    var left = Math.max(0, x);
-    var top = Math.max(0, y);
-    var right = Math.min(window.innerWidth, x + width);
-    var bottom = Math.min(window.innerHeight, y + height);
-    if (right - left <= 0 || bottom - top <= 0) return null;
-    return { x: left, y: top, width: right - left, height: bottom - top };
-  }
-
-  function e2eRegisterRegion(region) {
-    if (!region || !region.id || !region.rect) return;
-    var r = clipE2ERect(region.rect);
-    if (!r || r.width == null || r.height == null) return;
-    var item = {
-      id: String(region.id),
-      kind: region.kind || "button",
-      label: region.label || "",
-      actionType: region.actionType || "",
-      rect: { x: Number(r.x) || 0, y: Number(r.y) || 0, width: Number(r.width) || 0, height: Number(r.height) || 0 },
-      center: region.center || { x: (Number(r.x) || 0) + (Number(r.width) || 0) / 2, y: (Number(r.y) || 0) + (Number(r.height) || 0) / 2 }
-    };
-    for (var i = 0; i < E2E.regions.length; i++) {
-      if (E2E.regions[i].id === item.id) {
-        E2E.regions[i] = item;
-        return;
-      }
-    }
-    E2E.regions.push(item);
-  }
-
-  function e2eCanvasRect(localRect, app) {
-    var canvas = app && app.canvas ? app.canvas : document.querySelector("canvas");
-    var screen = app && app.screen ? app.screen : null;
-    if (!canvas || !localRect) return null;
-    var canvasRect = canvas.getBoundingClientRect();
-    var screenW = screen && screen.width ? screen.width : canvasRect.width;
-    var screenH = screen && screen.height ? screen.height : canvasRect.height;
-    var sx = canvasRect.width / (screenW || canvasRect.width || 1);
-    var sy = canvasRect.height / (screenH || canvasRect.height || 1);
-    return {
-      x: canvasRect.left + localRect.x * sx,
-      y: canvasRect.top + localRect.y * sy,
-      width: localRect.width * sx,
-      height: localRect.height * sy
-    };
-  }
-
-  function e2ePixiBounds(displayObject, app) {
-    if (!displayObject || !displayObject.getBounds) return null;
-    var b = displayObject.getBounds();
-    return e2eCanvasRect({ x: b.x, y: b.y, width: b.width, height: b.height }, app);
-  }
-
-  function getE2ECanvasInfo() {
-    var canvas = document.querySelector("canvas");
-    if (!canvas) return null;
-    var rect = canvas.getBoundingClientRect();
-    return { selector: "canvas", width: rect.width, height: rect.height };
-  }
-
-  function getAllE2ERegions() {
-    var out = E2E.regions.slice();
-    var dom = getDOMActionRegions();
-    var seen = {};
-    var merged = [];
-    for (var i = 0; i < out.length; i++) { seen[out[i].id] = true; merged.push(out[i]); }
-    for (var j = 0; j < dom.length; j++) {
-      if (!seen[dom[j].id]) merged.push(dom[j]);
-    }
-    return merged;
-  }
-
-  function runE2ELayoutChecks() {
-    var failures = [];
-    var regions = getAllE2ERegions();
-    var canvas = getE2ECanvasInfo();
-    if (E2E.lastVisibleLegalActionCount > 0 && regions.length === 0) {
-      failures.push({ severity: "error", message: "active legal actions did not create visible controls" });
-    }
-    if (canvas && (canvas.width <= 0 || canvas.height <= 0)) {
-      failures.push({ severity: "error", message: "canvas has empty bounds" });
-    }
-    for (var i = 0; i < regions.length; i++) {
-      var region = regions[i];
-      var r = region.rect;
-      if (!r) {
-        failures.push({ severity: "error", message: region.id + " has no rect" });
-        continue;
-      }
-      if (r.width <= 0 || r.height <= 0) failures.push({ severity: "error", message: region.id + " has empty bounds" });
-      if (r.x < -1 || r.y < -1 || r.x + r.width > window.innerWidth + 1 || r.y + r.height > window.innerHeight + 1) {
-        failures.push({ severity: "error", message: region.id + " is offscreen" });
-      }
-      if (region.kind !== "canvas" && (r.width < 36 || r.height < 36)) {
-        failures.push({ severity: "warning", message: region.id + " is a small touch target" });
-      }
-    }
-    return failures;
-  }
-
-  window.__playgentE2EBegin = e2eBeginFrame;
-  window.__playgentE2EAfterRender = e2eAfterRender;
-  window.__playgentE2ERegisterRegion = e2eRegisterRegion;
-  window.__playgentE2ECanvasRect = e2eCanvasRect;
-  window.__playgentE2EPixiBounds = e2ePixiBounds;
-  window.__playgentE2ERunLayoutChecks = runE2ELayoutChecks;
-  window.__playgentE2E = {
-    version: 1,
-    getSnapshot: function() {
-      return {
-        phase: E2E.lastPhase,
-        status: E2E.lastStatus,
-        playerId: E2E.lastPlayerId,
-        currentPlayer: E2E.lastCurrentPlayer,
-        legalActionCount: E2E.lastVisibleLegalActionCount,
-        regionCount: getAllE2ERegions().length,
-        canvas: getE2ECanvasInfo()
-      };
-    },
-    getInteractiveRegions: function() { return getAllE2ERegions(); },
-    checkLayout: function() { return runE2ELayoutChecks(); }
-  };
-
-  if (typeof window.__playgentCheckLayout !== "function") {
-    window.__playgentCheckLayout = function() { return runE2ELayoutChecks(); };
-  }
-
-  function patchPlaygentE2E() {
-    if (!window.playgent || !window.playgent.onStateChange || window.playgent.__e2ePatched) return false;
-    var original = window.playgent.onStateChange;
-    window.playgent.onStateChange = function(cb) {
-      return original.call(window.playgent, function(view, legalActions, context) {
-        e2eBeginFrame(view, legalActions, context || {});
-        var result = cb.apply(this, arguments);
-        e2eAfterRender();
-        return result;
-      });
-    };
-    window.playgent.__e2ePatched = true;
-    return true;
-  }
-
-  ensureE2ETelemetry();
-  decorateE2EDOMControls();
-  if (!patchPlaygentE2E()) {
-    var tries = 0;
-    var timer = setInterval(function() {
-      tries++;
-      if (patchPlaygentE2E() || tries > 80) clearInterval(timer);
-    }, 50);
-  }
+ function dock(m,api,me,who){
+   var v=m.v,act=m.actions.length>0,t=v.spaces[v.focus];
+   var head=act?"Your turn":who?esc(who.name)+"’s turn":"Watching the table";
+   var hint="",buttons="";
+   function button(type,label,cl){
+     var i=indexOf(m,type);
+     return i<0?"":api.press(i,label,"btn "+(cl||""));
+   }
+   if(v.phase==="over"){
+     var winner=v.out.indexOf(false);
+     v.net.forEach(function(value,k){if(!v.out[k]&&value>v.net[winner])winner=k});
+     head=winner===me?"You won!":esc(v.players[winner].name)+" wins!";
+     hint=(v.out.filter(function(x){return !x}).length===1?"Last owner standing":"Round "+v.maxRound)+" · $"+v.net[winner]+" net worth";
+   }else if(v.phase==="trade"){
+     head=act?"Trade offer":"Negotiating";
+     hint=dealSummary(v);
+     buttons=button("decline","Decline","alt")+button("accept","Accept");
+   }else if(v.phase==="auction"){
+     var a=v.auction;
+     head="Auction · "+esc(t.name);
+     hint=(a.bidder>=0?esc(v.players[a.bidder].name)+" leads at $"+a.high:"List price $"+t.cost)+(act?" · Min $"+(a.high+1):" · "+(who?esc(who.name):"Next bidder")+" to bid");
+     if(act)buttons=button("withdraw","Pass","alt")+'<input aria-label="Your bid in dollars" type="number" required id="bid" step="1" min="'+(a.high+1)+'" max="'+v.cash[me]+'" value="'+(a.high+1)+'">'+button("bid","Bid");
+   }else if(v.phase==="shop"){
+     head=esc(t.name);
+     hint=(act?"":"Waiting for "+(who?esc(who.name):"buyer")+" · ")+(t.districtName?esc(t.districtName)+" · ":t.kind==="ferry"?"Ferry line · ":"Utility · ")+"Rent $"+t.rent;
+     buttons=button("pass","Auction","alt")+button("buy","Buy $"+t.cost);
+   }else if(v.phase==="debt"){
+     head=(act?"You owe":"Debt")+" $"+v.debt.amount;
+     hint=esc(v.debt.reason)+(act?" · Need $"+(v.debt.amount-v.cash[me])+" more":"");
+     if(canManage(m))buttons=button(m.actions[0].type,"Raise cash");
+     else buttons=button("bankrupt","Declare bankruptcy");
+   }else{
+     var held=act&&v.dock[me]!==-1;
+     if(held){
+       head="Dry Dock";
+       hint=v.dock[me]===2?"Last try · pay $50 and move if you miss.":"Roll doubles to sail · attempt "+(v.dock[me]+1)+" of 3.";
+     }else if(act){
+       if(v.streak)head=v.streak===2?"Doubles again!":"Doubles · roll again!";
+       hint=v.streak===2?"One more pair sends you to Dry Dock.":v.round===v.maxRound?"Final round · highest net worth wins":"Collect districts. Build hotels. Stay solvent.";
+     }else hint=me>=0&&v.out[me]?"Bankrupt · watching the remaining owners":"Tap a space to inspect its deed.";
+     buttons=button("roll",held?"Try doubles":"Roll dice")+button("pay_fee","Pay $50","mint");
+     if(canManage(m))buttons+='<button type="button" class="btn alt" data-manage>Manage</button>';
+     buttons+=button("propose_trade","Trade","mint");
+   }
+   var count=buttons.split("<button").length-1;
+   return '<section class="console"><h2 class="heavy clip" aria-live="polite">'+head+'</h2><p id="hint">'+hint+'</p>'+(buttons?'<div class="buttons'+(count>3?" dense":"")+'">'+buttons+'</div>':'')+
+     '<div class="log">'+(v.log.length?esc(v.log[0]):"Cross Marina for $200 · Tap any space for details")+'</div></section>';
+ }
+ function render(m,api){
+   var v=m.v,me=v.players.findIndex(function(p){return p.id===m.ctx.myId});
+   var who=v.players.find(function(p){return p.id===m.ctx.currentPlayerId});
+   var title=v.focus!==null?v.spaces[v.focus].name:v.move?v.spaces[v.pos[v.move.seat]].name:"Marina Bay";
+   var msg=v.focus!==null?"Tap the deed for details":v.move?v.move.steps+" spaces · "+esc(v.players[v.move.seat].name):"Last owner standing wins";
+   if(v.phase==="over"){title="Game over";msg="Final net worth"}
+   if(v.event==="dock"&&v.phase!=="over"){title="Dry Dock";msg="Grounded by the harbor master"}
+   var chips=v.players.map(function(p,i){
+     var owned=v.spaces.filter(function(t){return t.owner===i}).length;
+     return '<div class="account '+(who===p?"now ":"")+(v.out[i]?"out":"")+'">'+Arcade.face(i)+'<div><span class="clip">'+(i+1)+' · '+(i===me?"You":esc(p.name))+(v.dock[i]!==-1?" ⚓":"")+'</span><b>'+(v.out[i]?"Out":"$"+(v.phase==="over"?v.net[i]:v.cash[i])+' <small>· '+owned+'⌂</small>')+'</b></div></div>';
+   }).join("");
+   var dialog=api.root.querySelector("dialog");
+   if(dialog&&dialog.open&&m.same)return;
+   var page=dialog&&dialog.open&&m.step&&!m.actions.length&&v.phase!=="over"?dialog.dataset.page:"";
+   var scroll=dialog?dialog.scrollTop:0;
+   if(dialog)dialog.close();
+   api.root.innerHTML='<header class="top"><div class="brand">RENTO<b>POLY</b></div><span class="round">Round '+v.round+'/'+v.maxRound+'</span><button class="history" type="button" data-book>Deeds</button><button class="history" type="button" data-log>Log</button>'+Arcade.help+'</header><div class="play">'+
+     '<section class="board"><div class="resort">'+shore+'<div class="banner">Lap +$200 · '+(me>=0&&!v.out[me]?"Worth $"+v.net[me]:"Round "+v.round+" / "+v.maxRound)+'</div><div class="diceBox">'+die(v.dice[0]||5)+die(v.dice[1]||3)+'</div><div class="plaque heavy"><span class="clip">'+esc(title)+'</span><small class="clip">'+msg+'</small></div></div>'+
+     v.spaces.map(function(t,i){return tile(t,i,v)}).join("")+v.players.map(function(_,i){return token(v,i)}).join("")+'</section>'+
+     '<section class="standings" style="--cols:'+(v.players.length===4?2:Math.min(3,v.players.length))+'">'+chips+'</section>'+dock(m,api,me,who)+'</div><dialog class="sheet"></dialog>';
+   if(page==="book")book(m,api,dialog.dataset.owner,scroll);
+   if(page==="deed")info(m,Number(dialog.dataset.lot),api);
+   var moved=m.step&&v.move&&v.move.serial===v.serial;
+   waves(v,moved);
+   if(!m.prev)api.pop(".die");
+   if(!m.step)return;
+   if(moved){travel(v,api);playgent.sound("dice.roll")}
+   balances(m,api);
+   if(["build","buy","accept","bonus"].includes(v.event)){
+     var k=v.event==="accept"&&m.prev.offer?m.prev.offer.take:v.spaces.findIndex(function(t,index){
+       var last=m.prev.spaces[index];
+       return last&&(t.level>last.level||t.owner!==last.owner);
+     });
+     var target=k<0?api.root.querySelector(".plaque"):api.root.querySelector('[data-cell="'+k+'"]');
+     api.burst(target,({build:"Level up!",bonus:"Bonus!",accept:"Deal!",buy:"Sold!"})[v.event]);
+     playgent.sound(v.event==="bonus"?"coin.rain.small":"chip.stack.crisp");
+   }else if(v.event==="rent"||v.event==="loss"||v.event==="redeem")playgent.sound("resource.spend");
+   else if(v.event==="bid"||v.event==="mortgage"||v.event==="sell")playgent.sound("chip.place");
+   else if(v.event==="dock"||v.event==="bankrupt")playgent.sound("warning.soft");
+   else if(v.phase==="trade")playgent.sound("info.reveal");
+   api.pop(".console h2");
+ }
+ function click(el,m,api){
+   var box=api.root.querySelector(".sheet");
+   if(el.hasAttribute("data-dismiss")){box.close();return true}
+   if(el.hasAttribute("data-book")){book(m,api);return true}
+   if(el.hasAttribute("data-log")){
+     api.modal("Harbor log",m.v.log.length?m.v.log.map(function(line){return "<p>"+esc(line)+"</p>"}).join(""):"<p>Roll to start the match.</p>");
+     return true;
+   }
+   if(el.hasAttribute("data-cell")){info(m,Number(el.dataset.cell),api);playgent.sound("board.piece.moves");return true}
+   if(el.hasAttribute("data-manage")){manage(m,api);return true}
+   if(el.hasAttribute("data-trade")){propose(m,api,Number(el.dataset.trade));return true}
+   var type=el.dataset.actionType;
+   var ix=Number(el.dataset.actionIdx);
+   if(type==="bid"){
+     var bid=api.root.querySelector("#bid");
+     if(!bid.checkValidity()){
+       var hint=api.root.querySelector("#hint");
+       hint.className="notice";
+       hint.textContent="Enter $"+bid.min+" to $"+bid.max+" in whole dollars.";
+       playgent.sound("ui.error");bid.focus();return true;
+     }
+     api.submit(ix,{price:bid.valueAsNumber});return true;
+   }
+   if(type==="propose_trade"){
+     if(!box.contains(el)){propose(m,api);return true}
+     var price=box.querySelector("#price");
+     if(!price.reportValidity()){playgent.sound("ui.error");return true}
+     var offer={price:price.valueAsNumber,take:Number(box.querySelector("#take").value),give:Number(box.querySelector("#give").value)};
+     box.close();api.submit(ix,offer);return true;
+   }
+   if(management.includes(type)){
+     if(!box.contains(el)){manage(m,api);return true}
+     var tile=Number(box.dataset.lot);
+     box.close();api.submit(ix,{tile:tile});return true;
+   }
+   return false;
+ }
+ Arcade.mount({slug:"rentopoly",title:"How to play Rentopoly",motion:Motion,
+   help:"<p><b>Last solvent owner wins.</b> If several owners reach the end of round 50, highest net worth wins. Move left from the bottom-right Marina. Earn $200 at Marina. Your cash and deed count appear by your portrait.</p><p><b>Buy or auction.</b> Any owner can raise the high bid by $1 or more. Passing in the auction drops you out. Unowned spaces display prices, owned ones show rent and the owner’s seat number.</p><p><b>Build a set.</b> Collect every deed in a color to double base rent. Use Manage up to three times before rolling to build evenly, up to four houses and then a hotel. Open Deeds to inspect rent, browse all 40 spaces in order or propose one trade before you finish managing.</p><p><b>Stay afloat.</b> Mortgage undeveloped deeds for half price, then clear the loan for the borrowed amount plus 10% interest, rounded up. Mortgaged deeds pay no rent. When short, sell buildings for half before mortgaging. Unpaid debts cost you your estate.</p><p><b>Doubles</b> earn another roll. Three consecutive pairs or a squall sends you to Dry Dock. Pay $50 or try for doubles. After a third miss, pay $50 and move on that roll.</p>",
+   click:click,render:render});
 }());
-</script>
-
-<script>
-var BOARD_COLORS = {
-  brown: 0x955436,
-  lightBlue: 0xaae0fa,
-  pink: 0xd93a96,
-  orange: 0xf7941d,
-  red: 0xed1b24,
-  yellow: 0xfef200,
-  green: 0x1fb25a,
-  darkBlue: 0x0072bb
-};
-var BOARD_CSS = {
-  brown: "#955436",
-  lightBlue: "#aae0fa",
-  pink: "#d93a96",
-  orange: "#f7941d",
-  red: "#ed1b24",
-  yellow: "#fef200",
-  green: "#1fb25a",
-  darkBlue: "#0072bb"
-};
-var PLAYER_COLORS = [0xed1b24, 0x0072bb, 0xfef200, 0x1fb25a, 0xd93a96, 0xf7941d];
-var PLAYER_CSS = ["#ed1b24", "#0072bb", "#b8aa00", "#1fb25a", "#d93a96", "#f7941d"];
-var TYPE_COLORS = {
-  start: 0xf6c453,
-  property: 0xf8fafc,
-  chest: 0x6ac5ff,
-  chance: 0xff8d5c,
-  tax: 0xff5f57,
-  transit: 0x9aa6b2,
-  utility: 0x8be28b,
-  jail: 0xb690ff,
-  goToJail: 0xff5f57,
-  free: 0x57d0a6
-};
-var highlightedOwner = null;
-var selectedDetailPlayer = null;
-
-var _uiSeed = 1357911;
-function uiRandom() {
-  _uiSeed = (_uiSeed * 16807) % 2147483647;
-  return _uiSeed / 2147483647;
-}
-function esc(str) {
-  return String(str == null ? "" : str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-function money(n) {
-  return "$" + Math.floor(n || 0);
-}
-function playerName(id, context) {
-  var players = context && context.players ? context.players : [];
-  for (var i = 0; i < players.length; i++) if (players[i].id === id) return players[i].name || ("Player " + (i + 1));
-  if (typeof Renderer !== "undefined" && Renderer.currentView && Renderer.currentView.players) {
-    for (var r = 0; r < Renderer.currentView.players.length; r++) if (Renderer.currentView.players[r].id === id) return "Player " + (r + 1);
-  }
-  return id ? "Player" : "";
-}
-function formatLogLine(line, context) {
-  var out = String(line || "");
-  var players = context && context.players ? context.players : [];
-  for (var i = 0; i < players.length; i++) {
-    out = out.split(players[i].id).join(playerName(players[i].id, context));
-  }
-  if (typeof Renderer !== "undefined" && Renderer.currentView && Renderer.currentView.players) {
-    for (var p = 0; p < Renderer.currentView.players.length; p++) {
-      out = out.split(Renderer.currentView.players[p].id).join(playerName(Renderer.currentView.players[p].id, context));
-    }
-  }
-  return out;
-}
-function shortName(name) {
-  var words = String(name || "").split(" ");
-  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase();
-  return String(name || "?").slice(0, 2).toUpperCase();
-}
-
-var Tween = {
-  _items: [],
-  to: function(target, props, duration, ease, done) {
-    if (!target) return;
-    var start = {};
-    var keys = Object.keys(props);
-    for (var i = 0; i < keys.length; i++) start[keys[i]] = target[keys[i]];
-    Tween._items.push({ target: target, props: props, start: start, keys: keys, elapsed: 0, duration: duration || 350, ease: ease || "easeOut", done: done || null });
-  },
-  update: function(ms) {
-    var keep = [];
-    for (var i = 0; i < Tween._items.length; i++) {
-      var tw = Tween._items[i];
-      tw.elapsed += ms;
-      var t = Math.min(1, tw.elapsed / tw.duration);
-      var e = Tween.ease(tw.ease, t);
-      for (var k = 0; k < tw.keys.length; k++) {
-        var key = tw.keys[k];
-        tw.target[key] = tw.start[key] + (tw.props[key] - tw.start[key]) * e;
-      }
-      if (t < 1) keep.push(tw);
-      else if (tw.done) tw.done();
-    }
-    Tween._items = keep;
-  },
-  ease: function(name, t) {
-    if (name === "linear") return t;
-    if (name === "backOut") {
-      var s = 1.70158;
-      return 1 + (s + 1) * Math.pow(t - 1, 3) + s * Math.pow(t - 1, 2);
-    }
-    if (name === "easeIn") return t * t;
-    return 1 - Math.pow(1 - t, 2);
-  }
-};
-
-var Renderer = {
-  app: null,
-  layers: {},
-  tileNodes: [],
-  tokenNodes: {},
-  particles: [],
-  prevView: null,
-  currentView: null,
-  currentLegalActions: [],
-  context: null,
-  layout: { w: 0, h: 0, cx: 0, cy: 0, size: 0, step: 0 },
-
-  init: function() {
-    var app = new PIXI.Application();
-    Renderer.app = app;
-    var container = document.getElementById("canvas-container");
-    return app.init({
-      resizeTo: container,
-      antialias: true,
-      resolution: Math.min(window.devicePixelRatio || 1, 2),
-      autoDensity: true,
-      background: "#06110f"
-    }).then(function() {
-      container.appendChild(app.canvas);
-      var bg = new PIXI.Container();
-      var board = new PIXI.Container();
-      var tokens = new PIXI.Container();
-      var fx = new PIXI.Container();
-      app.stage.addChild(bg, board, tokens, fx);
-      Renderer.layers = { bg: bg, board: board, tokens: tokens, fx: fx };
-      Renderer.makeParticles();
-      Renderer.resize(app.screen.width, app.screen.height);
-      app.renderer.on("resize", Renderer.resize);
-      app.ticker.add(function(ticker) {
-        Tween.update(ticker.deltaMS);
-        Renderer.tick(ticker.deltaMS);
-      });
-    });
-  },
-
-  resize: function(w, h) {
-    Renderer.layout.w = w;
-    Renderer.layout.h = h;
-    Renderer.layout.cx = w / 2;
-    Renderer.layout.cy = h > w ? h * 0.5 : h * 0.48;
-    Renderer.layout.size = Math.min(w * 0.94, h * (h > w ? 0.48 : 0.8));
-    Renderer.layout.step = Renderer.layout.size / 11;
-    var root = document.getElementById("game-root");
-    if (root) {
-      root.style.setProperty("--board-info-left", Math.round(Renderer.layout.cx - Renderer.layout.size * 0.28) + "px");
-      root.style.setProperty("--board-info-top", Math.round(Renderer.layout.cy - Renderer.layout.size * 0.5 + Renderer.layout.step + 8) + "px");
-      root.style.setProperty("--board-info-width", Math.round(Renderer.layout.size * 0.56) + "px");
-    }
-    Renderer.drawBackground();
-    if (Renderer.currentView) Renderer.render(Renderer.currentView, [], Renderer.context || {});
-  },
-
-  makeParticles: function() {
-    for (var i = 0; i < 90; i++) {
-      var p = new PIXI.Graphics().circle(0, 0, 1 + uiRandom() * 2.2).fill({ color: i % 3 === 0 ? 0xf6c453 : 0x7ee7c6, alpha: 0.65 });
-      p.x = uiRandom() * 1000;
-      p.y = uiRandom() * 1000;
-      p._vx = -0.015 - uiRandom() * 0.035;
-      p._vy = 0.01 + uiRandom() * 0.03;
-      p._baseAlpha = 0.18 + uiRandom() * 0.45;
-      Renderer.layers.fx.addChild(p);
-      Renderer.particles.push(p);
-    }
-  },
-
-  tick: function(ms) {
-    var w = Renderer.layout.w || 1;
-    var h = Renderer.layout.h || 1;
-    for (var i = 0; i < Renderer.particles.length; i++) {
-      var p = Renderer.particles[i];
-      p.x += p._vx * ms;
-      p.y += p._vy * ms;
-      if (p.x < -10) p.x = w + 10;
-      if (p.y > h + 10) p.y = -10;
-      p.alpha = p._baseAlpha * (0.65 + 0.35 * Math.sin((performance.now() / 500) + i));
-    }
-  },
-
-  drawBackground: function() {
-    var bg = Renderer.layers.bg;
-    bg.removeChildren();
-    var w = Renderer.layout.w, h = Renderer.layout.h;
-    var sky = new PIXI.Graphics()
-      .rect(0, 0, w, h)
-      .fill(0x06110f)
-      .rect(0, h * 0.18, w, h * 0.82)
-      .fill({ color: 0x0b2420, alpha: 0.78 });
-    bg.addChild(sky);
-    var glow = new PIXI.Graphics().circle(w * 0.5, h * 0.42, Math.min(w, h) * 0.46).fill({ color: 0x1f7a62, alpha: 0.16 });
-    bg.addChild(glow);
-    var skyline = new PIXI.Graphics();
-    for (var i = 0; i < 24; i++) {
-      var bw = w / 24;
-      var bh = h * (0.08 + (i % 5) * 0.024);
-      skyline.rect(i * bw, h * 0.22 - bh, bw * 0.76, bh).fill({ color: i % 2 ? 0x102f2b : 0x0d2623, alpha: 0.85 });
-      if (i % 3 === 0) skyline.rect(i * bw + bw * 0.2, h * 0.2 - bh, bw * 0.08, bh * 0.4).fill({ color: 0xf6c453, alpha: 0.55 });
-    }
-    bg.addChild(skyline);
-  },
-
-  tilePos: function(index) {
-    var L = Renderer.layout;
-    var half = L.size / 2;
-    var step = L.step;
-    if (index <= 10) return { x: L.cx + half - step / 2 - index * step, y: L.cy + half - step / 2 };
-    if (index <= 20) {
-      var leftOff = index - 10;
-      return { x: L.cx - half + step / 2, y: L.cy + half - step / 2 - leftOff * step };
-    }
-    if (index <= 30) {
-      var topOff = index - 20;
-      return { x: L.cx - half + step / 2 + topOff * step, y: L.cy - half + step / 2 };
-    }
-    var rightOff = index - 30;
-    return { x: L.cx + half - step / 2, y: L.cy - half + step / 2 + rightOff * step };
-  },
-
-  render: function(view, legalActions, context) {
-    Renderer.currentView = view;
-    Renderer.currentLegalActions = (legalActions || []).map(unwrapAction);
-    Renderer.context = context;
-    Renderer.drawBoard(view);
-    Renderer.drawTokens(view, context);
-    Renderer.prevView = JSON.parse(JSON.stringify(view));
-  },
-
-  drawBoard: function(view) {
-    var layer = Renderer.layers.board;
-    layer.removeChildren();
-    var L = Renderer.layout;
-    var table = new PIXI.Graphics()
-      .roundRect(L.cx - L.size / 2 - 8, L.cy - L.size / 2 - 8, L.size + 16, L.size + 16, 18)
-      .fill({ color: 0x0a1815, alpha: 0.86 })
-      .stroke({ color: 0xf6c453, width: 2, alpha: 0.72 });
-    layer.addChild(table);
-    var center = new PIXI.Graphics()
-      .roundRect(L.cx - L.size * 0.31, L.cy - L.size * 0.31, L.size * 0.62, L.size * 0.62, 18)
-      .fill({ color: 0x0e302a, alpha: 0.9 })
-      .stroke({ color: 0x3abf91, width: 1, alpha: 0.32 });
-    layer.addChild(center);
-    for (var i = 0; i < view.tiles.length; i++) {
-      var tile = view.tiles[i];
-      var pos = Renderer.tilePos(i);
-      var node = Renderer.makeTile(tile, pos, i);
-      layer.addChild(node);
-    }
-  },
-
-  makeTile: function(tile, pos, index) {
-    var L = Renderer.layout;
-    var s = Math.max(28, L.step * 0.9);
-    var box = new PIXI.Container();
-    box.x = pos.x;
-    box.y = pos.y;
-    var fill = TYPE_COLORS[tile.type] || 0xf8fafc;
-    var ownerColor = tile.owner ? PLAYER_COLORS[Renderer.playerIndex(tile.owner)] : null;
-    var highlighted = highlightedOwner && tile.owner === highlightedOwner;
-    var dimmed = highlightedOwner && tile.owner && tile.owner !== highlightedOwner;
-    var g = new PIXI.Graphics()
-      .roundRect(-s / 2, -s / 2, s, s, 7)
-      .fill({ color: tile.type === "property" ? 0xf8fafc : fill, alpha: dimmed ? 0.48 : 0.96 })
-      .stroke({ color: highlighted ? 0xf6c453 : ownerColor || 0x163d35, width: highlighted ? 5 : ownerColor ? 3 : 1, alpha: highlighted ? 1 : ownerColor ? 1 : 0.8 });
-    box.addChild(g);
-    if (highlighted) {
-      var glow = new PIXI.Graphics()
-        .roundRect(-s / 2 - 5, -s / 2 - 5, s + 10, s + 10, 10)
-        .stroke({ color: 0xf6c453, width: 3, alpha: 0.78 });
-      box.addChild(glow);
-    }
-    if (tile.type === "property") {
-      var band = new PIXI.Graphics().roundRect(-s / 2 + 3, -s / 2 + 3, s - 6, Math.max(5, s * 0.15), 4).fill(BOARD_COLORS[tile.color] || 0xcccccc);
-      box.addChild(band);
-    }
-    if (tile.houses > 0) {
-      for (var h = 0; h < tile.houses; h++) {
-        var pip = new PIXI.Graphics().roundRect(-s * 0.34 + h * s * 0.17, s * 0.26, s * 0.11, s * 0.11, 2).fill(h === 4 ? 0xf6c453 : 0x25d366);
-        box.addChild(pip);
-      }
-    }
-    if (tile.mortgaged) {
-      var stripe = new PIXI.Graphics()
-        .roundRect(-s * 0.38, s * 0.12, s * 0.76, s * 0.2, 4)
-        .fill({ color: 0x121212, alpha: 0.88 });
-      box.addChild(stripe);
-      var mtg = new PIXI.Text({ text: "MTG", style: { fontFamily: "Arial, sans-serif", fontSize: Math.max(7, s * 0.14), fill: 0xfff8df, fontWeight: "900" } });
-      mtg.anchor.set(0.5);
-      mtg.y = s * 0.22;
-      box.addChild(mtg);
-    }
-    var label = shortName(tile.name);
-    if (tile.type === "start") label = "GO";
-    if (tile.type === "jail") label = "JAIL";
-    if (tile.type === "goToJail") label = "LOCK";
-    if (tile.type === "tax") label = "TAX";
-    if (tile.type === "chance") label = "BEAT";
-    if (tile.type === "chest") label = "CHEST";
-    if (tile.type === "free") label = "FERRY";
-    var text = new PIXI.Text({ text: label, style: { fontFamily: "Arial, sans-serif", fontSize: Math.max(7, s * 0.16), fill: tile.type === "property" ? 0x07110f : 0x06110f, fontWeight: "900", align: "center", wordWrap: true, wordWrapWidth: s - 7 } });
-    text.anchor.set(0.5);
-    text.x = 0;
-    text.y = tile.type === "property" ? 2 : 0;
-    box.addChild(text);
-    box.eventMode = "static";
-    box.cursor = "pointer";
-    box.on("pointertap", function() { showPropertyCard(tile); });
-    if (window.__playgentE2ERegisterRegion && window.__playgentE2ECanvasRect) {
-      window.__playgentE2ERegisterRegion({
-        id: "tile-" + index,
-        kind: "cell",
-        label: tile.name || ("tile " + index),
-        actionType: "inspect-tile",
-        rect: window.__playgentE2ECanvasRect({ x: pos.x - s / 2, y: pos.y - s / 2, width: s, height: s }, Renderer.app)
-      });
-    }
-    return box;
-  },
-
-  playerIndex: function(id) {
-    var players = Renderer.currentView ? Renderer.currentView.players : [];
-    for (var i = 0; i < players.length; i++) if (players[i].id === id) return i;
-    return 0;
-  },
-
-  drawTokens: function(view, context) {
-    var layer = Renderer.layers.tokens;
-    var live = {};
-    for (var i = 0; i < view.players.length; i++) {
-      var p = view.players[i];
-      live[p.id] = true;
-      var node = Renderer.tokenNodes[p.id];
-      if (!node) {
-        node = Renderer.makeToken(p.id, i, context);
-        Renderer.tokenNodes[p.id] = node;
-        layer.addChild(node);
-      }
-      node.visible = !p.eliminated;
-      var base = Renderer.tilePos(p.position);
-      var dx = (i % 2 ? 1 : -1) * Renderer.layout.step * 0.16;
-      var dy = (i > 1 ? 1 : -1) * Renderer.layout.step * 0.16;
-      if (!node._placed) {
-        node.x = base.x + dx;
-        node.y = base.y + dy;
-        node._placed = true;
-      } else {
-        Tween.to(node, { x: base.x + dx, y: base.y + dy }, 520, "backOut");
-      }
-      var active = p.id === view.currentActor;
-      Tween.to(node.scale, { x: active ? 1.18 : 1, y: active ? 1.18 : 1 }, 260, "easeOut");
-    }
-    Object.keys(Renderer.tokenNodes).forEach(function(id) {
-      if (!live[id]) Renderer.tokenNodes[id].visible = false;
-    });
-  },
-
-  makeToken: function(id, index, context) {
-    var c = new PIXI.Container();
-    var r = Math.max(9, Renderer.layout.step * 0.17);
-    var shadow = new PIXI.Graphics().circle(2, 4, r + 2).fill({ color: 0x000000, alpha: 0.38 });
-    var body = new PIXI.Graphics().circle(0, 0, r).fill(PLAYER_COLORS[index % PLAYER_COLORS.length]).stroke({ color: 0xffffff, width: 2, alpha: 0.86 });
-    var label = new PIXI.Text({ text: String(index + 1), style: { fontFamily: "Arial, sans-serif", fontSize: Math.max(10, r), fill: 0x06110f, fontWeight: "900" } });
-    label.anchor.set(0.5);
-    c.addChild(shadow, body, label);
-    return c;
-  },
-
-  burst: function(x, y, color) {
-    for (var i = 0; i < 18; i++) {
-      var p = new PIXI.Graphics().circle(0, 0, 2 + (i % 3)).fill({ color: color || 0xf6c453, alpha: 0.9 });
-      p.x = x;
-      p.y = y;
-      var angle = (i / 18) * Math.PI * 2;
-      var dist = 26 + (i % 5) * 7;
-      Renderer.layers.fx.addChild(p);
-      Tween.to(p, { x: x + Math.cos(angle) * dist, y: y + Math.sin(angle) * dist, alpha: 0 }, 650, "easeOut", function() {
-        if (this && this.parent) this.parent.removeChild(this);
-      }.bind(p));
-    }
-  },
-
-  moneyBurst: function(x, y, amount, color) {
-    var tier = amount >= 200 ? 3 : amount >= 50 ? 2 : 1;
-    var count = tier === 3 ? 34 : tier === 2 ? 24 : 14;
-    var radius = tier === 3 ? 118 : tier === 2 ? 78 : 46;
-    var headline = new PIXI.Text({
-      text: "+" + money(amount),
-      style: {
-        fontFamily: "Arial, sans-serif",
-        fontSize: tier === 3 ? 30 : tier === 2 ? 23 : 17,
-        fill: 0xfff4b8,
-        stroke: { color: 0x06110f, width: 5 },
-        fontWeight: "900"
-      }
-    });
-    headline.anchor.set(0.5);
-    headline.x = x;
-    headline.y = y - Renderer.layout.step * 0.35;
-    Renderer.layers.fx.addChild(headline);
-    Tween.to(headline, { y: headline.y - 36, alpha: 0 }, 900, "easeOut", function() {
-      if (this && this.parent) this.parent.removeChild(this);
-    }.bind(headline));
-    for (var i = 0; i < count; i++) {
-      var glyph = i % 4 === 0 ? "$" : String((i % 9) + 1);
-      var chip = new PIXI.Text({
-        text: glyph,
-        style: {
-          fontFamily: "Arial, sans-serif",
-          fontSize: 12 + tier * 3 + (i % 3),
-          fill: i % 3 === 0 ? 0x37d987 : i % 3 === 1 ? 0xf6c453 : 0xffffff,
-          stroke: { color: 0x06110f, width: 3 },
-          fontWeight: "900"
-        }
-      });
-      chip.anchor.set(0.5);
-      chip.x = x + (uiRandom() - 0.5) * 14;
-      chip.y = y + (uiRandom() - 0.5) * 14;
-      chip.rotation = (uiRandom() - 0.5) * 0.7;
-      Renderer.layers.fx.addChild(chip);
-      var angle = uiRandom() * Math.PI * 2;
-      var dist = radius * (0.34 + uiRandom() * 0.72);
-      Tween.to(chip, { x: x + Math.cos(angle) * dist, y: y + Math.sin(angle) * dist - 18, alpha: 0, rotation: chip.rotation + (uiRandom() - 0.5) * 2.4 }, 620 + tier * 120, "easeOut", function() {
-        if (this && this.parent) this.parent.removeChild(this);
-      }.bind(chip));
-    }
-  }
-};
-
-function labelForAction(action, view) {
-  var tile = view.pendingTile != null ? view.tiles[view.pendingTile] : null;
-  if (action.type === "roll") return "Roll Dice";
-  if (action.type === "roll_jail") return "Roll for Doubles";
-  if (action.type === "pay_bail") return "Pay $50 Bail";
-  if (action.type === "use_jail_card") return "Use Detention Card";
-  if (action.type === "buy") return "Buy " + (tile ? money(tile.price) : "Property");
-  if (action.type === "pass") return view.phase === "auction" ? "Pass Auction" : "Send to Auction";
-  if (action.type === "bid") return "Bid " + money(action.amount);
-  if (action.type === "propose_trade") return "Propose Trade";
-  if (action.type === "accept_trade") return "Accept Trade";
-  if (action.type === "reject_trade") return "Reject Trade";
-  if (action.type === "raise_cash") return "Raise Cash";
-  if (action.type === "pay_debt") return "Pay Debt";
-  if (action.type === "declare_bankruptcy") return "Declare Bankruptcy";
-  if (action.type === "mortgage") return "Mortgage " + shortName(view.tiles[action.tile].name);
-  if (action.type === "unmortgage") return "Unmortgage " + shortName(view.tiles[action.tile].name);
-  if (action.type === "sell_building") return "Sell Building " + shortName(view.tiles[action.tile].name);
-  if (action.type === "build") {
-    var b = view.tiles[action.tile];
-    return "Build on " + shortName(b.name) + " " + money(b.houseCost);
-  }
-  if (action.type === "roll_again") return "Roll Again";
-  if (action.type === "end_turn") return "End Turn";
-  return action.type;
-}
-function classForAction(action) {
-  if (action.type === "buy" || action.type === "bid" || action.type === "build" || action.type === "mortgage" || action.type === "unmortgage") return "action-btn money";
-  if (action.type === "raise_cash" || action.type === "pay_debt") return "action-btn money";
-  if (action.type === "declare_bankruptcy") return "action-btn danger";
-  if (action.type === "sell_building") return "action-btn warn";
-  if (action.type === "pass" || action.type === "end_turn") return "action-btn secondary";
-  if (action.type === "pay_bail") return "action-btn warn";
-  if (action.type === "propose_trade") return "action-btn secondary";
-  return "action-btn";
-}
-function unwrapAction(option) {
-  if (option && typeof option === "object" && option.decision !== undefined) return option.decision;
-  if (option && typeof option === "object" && option.action !== undefined) return option.action;
-  return option;
-}
-function deedRows(tile) {
-  if (tile.type === "transit") {
-    return [
-      ["Rent", "$25"],
-      ["If 2 transit hubs owned", "$50"],
-      ["If 3 transit hubs owned", "$100"],
-      ["If 4 transit hubs owned", "$200"]
-    ];
-  }
-  if (tile.type === "utility") {
-    return [
-      ["If 1 utility owned", "4x dice"],
-      ["If 2 utilities owned", "10x dice"]
-    ];
-  }
-  if (!tile.rents) return [];
-  return [
-    ["Rent", "$" + tile.rents[0]],
-    ["With color set", "$" + tile.rents[0] * 2],
-    ["With 1 House", "$" + tile.rents[1]],
-    ["With 2 Houses", "$" + tile.rents[2]],
-    ["With 3 Houses", "$" + tile.rents[3]],
-    ["With 4 Houses", "$" + tile.rents[4]],
-    ["With Hotel", "$" + tile.rents[5]]
-  ];
-}
-function findLegalAction(type, tileIndex) {
-  var actions = Renderer.currentLegalActions || [];
-  for (var i = 0; i < actions.length; i++) {
-    if (actions[i].type === type && (tileIndex == null || actions[i].tile === tileIndex)) return actions[i];
-  }
-  return null;
-}
-function showPropertyCard(tile) {
-  var modal = document.getElementById("modal-layer");
-  if (!tile) return;
-  var context = Renderer.context || {};
-  var band = BOARD_CSS[tile.color] || (tile.type === "transit" ? "#d1d5db" : tile.type === "utility" ? "#b7e4a8" : "#ffe08a");
-  var rows = deedRows(tile);
-  var mortgageAction = tile.owner === context.myId ? findLegalAction("mortgage", tile.index) : null;
-  var buildAction = tile.owner === context.myId ? findLegalAction("build", tile.index) : null;
-  var unmortgageAction = tile.owner === context.myId ? findLegalAction("unmortgage", tile.index) : null;
-  var sellBuildingAction = tile.owner === context.myId ? findLegalAction("sell_building", tile.index) : null;
-  var html = '<div class="deed-card">';
-  html += '<div class="deed-band" style="background:' + band + '"><div class="deed-title">' + esc(tile.name) + '</div></div>';
-  html += '<div class="deed-section">';
-  if (tile.price) html += '<div class="deed-row"><span>Price</span><strong>' + money(tile.price) + '</strong></div>';
-  if (tile.mortgaged) html += '<div class="deed-row"><span>Status</span><strong><span class="mortgage-chip">Mortgaged</span></strong></div>';
-  for (var i = 0; i < rows.length; i++) html += '<div class="deed-row"><span>' + esc(rows[i][0]) + '</span><strong>' + esc(rows[i][1]) + '</strong></div>';
-  html += '</div>';
-  html += '<div class="deed-foot"><span>Mortgage ' + (tile.mortgage ? money(tile.mortgage) : "-") + '</span><span>Unmortgage ' + (tile.unmortgageCost ? money(tile.unmortgageCost) : "-") + '</span></div>';
-  html += '<div class="deed-foot"><span>House ' + (tile.houseCost ? money(tile.houseCost) : "-") + '</span><span>Sell building ' + (tile.houseCost ? money(Math.floor(tile.houseCost / 2)) : "-") + '</span></div>';
-  html += '<div class="deed-foot"><span>Owner: ' + esc(tile.owner ? playerName(tile.owner, context) : "Bank") + '</span><span>Buildings: ' + (tile.houses === 5 ? "Hotel" : tile.houses || 0) + '</span></div>';
-  html += '<div class="modal-actions">';
-  if (buildAction) html += '<button class="modal-action" id="build-property">' + (tile.houses >= 4 ? "Build Hotel" : "Build House") + ' for ' + money(tile.houseCost) + '</button>';
-  if (sellBuildingAction) html += '<button class="modal-action" id="sell-building">Sell Building for ' + money(Math.floor(tile.houseCost / 2)) + '</button>';
-  if (mortgageAction) html += '<button class="modal-action" id="mortgage-property">Mortgage for ' + money(tile.mortgage) + '</button>';
-  if (unmortgageAction) html += '<button class="modal-action" id="unmortgage-property">Unmortgage for ' + money(tile.unmortgageCost) + '</button>';
-  html += '<button class="modal-close" id="modal-close">Close</button></div></div>';
-  modal.innerHTML = html;
-  modal.setAttribute("data-modal-kind", "deed");
-  modal.classList.add("open");
-  if (buildAction) {
-    document.getElementById("build-property").addEventListener("click", function() {
-      playgent.submitAction(buildAction);
-      modal.classList.remove("open");
-    });
-  }
-  if (mortgageAction) {
-    document.getElementById("mortgage-property").addEventListener("click", function() {
-      playgent.submitAction(mortgageAction);
-      modal.classList.remove("open");
-    });
-  }
-  if (unmortgageAction) {
-    document.getElementById("unmortgage-property").addEventListener("click", function() {
-      playgent.submitAction(unmortgageAction);
-      modal.classList.remove("open");
-    });
-  }
-  if (sellBuildingAction) {
-    document.getElementById("sell-building").addEventListener("click", function() {
-      playgent.submitAction(sellBuildingAction);
-      modal.classList.remove("open");
-    });
-  }
-  document.getElementById("modal-close").addEventListener("click", function() {
-    modal.classList.remove("open");
-    modal.removeAttribute("data-modal-kind");
-  });
-}
-function findActionByType(actions, type) {
-  for (var i = 0; i < actions.length; i++) if (actions[i].type === type) return actions[i];
-  return null;
-}
-function renderDebtModal(view, legalActions, context) {
-  var modal = document.getElementById("modal-layer");
-  var debt = view.debt;
-  if (!debt || debt.playerId !== context.myId) {
-    if (modal.getAttribute("data-modal-kind") === "debt") {
-      modal.classList.remove("open");
-      modal.removeAttribute("data-modal-kind");
-      modal.innerHTML = "";
-    }
-    return;
-  }
-  var raiseAction = findActionByType(legalActions, "raise_cash");
-  var payAction = findActionByType(legalActions, "pay_debt");
-  var bankruptcyAction = findActionByType(legalActions, "declare_bankruptcy");
-  var html = '<div class="deed-card debt-card">';
-  html += '<div class="deed-band" style="background:#ffd0c0"><div class="deed-title">Cash Shortfall</div></div>';
-  html += '<div class="debt-copy">' + esc(playerName(debt.playerId, context)) + ' owes ' + money(debt.amount) + '. Cash on hand: ' + money(debt.cash) + '.</div>';
-  if (debt.note) html += '<div class="debt-copy">' + esc(formatLogLine(debt.note, context)) + '</div>';
-  if (debt.plan && debt.plan.length) {
-    html += '<div class="debt-plan">';
-    for (var i = 0; i < debt.plan.length; i++) {
-      html += '<div class="debt-step"><span>' + esc(debt.plan[i].label) + '</span><strong>' + money(debt.plan[i].value) + '</strong></div>';
-    }
-    html += '</div>';
-    html += '<div class="debt-copy">This raises ' + money(debt.raise) + ' and leaves ' + money(Math.max(0, debt.cashAfter)) + ' after payment.</div>';
-  } else if (!debt.canCover) {
-    html += '<div class="debt-copy">No legal mortgage or building sale plan covers the bill.</div>';
-  }
-  html += '<div class="modal-actions">';
-  if (raiseAction) html += '<button class="modal-action" id="raise-cash-now">Raise Cash and Pay</button>';
-  if (payAction) html += '<button class="modal-action" id="pay-debt-now">Pay Debt</button>';
-  if (bankruptcyAction) html += '<button class="modal-action danger" id="declare-bankruptcy-now">Declare Bankruptcy</button>';
-  html += '<button class="modal-close" id="modal-close">Review Board</button></div></div>';
-  modal.innerHTML = html;
-  modal.setAttribute("data-modal-kind", "debt");
-  modal.classList.add("open");
-  if (raiseAction) document.getElementById("raise-cash-now").addEventListener("click", function() {
-    playgent.submitAction(raiseAction);
-    modal.classList.remove("open");
-  });
-  if (payAction) document.getElementById("pay-debt-now").addEventListener("click", function() {
-    playgent.submitAction(payAction);
-    modal.classList.remove("open");
-  });
-  if (bankruptcyAction) document.getElementById("declare-bankruptcy-now").addEventListener("click", function() {
-    playgent.submitAction(bankruptcyAction);
-    modal.classList.remove("open");
-  });
-  document.getElementById("modal-close").addEventListener("click", function() {
-    modal.classList.remove("open");
-  });
-}
-function swatchForTile(tile) {
-  return BOARD_CSS[tile.color] || (tile.type === "transit" ? "#d1d5db" : tile.type === "utility" ? "#b7e4a8" : "#ffe08a");
-}
-function renderPlayerDetail(view, context, playerId) {
-  var player = null;
-  for (var p = 0; p < view.players.length; p++) if (view.players[p].id === playerId) player = view.players[p];
-  if (!player) return "";
-  var html = '<div class="player-detail">';
-  html += '<div class="detail-top"><div><div class="detail-name">' + esc(playerName(player.id, context)) + '</div>';
-  html += '<div class="mini-line">At ' + esc(view.tiles[player.position].name) + (player.inJail ? " - Detention" : "") + '</div></div>';
-  html += '<button class="detail-close" id="detail-close">x</button></div>';
-  html += '<div class="detail-stats">';
-  html += '<div class="detail-stat"><span>Cash</span><strong>' + money(player.cash) + '</strong></div>';
-  html += '<div class="detail-stat"><span>Net Worth</span><strong>' + money(player.netWorth) + '</strong></div>';
-  html += '<div class="detail-stat"><span>Deeds</span><strong>' + player.owned.length + '</strong></div>';
-  html += '<div class="detail-stat"><span>Cards</span><strong>' + player.jailCards + '</strong></div>';
-  html += '</div>';
-  if (player.owned.length) {
-    html += '<div class="detail-deeds">';
-    for (var i = 0; i < player.owned.length; i++) {
-      var tile = view.tiles[player.owned[i]];
-      html += '<div class="detail-deed' + (tile.mortgaged ? " mortgaged" : "") + '">';
-      html += '<span class="deed-swatch" style="background:' + swatchForTile(tile) + '"></span>';
-      html += '<span class="detail-deed-name">' + esc(tile.name) + '</span>';
-      html += '<span>' + (tile.mortgaged ? "MTG" : money(tile.price || 0)) + '</span></div>';
-    }
-    html += '</div>';
-  } else {
-    html += '<div class="detail-empty">No properties yet.</div>';
-  }
-  html += '</div>';
-  return html;
-}
-function renderCenterPanel(view, context) {
-  var panel = document.getElementById("center-board-panel");
-  var html = "";
-  if (view.tradeOffer) {
-    var offer = view.tradeOffer;
-    var give = [];
-    var get = [];
-    if (offer.offerCash > 0) give.push(money(offer.offerCash));
-    if (offer.offerJailCards > 0) give.push(offer.offerJailCards + " Detention card" + (offer.offerJailCards === 1 ? "" : "s"));
-    for (var i = 0; i < offer.offerTiles.length; i++) give.push(view.tiles[offer.offerTiles[i]].name);
-    if (offer.requestCash > 0) get.push(money(offer.requestCash));
-    for (var r = 0; r < offer.requestTiles.length; r++) get.push(view.tiles[offer.requestTiles[r]].name);
-    html += '<div class="trade-notice"><div class="trade-title">Trade Offer</div><div class="trade-body">' +
-      esc(playerName(offer.from, context)) + ' offers ' + esc(give.join(", ") || "nothing") +
-      ' for ' + esc(get.join(", ") || "nothing") + ' from ' + esc(playerName(offer.to, context)) + '.</div></div>';
-  }
-  if (selectedDetailPlayer) html += renderPlayerDetail(view, context, selectedDetailPlayer);
-  html += '<div class="center-roster">';
-  for (var p = 0; p < view.players.length; p++) {
-    var pl = view.players[p];
-    html += '<button class="mini-player' + (pl.id === view.currentActor ? " active" : "") + (highlightedOwner === pl.id ? " selected" : "") + (pl.eliminated ? " out" : "") + '" data-center-player="' + esc(pl.id) + '" style="border-color:' + PLAYER_CSS[p % PLAYER_CSS.length] + '">';
-    html += '<div class="mini-name">' + esc(playerName(pl.id, context)) + '</div>';
-    html += '<div class="mini-line">' + money(pl.cash) + ' cash</div><div class="mini-line">' + pl.owned.length + ' deeds / NW ' + money(pl.netWorth) + '</div></button>';
-  }
-  html += '</div>';
-  panel.innerHTML = html;
-  var close = document.getElementById("detail-close");
-  if (close) {
-    close.addEventListener("click", function() {
-      selectedDetailPlayer = null;
-      highlightedOwner = null;
-      renderCenterPanel(view, context);
-      if (Renderer.currentView) Renderer.drawBoard(Renderer.currentView);
-    });
-  }
-  var buttons = panel.querySelectorAll("[data-center-player]");
-  for (var b = 0; b < buttons.length; b++) {
-    buttons[b].addEventListener("click", function() {
-      var id = this.getAttribute("data-center-player");
-      if (selectedDetailPlayer === id) {
-        selectedDetailPlayer = null;
-        highlightedOwner = null;
-      } else {
-        selectedDetailPlayer = id;
-        highlightedOwner = id;
-      }
-      renderCenterPanel(view, context);
-      if (Renderer.currentView) Renderer.drawBoard(Renderer.currentView);
-    });
-  }
-}
-function tradeTileBlocked(tileIndex, view) {
-  var tile = view.tiles[tileIndex];
-  if (!tile || tile.type !== "property") return false;
-  for (var i = 0; i < view.tiles.length; i++) {
-    var peer = view.tiles[i];
-    if (peer.type === "property" && peer.color === tile.color && peer.houses > 0) return true;
-  }
-  return false;
-}
-function selectedTradeValues(kind) {
-  var nodes = document.querySelectorAll('[data-trade-tile="' + kind + '"]:checked');
-  var out = [];
-  for (var i = 0; i < nodes.length; i++) out.push(nodes[i].value);
-  return out;
-}
-function renderDeedOptions(view, ownerId, kind, selectedValues) {
-  var owner = null;
-  for (var p = 0; p < view.players.length; p++) if (view.players[p].id === ownerId) owner = view.players[p];
-  if (!owner || owner.owned.length === 0) return '<div class="empty-deeds">No deeds available</div>';
-  var selected = {};
-  for (var s = 0; s < selectedValues.length; s++) selected[selectedValues[s]] = true;
-  var html = "";
-  for (var i = 0; i < owner.owned.length; i++) {
-    var tileIndex = owner.owned[i];
-    var tile = view.tiles[tileIndex];
-    var blocked = tradeTileBlocked(tileIndex, view);
-    var swatch = BOARD_CSS[tile.color] || (tile.type === "transit" ? "#d1d5db" : "#b7e4a8");
-    html += '<label class="deed-option' + (blocked ? " disabled" : "") + '">';
-    html += '<input type="checkbox" data-trade-tile="' + kind + '" value="' + tileIndex + '"' + (selected[String(tileIndex)] ? " checked" : "") + (blocked ? " disabled" : "") + '>';
-    html += '<span class="deed-swatch" style="background:' + swatch + '"></span>';
-    html += '<span class="deed-name">' + esc(tile.name) + '</span>';
-    html += '<span class="deed-meta">' + money(tile.price || tile.mortgage * 2 || 0) + '</span>';
-    html += '</label>';
-  }
-  return html;
-}
-function renderTradePanel(view, legalActions, context) {
-  var panel = document.getElementById("trade-panel");
-  var tradeTemplate = null;
-  for (var i = 0; i < legalActions.length; i++) if (legalActions[i].type === "propose_trade") tradeTemplate = legalActions[i];
-  if (!tradeTemplate || panel.className.indexOf("open") === -1) {
-    if (!tradeTemplate) {
-      panel.classList.remove("open");
-      panel.innerHTML = "";
-    }
-    return;
-  }
-  var me = context.myId;
-  var my = null;
-  for (var p = 0; p < view.players.length; p++) if (view.players[p].id === me) my = view.players[p];
-  var targets = view.players.filter(function(p) { return p.id !== me && !p.eliminated; });
-  if (!targets.length) {
-    panel.classList.remove("open");
-    panel.innerHTML = "";
-    return;
-  }
-  var existingTarget = document.getElementById("trade-to");
-  var existingOfferCash = document.getElementById("trade-offer-cash");
-  var existingRequestCash = document.getElementById("trade-request-cash");
-  var existingOfferCards = document.getElementById("trade-offer-cards");
-  var targetId = existingTarget ? existingTarget.value : targets[0].id;
-  var validTarget = false;
-  for (var vt = 0; vt < targets.length; vt++) if (targets[vt].id === targetId) validTarget = true;
-  if (!validTarget) targetId = targets[0].id;
-  var offerSelected = selectedTradeValues("offer");
-  var requestSelected = selectedTradeValues("request");
-  var html = '<div style="font-weight:900;font-size:13px">Propose Trade</div>';
-  html += '<div class="trade-head trade-money-row"><label>To<select id="trade-to">';
-  for (var t = 0; t < targets.length; t++) html += '<option value="' + esc(targets[t].id) + '"' + (targets[t].id === targetId ? " selected" : "") + '>' + esc(playerName(targets[t].id, context)) + '</option>';
-  html += '</select></label><label>Offer Cash<input id="trade-offer-cash" type="number" min="0" max="' + (my ? my.cash : 0) + '" step="1" value="' + esc(existingOfferCash ? existingOfferCash.value : "0") + '"></label>';
-  var target = targets[0];
-  for (var tp = 0; tp < targets.length; tp++) if (targets[tp].id === targetId) target = targets[tp];
-  html += '<label>Request Cash<input id="trade-request-cash" type="number" min="0" max="' + target.cash + '" step="1" value="' + esc(existingRequestCash ? existingRequestCash.value : "0") + '"></label></div>';
-  if (my && my.jailCards > 0) {
-    html += '<div class="trade-head trade-card-row"><label>Offer Detention Cards<input id="trade-offer-cards" type="number" min="0" max="' + my.jailCards + '" step="1" value="' + esc(existingOfferCards ? existingOfferCards.value : "0") + '"></label><div></div></div>';
-  }
-  html += '<div class="trade-columns">';
-  html += '<div class="trade-side"><div class="trade-side-label">You Give</div><div class="deed-list">' + renderDeedOptions(view, me, "offer", offerSelected) + '</div></div>';
-  html += '<div class="trade-side"><div class="trade-side-label">You Receive</div><div class="deed-list">' + renderDeedOptions(view, targetId, "request", requestSelected) + '</div></div>';
-  html += '</div>';
-  html += '<div class="trade-actions"><button class="action-btn money" id="send-trade">Send Trade</button><button class="action-btn secondary" id="cancel-trade">Cancel</button></div>';
-  panel.innerHTML = html;
-  document.getElementById("trade-to").addEventListener("change", function() {
-    renderTradePanel(view, legalActions, context);
-  });
-  document.getElementById("cancel-trade").addEventListener("click", function() { panel.classList.remove("open"); panel.innerHTML = ""; });
-  document.getElementById("send-trade").addEventListener("click", function() {
-    var offerCardsInput = document.getElementById("trade-offer-cards");
-    playgent.submitAction({
-      type: "propose_trade",
-      to: document.getElementById("trade-to").value,
-      offerCash: parseInt(document.getElementById("trade-offer-cash").value || "0", 10),
-      requestCash: parseInt(document.getElementById("trade-request-cash").value || "0", 10),
-      offerJailCards: offerCardsInput ? parseInt(offerCardsInput.value || "0", 10) : 0,
-      offerTiles: selectedTradeValues("offer").join(","),
-      requestTiles: selectedTradeValues("request").join(",")
-    });
-    panel.classList.remove("open");
-  });
-}
-function phaseTitle(view, context) {
-  if (view.phase === "roll") return playerName(view.currentActor, context) + " to roll";
-  if (view.phase === "buy") return "Buy or auction";
-  if (view.phase === "auction") return "Fast auction";
-  if (view.phase === "trade") return "Trade proposal";
-  if (view.phase === "debt") return "Cash shortfall";
-  if (view.phase === "post_roll") return "Turn wrap-up";
-  if (view.phase === "gameover") return "Game over";
-  return view.phase;
-}
-function renderAuctionBidPanel(view, legalActions, context) {
-  if (!view.auction) return "";
-  var canBid = false;
-  for (var i = 0; i < legalActions.length; i++) if (legalActions[i].type === "bid") canBid = true;
-  if (!canBid) return "";
-  var bidder = null;
-  for (var p = 0; p < view.players.length; p++) if (view.players[p].id === context.myId) bidder = view.players[p];
-  var min = (view.auction.highBid || 0) + 1;
-  var max = bidder ? bidder.cash : min;
-  if (max < min) return "";
-  return '<div class="auction-bid-panel"><label>Custom Bid<input id="custom-bid-amount" type="number" min="' + min + '" max="' + max + '" data-min-bid="' + min + '" data-max-bid="' + max + '" step="1" value="' + min + '"></label><button class="action-btn money" id="custom-bid-button">Bid</button></div>';
-}
-function isTileFinanceAction(action) {
-  return action.type === "mortgage" || action.type === "unmortgage" || action.type === "sell_building" || action.type === "build";
-}
-function renderDom(view, legalActions, context) {
-  legalActions = (legalActions || []).map(unwrapAction);
-  var overlay = document.getElementById("dom-overlay");
-  overlay.setAttribute("data-phase", view.phase || "unknown");
-  overlay.setAttribute("data-status", legalActions.length ? "your-turn" : (context.gameOver ? "game-over" : "waiting"));
-  document.body.setAttribute("data-phase", view.phase || "unknown");
-  document.body.setAttribute("data-status", legalActions.length ? "your-turn" : "waiting");
-
-  document.getElementById("phase-title").textContent = phaseTitle(view, context);
-  var sub = "Round " + view.round + "/" + view.maxRound + " - " + (legalActions.length ? "your move" : "watching " + playerName(view.currentActor, context));
-  if (view.auction) sub = "High bid " + money(view.auction.highBid) + (view.auction.highBidder ? " by " + playerName(view.auction.highBidder, context) : "");
-  if (view.debt) sub = playerName(view.debt.playerId, context) + " needs " + money(view.debt.shortfall);
-  document.getElementById("phase-sub").textContent = sub;
-  var dice = view.lastRoll ? [view.lastRoll.d1, view.lastRoll.d2] : ["-", "-"];
-  document.getElementById("dice-box").innerHTML = '<span class="die">' + dice[0] + '</span><span class="die">' + dice[1] + '</span>';
-
-  var tileLine = "";
-  if (view.pendingTile != null) {
-    var tile = view.tiles[view.pendingTile];
-    tileLine = tile.name + (tile.owner ? " - owned by " + playerName(tile.owner, context) : tile.price ? " - " + money(tile.price) : "");
-  } else if (view.phase === "roll") {
-    var actor = view.players.filter(function(p) { return p.id === view.currentActor; })[0];
-    tileLine = actor ? "At " + view.tiles[actor.position].name : "";
-  }
-  document.getElementById("tile-line").textContent = tileLine;
-  document.getElementById("log-line").textContent = view.log && view.log.length ? formatLogLine(view.log[view.log.length - 1], context) : "";
-  renderCenterPanel(view, context);
-
-  var tray = document.getElementById("action-tray");
-  if (legalActions.length === 0) {
-    tray.innerHTML = '<div class="empty-actions">Waiting for the next city move</div>';
-  } else {
-    var html = renderAuctionBidPanel(view, legalActions, context);
-    for (var a = 0; a < legalActions.length; a++) {
-      if (isTileFinanceAction(legalActions[a])) continue;
-      html += '<button class="' + classForAction(legalActions[a]) + '" data-action="' + a + '">' + esc(labelForAction(legalActions[a], view)) + '</button>';
-    }
-    tray.innerHTML = html || '<div class="empty-actions">Click one of your deeds to manage it</div>';
-    var customBidButton = document.getElementById("custom-bid-button");
-    if (customBidButton) {
-      customBidButton.addEventListener("click", function() {
-        var input = document.getElementById("custom-bid-amount");
-        var minBid = parseInt(input.getAttribute("data-min-bid") || "0", 10);
-        var maxBid = parseInt(input.getAttribute("data-max-bid") || "0", 10);
-        var amount = parseInt(input.value || "0", 10);
-        if (Number.isNaN(amount)) amount = minBid;
-        amount = Math.max(minBid, Math.min(maxBid, amount));
-        input.value = String(amount);
-        playgent.submitAction({ type: "bid", amount: amount });
-      });
-    }
-    var buttons = tray.querySelectorAll("[data-action]");
-    for (var b = 0; b < buttons.length; b++) {
-      buttons[b].addEventListener("click", function() {
-        var idx = parseInt(this.getAttribute("data-action"), 10);
-        if (!legalActions[idx]) return;
-        if (legalActions[idx].type === "propose_trade") {
-          var tradePanel = document.getElementById("trade-panel");
-          tradePanel.classList.add("open");
-          renderTradePanel(view, legalActions, context);
-          return;
-        }
-        playgent.submitAction(legalActions[idx]);
-      });
-    }
-  }
-  renderTradePanel(view, legalActions, context);
-  renderDebtModal(view, legalActions, context);
-
-  var playerContainer = document.getElementById("player-container");
-  playerContainer.innerHTML = "";
-  for (var pc = 0; pc < view.players.length; pc++) {
-    var span = document.createElement("span");
-    span.setAttribute("data-player", playerName(view.players[pc].id, context));
-    span.textContent = playerName(view.players[pc].id, context);
-    playerContainer.appendChild(span);
-  }
-  var landmarks = document.getElementById("board-landmarks");
-  landmarks.setAttribute("data-current-player", playerName(view.currentActor, context));
-  landmarks.setAttribute("data-move-history", view.log ? view.log.map(function(line) { return formatLogLine(line, context); }).join(" | ") : "");
-  landmarks.innerHTML = "";
-  for (var cell = 0; cell < view.tiles.length; cell++) {
-    var marker = document.createElement("span");
-    marker.setAttribute("data-cell", String(cell));
-    marker.textContent = view.tiles[cell].name;
-    landmarks.appendChild(marker);
-  }
-  var patternCell = document.createElement("span");
-  patternCell.setAttribute("data-cell", "r,c");
-  patternCell.textContent = "board graph cells";
-  landmarks.appendChild(patternCell);
-}
-
-(function boot() {
-  var pending = null;
-  var ready = false;
-  function handle(view, legalActions, context) {
-    if (!ready) {
-      pending = { view: view, legalActions: legalActions, context: context };
-      return;
-    }
-    var prev = Renderer.currentView;
-    renderDom(view, legalActions, context || {});
-    Renderer.render(view, legalActions, context || {});
-    if (prev && prev.players && view.players) {
-      var moved = false;
-      for (var c = 0; c < view.players.length; c++) {
-        var now = view.players[c];
-        var before = null;
-        for (var bp = 0; bp < prev.players.length; bp++) if (prev.players[bp].id === now.id) before = prev.players[bp];
-        if (before && now.position !== before.position) moved = true;
-        if (before && now.cash > before.cash) {
-          var gain = now.cash - before.cash;
-          var cashPos = Renderer.tilePos(now.position);
-          Renderer.moneyBurst(cashPos.x, cashPos.y, gain, PLAYER_COLORS[Renderer.playerIndex(now.id)]);
-          if (playgent.sound) playgent.sound(gain >= 100 ? "coin.sell" : "coin.pickup");
-        }
-        if (before && !before.eliminated && now.eliminated && playgent.sound) {
-          playgent.sound("negative.sting");
-        }
-      }
-      if (moved && playgent.sound) playgent.sound("board.move");
-    }
-    if (prev && view.log && prev.log && view.log.length > 0 && view.log[view.log.length - 1] !== prev.log[prev.log.length - 1]) {
-      var actor = view.currentActor || view.currentPlayer;
-      var pp = null;
-      for (var i = 0; i < view.players.length; i++) if (view.players[i].id === actor) pp = view.players[i];
-      if (pp) {
-        var pos = Renderer.tilePos(pp.position);
-        Renderer.burst(pos.x, pos.y, PLAYER_COLORS[Renderer.playerIndex(pp.id)]);
-      }
-      var newestLog = view.log[view.log.length - 1] || "";
-      if (playgent.sound && newestLog.indexOf("drew:") !== -1) playgent.sound("card.draw");
-      if (playgent.sound && newestLog.indexOf("needs $") !== -1 && newestLog.indexOf("stay solvent") !== -1) playgent.sound("negative.warning");
-      if (playgent.sound && newestLog.indexOf("won ") !== -1 && newestLog.indexOf(" at auction") !== -1) playgent.sound("board.place");
-      if (playgent.sound && newestLog.indexOf("bought ") !== -1) playgent.sound("board.place");
-    }
-    if (prev && prev.phase !== "gameover" && view.phase === "gameover" && playgent.sound) {
-      if (view.winner && context && view.winner === context.myId) playgent.sound("game.victory");
-      else if (view.winner) playgent.sound("game.defeat");
-      else playgent.sound("game.over");
-    }
-    if (prev && prev.currentActor !== view.currentActor && view.currentActor && context && view.currentActor === context.myId && playgent.sound) {
-      playgent.sound("turn.start");
-    }
-  }
-  playgent.onStateChange(handle);
-  if (playgent.onAction) {
-    playgent.onAction(function(action) {
-      if (action.type === "buy" || action.type === "bid" || action.type === "build" || action.type === "unmortgage") playgent.sound && playgent.sound("coin.purchase");
-      if (action.type === "sell_building" || action.type === "mortgage") playgent.sound && playgent.sound("coin.sell");
-      if (action.type === "roll" || action.type === "roll_jail" || action.type === "roll_again") playgent.sound && playgent.sound("dice.roll");
-      if (action.type === "pay_bail") playgent.sound && playgent.sound("coin.purchase");
-      if (action.type === "use_jail_card") playgent.sound && playgent.sound("card.place");
-      if (action.type === "raise_cash") playgent.sound && playgent.sound("coin.sell");
-      if (action.type === "pay_debt") playgent.sound && playgent.sound("coin.purchase");
-      if (action.type === "declare_bankruptcy") playgent.sound && playgent.sound("negative.sting");
-      if (action.type === "accept_trade") playgent.sound && playgent.sound("ui.success");
-      if (action.type === "reject_trade" || action.type === "pass" || action.type === "end_turn") playgent.sound && playgent.sound("ui.cancel");
-      if (action.type === "propose_trade") playgent.sound && playgent.sound("ui.confirm");
-    });
-  }
-  function start() {
-    if (typeof PIXI === "undefined") { setTimeout(start, 40); return; }
-    Renderer.init().then(function() {
-      ready = true;
-      if (pending) {
-        handle(pending.view, pending.legalActions, pending.context);
-        pending = null;
-      }
-    });
-  }
-  start();
-})();
 </script>

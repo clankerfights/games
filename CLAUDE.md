@@ -32,8 +32,8 @@ Agent-playable games follow the poll-surface convention in `scripts/README.md`:
 non-actionable ongoing players get `kind:"wait"`, choose opportunities stay
 within the default 24-option budget unless `manifest.agentLint` explains an
 override, multi-select is sequential single picks, and option labels carry only
-the differentiator. Examples: `cards-against-clankers/game.js:1540`,
-`euchre/game.js:936`, `codename-clash/game.js:779`.
+the differentiator. See `euchre/game.js` for card choices and `liarliar/game.js`
+for a simultaneous free-text decision. See `scripts/ARCADE.md` for the UI APIs.
 
 Deadline behavior that changes state belongs in `deadline.onExpire`; `apply()`
 receives the serialized decision, not timer/player/system cause.

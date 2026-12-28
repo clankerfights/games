@@ -1,16 +1,7 @@
-# games/liarliar
+# LiarLiar
 
-Bluffing party game. Players write fake answers to trivia; everyone then votes for the one they think is real.
-
-## Shape
-
-- **Players:** 2-8.
-- **Rendering:** DOM only (no Canvas, no PixiJS).
-- **Files:** 3-file format.
-- **Phases:** `writing → voting → results → gameOver` — simultaneous turns.
-
-## Gotchas
-
-- Trivia bank is embedded inline in `game.js` as a `QUESTIONS` array. Adding questions means editing that file.
-- Scoring: +500 for finding truth, +250 per player fooled by your lie.
-- All players submit simultaneously in each phase (`simultaneous-turns` pattern).
+See [README](./README.md) for current rules, prompt sources, ballot privacy
+and tests. Keep voter eligibility in `opportunities()` and expose only
+viewer-safe fields in both presentations. The writing form should remain
+mounted across other players’ submissions. See [Arcade](../scripts/ARCADE.md)
+for the shared state and input helpers.

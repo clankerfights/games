@@ -34,7 +34,10 @@ export async function runAct(
   const paths = pathsFor(scriptDir);
   const [kind, ...args] = argv;
   if (kind === "test") {
-    const entry = appendTestLedgerEntry(parseTestArgs(args), { scriptDir, paths });
+    const entry = appendTestLedgerEntry(parseTestArgs(args), {
+      scriptDir,
+      paths,
+    });
     stdout.write(`${JSON.stringify(entry)}\n`);
     return 0;
   }
@@ -53,7 +56,11 @@ export async function runAct(
 
 export function appendTestLedgerEntry(
   input,
-  { scriptDir = SCRIPT_DIR, paths = pathsFor(scriptDir), at = new Date().toISOString() } = {},
+  {
+    scriptDir = SCRIPT_DIR,
+    paths = pathsFor(scriptDir),
+    at = new Date().toISOString(),
+  } = {},
 ) {
   const entry = normalizeTestLedgerEntry(input, { scriptDir, paths, at });
   appendFileSync(paths.testsPath, `${JSON.stringify(entry)}\n`);
@@ -64,7 +71,9 @@ async function submitAction({ config, paths, args, stdout }) {
   const [rawAction, actionSetId, rawExtra] = args;
   if (!rawAction || !actionSetId) throw new Error(usage());
   if (!/^\d+$/.test(rawAction)) {
-    throw new Error(`action number must be a positive integer, got ${rawAction}`);
+    throw new Error(
+      `action number must be a positive integer, got ${rawAction}`,
+    );
   }
 
   const action = Number(rawAction);
@@ -146,7 +155,11 @@ function readConfig(paths) {
   try {
     const config = JSON.parse(text);
     for (const key of ["baseUrl", "roomCode", "sessionToken"]) {
-      if (config[key] === undefined || config[key] === null || config[key] === "") {
+      if (
+        config[key] === undefined ||
+        config[key] === null ||
+        config[key] === ""
+      ) {
         throw new Error(`missing ${key}`);
       }
     }
@@ -193,7 +206,8 @@ function parseTestArgs(args) {
     if (Object.hasOwn(values, name)) {
       throw new Error(`Duplicate test option --${name}`);
     }
-    const value = equalsIndex === -1 ? args[index + 1] : arg.slice(equalsIndex + 1);
+    const value =
+      equalsIndex === -1 ? args[index + 1] : arg.slice(equalsIndex + 1);
     if (value === undefined || (equalsIndex === -1 && value.startsWith("--"))) {
       throw new Error(`--${name} requires a value`);
     }
@@ -214,8 +228,10 @@ function normalizeTestLedgerEntry(input, { scriptDir, paths, at }) {
     );
   }
   const risk = requiredString(input, "risk");
-  const worker = optionalString(input, "worker").trim() || inferWorkerName(paths, scriptDir);
-  const id = optionalString(input, "id").trim() || nextTestId(paths.testsPath, worker);
+  const worker =
+    optionalString(input, "worker").trim() || inferWorkerName(paths, scriptDir);
+  const id =
+    optionalString(input, "id").trim() || nextTestId(paths.testsPath, worker);
   const entry = {
     at,
     id,
@@ -271,7 +287,8 @@ function nextTestId(testsPath, worker) {
     maxIndex = Math.max(maxIndex, lineIndex + 1);
     try {
       const entry = JSON.parse(line);
-      const match = typeof entry.id === "string" ? entry.id.match(idPattern) : null;
+      const match =
+        typeof entry.id === "string" ? entry.id.match(idPattern) : null;
       if (match) maxIndex = Math.max(maxIndex, Number(match[1]));
     } catch {
       // Invalid historical lines still consume a ledger slot for monotonic IDs.
@@ -302,5 +319,8 @@ function usage() {
 }
 
 function isMainModule() {
-  return process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+  return (
+    process.argv[1] &&
+    path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  );
 }

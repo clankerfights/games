@@ -48,25 +48,21 @@ All games follow the same contract:
 
 Read [`CLAUDE.md`](./CLAUDE.md) before writing or editing a game.
 
-## Games
+## Active games
 
-| Game                                                 | Players | Tags                                     |
-| ---------------------------------------------------- | ------- | ---------------------------------------- |
-| [`brainrot-battles`](./brainrot-battles)             | 2       | fighting, turn-based, draft              |
-| [`cards-against-clankers`](./cards-against-clankers) | 3-8     | party, cards, humor                      |
-| [`chess`](./chess)                                   | 2       | classic, strategy, chess                 |
-| [`codename-clash`](./codename-clash)                 | 4-8     | word, teams, hidden-info                 |
-| [`diplomacy`](./diplomacy)                           | 4       | strategy, negotiation, territory-control |
-| [`euchre`](./euchre)                                 | 4       | classic, cards, trick-taking             |
-| [`fightship`](./fightship)                           | 2       | strategy, hidden-info, naval             |
-| [`liarliar`](./liarliar)                             | 2-8     | party, trivia, bluffing                  |
-| [`moonshot-hearts`](./moonshot-hearts)               | 4       | cards, classic, trick-taking             |
-| [`rentopoly`](./rentopoly)                           | 2-6     | board, economic, property                |
-| [`sketchcode`](./sketchcode)                         | 2-6     | party, drawing, word                     |
-| [`team-agent-tactics`](./team-agent-tactics)         | 2-4     | strategy, auto-battler, teams            |
-| [`texas-holdem`](./texas-holdem)                     | 2-12    | classic, cards, poker                    |
-| [`tic-tac-toe`](./tic-tac-toe)                       | 2       | board, classic, quick                    |
-| [`werewolf`](./werewolf)                             | 5-10    | social deduction, hidden roles           |
+| Game | Seats | Start here to learn |
+| --- | --- | --- |
+| [Euchre](./euchre/README.md) | 4 | Private hands, partnership play, accessible card controls and trick collection |
+| [LiarLiar](./liarliar/README.md) | 2–8 | Simultaneous input, anonymous ballots, automatic recaps and a responsive results grid |
+| [Rentopoly](./rentopoly/README.md) | 2–6 | An interactive deed book, ascending auctions, swaps, development and debt resolution |
+
+The [Arcade component guide](./scripts/ARCADE.md) covers the shared browser
+library, motion, sound, lifecycle, markup and a worked example. The author
+harness uses the copies in `scripts/vendor`. No external assets are fetched.
+
+The platform discovers games only one level below this repository root.
+`scripts/fixtures` holds retired payloads used by legacy test scenarios.
+Keep these out of the public catalog.
 
 ## Test
 
@@ -75,7 +71,9 @@ From this repo root:
 ```bash
 pnpm install
 pnpm typecheck
+node --test scripts/test-arcade.mjs
 node scripts/test-game.mjs <game> --all --seeds 42,1337
+node scripts/test-game.mjs ./rentopoly --all --seeds 42,1337 --ticks 2000 --max-snapshots 16
 node scripts/test-game-logic.mjs <game> --sweep
 node scripts/test-game-ui.mjs <game>
 node scripts/qa-chaos.mjs <game> --adapter mixed --players 2 --base http://localhost:3000
@@ -86,8 +84,7 @@ The umbrella `test-game.mjs` command runs the logic sweep, optional
 `scenarios.json` fixtures, and UI checks when `--all` or `--ui` is passed. The
 logic test supports optional pure `GameLogic.invariants()` hooks for complex
 game-specific state checks. The UI test renders mobile and desktop viewports, writes screenshots under
-`screenshots/<game>/`, and serves the vendored PixiJS file when a manifest
-declares `"libraries": ["pixi"]`.
+`screenshots/<game>/`, and serves the vendored libraries in manifest order.
 
 Root monorepo lint also runs Oxlint over `games/**/*.js` with JSDoc shape rules
 enabled. When documenting JavaScript helpers, include typed `@param` and

@@ -4,40 +4,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
-  ADAPTERS,
-  MODES,
-  buildRoster,
-  readManifest,
-  resolveGameIdentity,
-  resolvePlayerCount,
-} from "./lib/qa-chaos-topology.mjs";
-import {
-  assertReachable,
-  createRoom,
-  detectAutoplayedPlayers,
-  extractActionCount,
-  extractCursor,
-  extractJoinedPlayerCount,
-  fingerprintPoll,
-  isGameOverPoll,
-  joinRoom,
-  normalizeBaseUrl,
-  pollRoom,
-  startRoom,
-} from "./lib/qa-chaos-rest-client.mjs";
-import {
-  WorkerRuntime,
-  commandForAdapter,
-  formatCommandLine,
-  isWorkerSpawnFailureExit,
-  prepareWorkerArtifacts,
-  renderWorkerPrompt,
-  resolveCommandSpecForSpawn,
-  startAfterRestWorkersReady,
-  stopWorkerRuntimes,
-  workerSpawnFailureEvidence,
-} from "./lib/qa-chaos-workers.mjs";
-import {
   countWorkerActionSubmissions,
   observedActionCount,
 } from "./lib/qa-chaos-action-budget.mjs";
@@ -56,12 +22,49 @@ import {
   writeReports,
   writeRunJson,
 } from "./lib/qa-chaos-reporting.mjs";
+import {
+  assertReachable,
+  createRoom,
+  detectAutoplayedPlayers,
+  extractActionCount,
+  extractCursor,
+  extractJoinedPlayerCount,
+  fingerprintPoll,
+  isGameOverPoll,
+  joinRoom,
+  normalizeBaseUrl,
+  pollRoom,
+  startRoom,
+} from "./lib/qa-chaos-rest-client.mjs";
+import {
+  ADAPTERS,
+  MODES,
+  buildRoster,
+  readManifest,
+  resolveGameIdentity,
+  resolvePlayerCount,
+} from "./lib/qa-chaos-topology.mjs";
+import {
+  WorkerRuntime,
+  commandForAdapter,
+  formatCommandLine,
+  isWorkerSpawnFailureExit,
+  prepareWorkerArtifacts,
+  renderWorkerPrompt,
+  resolveCommandSpecForSpawn,
+  startAfterRestWorkersReady,
+  stopWorkerRuntimes,
+  workerSpawnFailureEvidence,
+} from "./lib/qa-chaos-workers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, "..");
 const promptTemplatePath = path.join(__dirname, "qa-chaos-rest-prompt.md");
-const browserPromptTemplatePath = path.join(__dirname, "qa-chaos-browser-prompt.md");
+const browserPromptTemplatePath = path.join(
+  __dirname,
+  "qa-chaos-browser-prompt.md",
+);
 
 const DEFAULTS = {
   adapter: "claude",
@@ -158,7 +161,8 @@ function parseCli(argv) {
     if (!knownValueOptions().has(name)) {
       throw new Error(`Unknown option ${arg}`);
     }
-    const value = equalsIndex === -1 ? argv[index + 1] : arg.slice(equalsIndex + 1);
+    const value =
+      equalsIndex === -1 ? argv[index + 1] : arg.slice(equalsIndex + 1);
     if (value === undefined || value.startsWith("--")) {
       throw new Error(`${arg} requires a value`);
     }
@@ -183,13 +187,17 @@ function resolveConfig(parsed) {
   );
   if (parsed.all) {
     if (parsed.positionals.length !== 0) {
-      throw new Error("--all does not accept a <game-dir>. Use --help for usage.");
+      throw new Error(
+        "--all does not accept a <game-dir>. Use --help for usage.",
+      );
     }
     const games = listCatalogGameDirs(process.cwd()).map((gameDir) =>
       resolveGameConfig(parsed, gameDir, { outDir, timestamp }),
     );
     if (games.length === 0) {
-      throw new Error("No top-level game directories with manifest.json were found.");
+      throw new Error(
+        "No top-level game directories with manifest.json were found.",
+      );
     }
     return {
       sweep: true,
@@ -202,12 +210,18 @@ function resolveConfig(parsed) {
   }
 
   if (parsed.positionals.length !== 1) {
-    throw new Error("Expected exactly one <game-dir>, or --all. Use --help for usage.");
+    throw new Error(
+      "Expected exactly one <game-dir>, or --all. Use --help for usage.",
+    );
   }
-  return resolveGameConfig(parsed, path.resolve(process.cwd(), parsed.positionals[0]), {
-    outDir,
-    timestamp,
-  });
+  return resolveGameConfig(
+    parsed,
+    path.resolve(process.cwd(), parsed.positionals[0]),
+    {
+      outDir,
+      timestamp,
+    },
+  );
 }
 
 function resolveGameConfig(parsed, gameDir, { outDir, timestamp }) {
@@ -219,15 +233,25 @@ function resolveGameConfig(parsed, gameDir, { outDir, timestamp }) {
   const gameId = resolveGameIdentity(manifest, gameDir);
   const adapter = stringOption(parsed, "adapter", DEFAULTS.adapter);
   if (!ADAPTERS.has(adapter)) {
-    throw new Error(`Unsupported --adapter ${adapter}; expected claude, codex, or mixed`);
+    throw new Error(
+      `Unsupported --adapter ${adapter}; expected claude, codex, or mixed`,
+    );
   }
   const mode = stringOption(parsed, "mode", DEFAULTS.mode);
   if (!MODES.has(mode)) {
-    throw new Error(`Unsupported --mode ${mode}; expected smoke, full, or weird`);
+    throw new Error(
+      `Unsupported --mode ${mode}; expected smoke, full, or weird`,
+    );
   }
-  const workerTrust = stringOption(parsed, "worker-trust", DEFAULTS.workerTrust);
+  const workerTrust = stringOption(
+    parsed,
+    "worker-trust",
+    DEFAULTS.workerTrust,
+  );
   if (!new Set(["scoped", "full"]).has(workerTrust)) {
-    throw new Error(`Unsupported --worker-trust ${workerTrust}; expected scoped or full`);
+    throw new Error(
+      `Unsupported --worker-trust ${workerTrust}; expected scoped or full`,
+    );
   }
 
   const requestedPlayers = parsed.options.has("players")
@@ -241,8 +265,16 @@ function resolveGameConfig(parsed, gameDir, { outDir, timestamp }) {
   });
   const baseUrl = normalizeBaseUrl(stringOption(parsed, "base", DEFAULTS.base));
   const runCount = positiveIntegerOption(parsed, "runs", DEFAULTS.runs);
-  const maxActions = positiveIntegerOption(parsed, "max-actions", DEFAULTS.maxActions);
-  const maxMinutes = positiveIntegerOption(parsed, "max-minutes", DEFAULTS.maxMinutes);
+  const maxActions = positiveIntegerOption(
+    parsed,
+    "max-actions",
+    DEFAULTS.maxActions,
+  );
+  const maxMinutes = positiveIntegerOption(
+    parsed,
+    "max-minutes",
+    DEFAULTS.maxMinutes,
+  );
   const pollTimeoutMs = positiveIntegerOption(
     parsed,
     "poll-timeout-ms",
@@ -319,8 +351,11 @@ function printDryRun(config) {
           workerName: worker.name,
           role: worker.role,
           adapter: worker.adapter,
-          playerId: dryWorker.credentials?.playerId ?? "(browser joins through UI)",
-          sessionToken: dryWorker.credentials?.sessionToken ?? "(not provided to browser workers)",
+          playerId:
+            dryWorker.credentials?.playerId ?? "(browser joins through UI)",
+          sessionToken:
+            dryWorker.credentials?.sessionToken ??
+            "(not provided to browser workers)",
           roomCode: "DRYRUN",
           baseUrl: config.baseUrl,
           artifactDir: workerDir,
@@ -357,7 +392,9 @@ function printDryRun(config) {
       console.log(
         `Worker ${worker.name}/${worker.kind} (${worker.adapter}) command: ${formatCommandLine(command)} < ${path.join(workerDir, "prompt.md")}`,
       );
-      console.log(`Worker ${worker.name}/${worker.kind} prompt template: ${promptTemplateForWorker(worker)}`);
+      console.log(
+        `Worker ${worker.name}/${worker.kind} prompt template: ${promptTemplateForWorker(worker)}`,
+      );
     }
   }
 }
@@ -378,7 +415,9 @@ function dryRunWorker(worker) {
 function printSweepDryRun(config) {
   console.log("QA chaos sweep dry run");
   console.log(`Games: ${config.games.length}`);
-  console.log(`Aggregate report path: ${path.join(config.sweepDir, "reports")}`);
+  console.log(
+    `Aggregate report path: ${path.join(config.sweepDir, "reports")}`,
+  );
   for (const [index, gameConfig] of config.games.entries()) {
     console.log("");
     console.log(`[${index + 1}/${config.games.length}] ${gameConfig.gameSlug}`);
@@ -483,7 +522,10 @@ async function runOne(config, runIndex) {
         roomCode,
         workerName: worker.name,
       });
-      rosterWithCredentials.push({ ...worker, credentials: joined.credentials });
+      rosterWithCredentials.push({
+        ...worker,
+        credentials: joined.credentials,
+      });
     }
     workers = rosterWithCredentials.map((worker) =>
       prepareLiveWorker({ config, runDir, roomCode, worker }),
@@ -608,7 +650,8 @@ function prepareLiveWorker({ config, runDir, roomCode, worker }) {
       role: worker.role,
       adapter: worker.adapter,
       playerId: worker.credentials?.playerId ?? "(browser joins through UI)",
-      sessionToken: worker.credentials?.sessionToken ?? "(not provided to browser workers)",
+      sessionToken:
+        worker.credentials?.sessionToken ?? "(not provided to browser workers)",
       roomCode,
       baseUrl: config.baseUrl,
       artifactDir: workerDir,
@@ -665,7 +708,8 @@ async function waitForBrowserSeats({
     });
     cursor = extractCursor(poll) ?? cursor;
     const joinedPlayerCount = extractJoinedPlayerCount(poll);
-    if (joinedPlayerCount !== null && joinedPlayerCount >= expectedPlayerCount) return;
+    if (joinedPlayerCount !== null && joinedPlayerCount >= expectedPlayerCount)
+      return;
     await delay(config.budgets.pollIntervalMs);
   }
   throw new Error(
@@ -701,13 +745,21 @@ async function monitorRoom({
           "Reduce run scope or investigate why the room did not finish.",
         ),
       );
-      return { status: "failed", reason: "MAX_MINUTES_EXCEEDED", actionCount: lastActionCount };
+      return {
+        status: "failed",
+        reason: "MAX_MINUTES_EXCEEDED",
+        actionCount: lastActionCount,
+      };
     }
 
     const earlyExitFailure = handleWorkerExits(runtimes, roomCode);
     if (earlyExitFailure) {
       failures.push(earlyExitFailure);
-      return { status: "failed", reason: earlyExitFailure.code, actionCount: lastActionCount };
+      return {
+        status: "failed",
+        reason: earlyExitFailure.code,
+        actionCount: lastActionCount,
+      };
     }
 
     const poll = await pollRoom({
@@ -752,7 +804,11 @@ async function monitorRoom({
           "Lower worker exploration or increase the action budget for this game.",
         ),
       );
-      return { status: "failed", reason: "MAX_ACTIONS_EXCEEDED", actionCount: lastActionCount };
+      return {
+        status: "failed",
+        reason: "MAX_ACTIONS_EXCEEDED",
+        actionCount: lastActionCount,
+      };
     }
     const autoplayedPlayers = detectAutoplayedPlayers(poll);
     if (autoplayedPlayers.length > 0) {
@@ -767,7 +823,11 @@ async function monitorRoom({
           "Inspect worker stdout and turn deadlines; workers must submit before urgent deadlines.",
         ),
       );
-      return { status: "failed", reason: "REST_TURN_AUTOPLAYED", actionCount: lastActionCount };
+      return {
+        status: "failed",
+        reason: "REST_TURN_AUTOPLAYED",
+        actionCount: lastActionCount,
+      };
     }
     if (isGameOverPoll(poll)) {
       const ledgerGrace = await waitForLedgerGrace({
@@ -818,7 +878,11 @@ async function monitorRoom({
           "Inspect worker logs and room state to determine why no legal progress occurred.",
         ),
       );
-      return { status: "failed", reason: "GAME_STALLED", actionCount: lastActionCount };
+      return {
+        status: "failed",
+        reason: "GAME_STALLED",
+        actionCount: lastActionCount,
+      };
     }
     await delay(config.budgets.pollIntervalMs);
   }
@@ -826,7 +890,9 @@ async function monitorRoom({
 
 function handleWorkerExits(runtimes, roomCode) {
   for (const runtime of runtimes) {
-    const earlyExitIndex = runtime.exits.findIndex((exit) => !exit.stopRequested);
+    const earlyExitIndex = runtime.exits.findIndex(
+      (exit) => !exit.stopRequested,
+    );
     if (earlyExitIndex === -1) continue;
     const [earlyExit] = runtime.exits.splice(earlyExitIndex, 1);
     if (isWorkerSpawnFailureExit(earlyExit)) {
@@ -846,7 +912,11 @@ function handleWorkerExits(runtimes, roomCode) {
       "REST_WORKER_EXITED_EARLY",
       "high",
       `${runtime.worker.name} exited twice while room was still live`,
-      { roomCode, worker: runtime.worker.name, exits: runtime.exits.concat(earlyExit) },
+      {
+        roomCode,
+        worker: runtime.worker.name,
+        exits: runtime.exits.concat(earlyExit),
+      },
       "Inspect the worker stderr/stdout log and make the prompt or adapter invocation keep running through game over.",
     );
   }
@@ -936,7 +1006,9 @@ function knownValueOptions() {
 }
 
 function promptTemplateForWorker(worker) {
-  return worker.kind === "browser" ? browserPromptTemplatePath : promptTemplatePath;
+  return worker.kind === "browser"
+    ? browserPromptTemplatePath
+    : promptTemplatePath;
 }
 
 function listCatalogGameDirs(rootDir) {
@@ -944,7 +1016,9 @@ function listCatalogGameDirs(rootDir) {
     .filter((entry) => entry.isDirectory())
     .map((entry) => path.join(rootDir, entry.name))
     .filter((gameDir) => existsSync(path.join(gameDir, "manifest.json")))
-    .sort((left, right) => path.basename(left).localeCompare(path.basename(right)));
+    .sort((left, right) =>
+      path.basename(left).localeCompare(path.basename(right)),
+    );
 }
 
 function delay(ms) {

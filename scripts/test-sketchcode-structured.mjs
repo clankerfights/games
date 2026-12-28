@@ -6,7 +6,7 @@ import { loadGameLogic } from "./lib/load-game-logic.mjs";
 import { GameEngine, unwrapDecisionOption } from "./lib/playgent-core.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const gameDir = path.resolve(__dirname, "../sketchcode");
+const gameDir = path.resolve(__dirname, "fixtures/sketchcode");
 const GameLogic = loadGameLogic(gameDir);
 const players = [
   { id: "p1", name: "Player 1" },

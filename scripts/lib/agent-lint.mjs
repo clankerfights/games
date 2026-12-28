@@ -78,7 +78,9 @@ export function strictAgentLintFailures(findings) {
 }
 
 function shouldFailStrict(finding) {
-  return !WARN_ONLY_CODES.has(finding.code) && !INFO_ONLY_CODES.has(finding.code);
+  return (
+    !WARN_ONLY_CODES.has(finding.code) && !INFO_ONLY_CODES.has(finding.code)
+  );
 }
 
 function readConfig(manifest) {
@@ -97,7 +99,9 @@ function readConfig(manifest) {
     return config;
   }
 
-  if (Object.prototype.hasOwnProperty.call(manifest.agentLint, "optionBudget")) {
+  if (
+    Object.prototype.hasOwnProperty.call(manifest.agentLint, "optionBudget")
+  ) {
     const optionBudget = manifest.agentLint.optionBudget;
     const reason = manifest.agentLint.reason;
     if (!Number.isInteger(optionBudget) || optionBudget <= 0) {
@@ -214,7 +218,14 @@ function optionBudgetDetail({
   return `${base} manifest.agentLint.optionBudget applied reason="${truncate(config.optionBudgetOverride.reason, 120)}"`;
 }
 
-function inspectLabels({ add, actor, opportunity, opportunityId, phase, options }) {
+function inspectLabels({
+  add,
+  actor,
+  opportunity,
+  opportunityId,
+  phase,
+  options,
+}) {
   let missing = 0;
   const labels = [];
 
@@ -231,7 +242,14 @@ function inspectLabels({ add, actor, opportunity, opportunityId, phase, options 
     add(
       "LABEL_MISSING",
       `actor=${actor.label} phase=${phase} opportunity=${opportunityId} kind=${opportunity.kind || "unknown"} missingLabels=${missing}/${options.length}`,
-      [actor.id, opportunityId, phase, "label-missing", missing, options.length],
+      [
+        actor.id,
+        opportunityId,
+        phase,
+        "label-missing",
+        missing,
+        options.length,
+      ],
     );
   }
 
@@ -282,7 +300,11 @@ function commonRepeatedSubstring(labels) {
   let best = null;
   for (const [substring, count] of counts) {
     if (count < threshold) continue;
-    if (!best || count > best.count || substring.length > best.substring.length) {
+    if (
+      !best ||
+      count > best.count ||
+      substring.length > best.substring.length
+    ) {
       best = { substring, count };
     }
   }
@@ -291,7 +313,9 @@ function commonRepeatedSubstring(labels) {
 
 function inspectWaitSignal({ add, player, opportunities, phase }) {
   const hasActionable = hasActionableOpportunity(opportunities);
-  const hasWait = opportunities.some((opportunity) => opportunity?.kind === "wait");
+  const hasWait = opportunities.some(
+    (opportunity) => opportunity?.kind === "wait",
+  );
   if (hasActionable || hasWait) return;
 
   const kinds = opportunities
@@ -344,9 +368,12 @@ function inspectFreeTextInventory({
 }
 
 function schemaSummary(schema) {
-  if (!schema || typeof schema !== "object" || Array.isArray(schema)) return null;
+  if (!schema || typeof schema !== "object" || Array.isArray(schema))
+    return null;
   const fields =
-    schema.fields && typeof schema.fields === "object" && !Array.isArray(schema.fields)
+    schema.fields &&
+    typeof schema.fields === "object" &&
+    !Array.isArray(schema.fields)
       ? Object.entries(schema.fields)
       : schema.properties &&
           typeof schema.properties === "object" &&

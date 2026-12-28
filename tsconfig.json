@@ -13,5 +13,5 @@
     }
   },
   "include": ["**/*.ts"],
-  "exclude": ["scripts/**", "screenshots/**", "e2e-runs/**"]
+  "exclude": ["screenshots/**", "e2e-runs/**", "node_modules/**"]
 }

@@ -24,6 +24,24 @@ function options(logic, state, id) {
   );
 }
 
+test("Werewolf opens whispers and audience asides only to living players by day", () => {
+  const wolf = load("werewolf");
+  const state = start(wolf, 5);
+  const channels = (phase, alive) => {
+    const players = state.players.map((p) => ({
+      ...p,
+      alive: p.id !== "p0" || alive,
+    }));
+    const [op] = wolf.opportunities({ ...state, phase, players }, "p0");
+    return Array.from(op.chat.channels);
+  };
+  assert.deepEqual(channels("night", true), []);
+  for (const phase of ["debate", "vote"]) {
+    assert.deepEqual(channels(phase, true), ["room", "whisper", "spectator"]);
+    assert.deepEqual(channels(phase, false), ["eliminated"]);
+  }
+});
+
 test("Euchre keeps hands private at the seats and has an explicit spectator view", () => {
   const s = start(cards);
   for (const p of s.players) {

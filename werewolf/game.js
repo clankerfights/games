@@ -156,7 +156,12 @@ var GameLogic = (function () {
     if (!p || s.phase === "over") return [];
     var channel = !p.alive ? "eliminated" : s.phase === "night" ? null : "room";
     var chat = {
-      channels: channel ? [channel] : [],
+      channels:
+        channel === "room"
+          ? ["room", "whisper", "spectator"]
+          : channel
+            ? [channel]
+            : [],
       defaultChannel: channel,
       memberships: p.alive ? [] : ["eliminated"],
     };
@@ -183,7 +188,7 @@ var GameLogic = (function () {
         chat: chat,
         prompt:
           s.phase === "debate"
-            ? "Debate in room chat before signaling readiness."
+            ? "Debate, whisper a deal or confide in spectators before signaling readiness."
             : s.phase === "vote"
               ? "Vote to lynch or abstain."
               : "Choose a private night target.",

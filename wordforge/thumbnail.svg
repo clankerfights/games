@@ -1,16 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
-  <rect width="480" height="300" fill="#11162f"/>
-  <path d="M0 225L480 0v67L0 292z" fill="#1d2450"/>
-  <g transform="rotate(-9 240 150)" stroke-linejoin="round">
-    <path d="M56 123h78v78H56z M152 123h78v78h-78z M344 123h78v78h-78z M248 27h78v78h-78z M248 219h78v78h-78z" fill="#cb703d" stroke="#cb703d" stroke-width="10"/>
-    <path d="M56 114h78v78H56z M152 114h78v78h-78z M344 114h78v78h-78z M248 18h78v78h-78z M248 210h78v78h-78z" fill="#ffe49e" stroke="#fff0cc" stroke-width="9"/>
-    <path d="M248 123h78v78h-78z" stroke="#c83e42" fill="#c83e42" stroke-width="11"/>
-    <path d="M248 114h78v78h-78z" stroke="#ffad54" fill="#ff794c" stroke-width="9"/>
-    <g fill="#281e39" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="66">
-      <text x="95" y="177">F</text><text x="191" y="177">I</text><text x="287" y="177">R</text><text x="383" y="177">E</text>
-      <text x="287" y="81">O</text><text x="287" y="273">E</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="FIRE and ORE share the glowing R tile on a crossword grid">
+  <rect width="640" height="400" fill="#1c315b"/>
+  <g transform="translate(321 187) rotate(-7)" font-family="Arial, sans-serif">
+    <path d="M-235-178h113v111h-113zM-115 64H-4v116h-111zM244-57h115V59H244z" fill="#494292"/>
+    <path fill="#007f99" d="M-355-58h109V55h-109zM126 66h108v110H126z"/>
+    <path fill="#883662" d="M124-179h112v112H124z"/>
+    <path stroke="#101934" stroke-width="7" d="M-400-182h800M-400-60h800M-400 60h800M-400 182h800M-240-300v600M-120-300v600M0-300v600M120-300v600M240-300v600"/>
+    <path d="M144-128l19-20h35l18 20-36 40z" fill="#ff5995" stroke="#351945" stroke-width="5"/>
+    <path d="M144-128h72l-36 40z" fill="#cc155b"/>
+    <path d="M164-128l16-20 15 20-15 40z" fill="#ffb5ce"/>
+    <path d="M179 82l10 24 27 3-20 18 6 25-23-12-25 12 6-25-20-18 28-3z" fill="#75fded"/>
+    <g transform="translate(60 -120)">
+      <rect x="-57" y="-50" width="114" height="115" rx="13" fill="#120f2e"/>
+      <rect x="-55" y="-52" width="110" height="110" rx="12" fill="#bd662b"/>
+      <rect x="-55" y="-56" width="110" height="106" rx="11" fill="#ffdc91"/>
+      <path d="M-48 34v-72q0-11 12-11h72q9 0 11 9" fill="none" stroke="#fffbce" stroke-width="7" stroke-linecap="round"/>
+      <text x="-5" y="24" font-size="86" text-anchor="middle" font-weight="900" fill="#2e1534">O</text>
+      <text x="30" y="39" font-size="24" font-weight="700" fill="#502032">1</text>
     </g>
+    <g transform="translate(60 120)">
+      <rect x="-57" y="-50" width="114" height="115" rx="13" fill="#120f2e"/>
+      <rect x="-55" y="-52" width="110" height="110" rx="12" fill="#bd662b"/>
+      <rect x="-55" y="-56" width="110" height="106" rx="11" fill="#ffdc91"/>
+      <path d="M-48 34v-72q0-11 12-11h72q9 0 11 9" fill="none" stroke="#fffbce" stroke-width="7" stroke-linecap="round"/>
+      <text x="-5" y="24" font-size="86" text-anchor="middle" font-weight="900" fill="#2e1534">E</text>
+      <text x="30" y="39" font-size="24" font-weight="700" fill="#502032">1</text>
+    </g>
+    <g transform="translate(-180 0)">
+      <rect x="-57" y="-50" width="114" height="115" rx="13" fill="#120f2e"/>
+      <rect x="-55" y="-52" width="110" height="110" rx="12" fill="#bd662b"/>
+      <rect x="-55" y="-56" width="110" height="106" rx="11" fill="#ffdc91"/>
+      <path d="M-48 34v-72q0-11 12-11h72q9 0 11 9" fill="none" stroke="#fffbce" stroke-width="7" stroke-linecap="round"/>
+      <text x="-5" y="24" font-size="86" text-anchor="middle" font-weight="900" fill="#2e1534">F</text>
+      <text x="30" y="39" font-size="24" font-weight="700" fill="#502032">3</text>
+    </g>
+    <g transform="translate(-60 0)">
+      <rect x="-57" y="-50" width="114" height="115" rx="13" fill="#120f2e"/>
+      <rect x="-55" y="-52" width="110" height="110" rx="12" fill="#bd662b"/>
+      <rect x="-55" y="-56" width="110" height="106" rx="11" fill="#ffdc91"/>
+      <path d="M-48 34v-72q0-11 12-11h72q9 0 11 9" fill="none" stroke="#fffbce" stroke-width="7" stroke-linecap="round"/>
+      <text x="-5" y="24" font-size="86" text-anchor="middle" font-weight="900" fill="#2e1534">I</text>
+      <text x="30" y="39" font-size="24" font-weight="700" fill="#502032">1</text>
+    </g>
+    <g transform="translate(180 0)">
+      <rect x="-57" y="-50" width="114" height="115" rx="13" fill="#120f2e"/>
+      <rect x="-55" y="-52" width="110" height="110" rx="12" fill="#bd662b"/>
+      <rect x="-55" y="-56" width="110" height="106" rx="11" fill="#ffdc91"/>
+      <path d="M-48 34v-72q0-11 12-11h72q9 0 11 9" fill="none" stroke="#fffbce" stroke-width="7" stroke-linecap="round"/>
+      <text x="-5" y="24" font-size="86" text-anchor="middle" font-weight="900" fill="#2e1534">E</text>
+      <text x="30" y="39" font-size="24" font-weight="700" fill="#502032">1</text>
+    </g>
+    <g transform="translate(60 0)">
+      <rect x="-57" y="-50" width="114" height="115" rx="13" fill="#120f2e"/>
+      <rect x="-55" y="-52" width="110" height="110" rx="12" fill="#bb371a"/>
+      <rect x="-55" y="-56" width="110" height="106" rx="11" fill="#ff873b"/>
+      <path d="M-48 34v-72q0-11 12-11h72q9 0 11 9" fill="none" stroke="#ffe95b" stroke-width="7" stroke-linecap="round"/>
+      <text x="-5" y="24" font-size="86" text-anchor="middle" font-weight="900" fill="#2e1534">R</text>
+      <text x="30" y="39" font-size="24" font-weight="700" fill="#502032">1</text>
+    </g>
+    <path fill="#fffc9b" d="M117-95l8 23 22 7-22 8-8 22-8-22-22-8 22-7zM1 30l8 21 20 7-20 7-8 21-7-21-21-7 21-7z"/>
   </g>
-  <g fill="#ffbd50"><path d="M94 26l7 27 24 8-24 7-7 27-7-27-24-7 24-8zM415 174l6 22 19 6-19 6-6 22-6-22-19-6 19-6zM188 34l4 13 13 4-13 4-4 13-4-13-13-4 13-4z"/></g>
-  <path fill="#63e1db" d="M380 12l13 17-13 17-13-17zM165 234l11 16-11 16-11-16zM35 84l7 11-7 11-7-11z"/>
 </svg>

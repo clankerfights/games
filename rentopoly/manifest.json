@@ -1,7 +1,7 @@
 {
   "slug": "rentopoly",
   "name": "Rentopoly",
-  "description": "Trade 28 waterfront deeds, build up eight districts and outlast your rivals on a 40-stop coast.",
+  "description": "For fans of Monopoly. Buy properties, build and collect rent.",
   "minPlayers": 2,
   "maxPlayers": 6,
   "maxTicks": 2000,

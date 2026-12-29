@@ -1,7 +1,7 @@
 {
   "slug": "chess",
   "name": "Chess",
-  "description": "Defend your king, spring a fork and seal the game with checkmate.",
+  "description": "Checkmate your opponent’s king.",
   "minPlayers": 2,
   "maxPlayers": 2,
   "version": "1.0.0",

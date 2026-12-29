@@ -1,24 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
-  <rect fill="#510e37" width="640" height="360"/>
-  <ellipse cx="320" cy="177" rx="370" ry="217" fill="#951541" stroke="#ffbf67" stroke-width="3"/>
-  <ellipse cx="320" cy="177" rx="359" ry="207" fill="none" stroke="#ffcb77" opacity=".6" stroke-width="2" stroke-dasharray="9 7"/>
-  <circle cx="320" cy="172" r="157" fill="#b82b4e"/>
-  <path d="M375 30A122 122 0 1 0 477 181Q296 225 375 30" fill="#ffcf61"/>
-  <g transform="rotate(-18 314 210)">
-    <rect x="159" y="31" width="161" height="207" rx="14" stroke="#400c2d" stroke-width="7" fill="#fff9e7"/>
-    <text font-family="Georgia" font-weight="bold" font-size="45" fill="#311733" x="171" y="79">Q</text>
-    <path fill="#311733" d="M240 70Q145 174 230 153L219 174H261L250 153Q333 174 240 70"/>
-    <path d="M215 139L211 114L229 126L240 105L251 126L269 114L265 139Z" fill="#ffcb54"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="The queen of spades beside a broken red heart">
+  <rect width="640" height="400" fill="#510e39"/>
+  <ellipse cx="316" cy="202" rx="390" ry="248" fill="#821043"/>
+  <ellipse cx="316" cy="202" rx="354" ry="221" fill="#a3184b" stroke="#ca3459" stroke-width="4"/>
+  <ellipse cx="316" cy="202" rx="255" ry="166" fill="#c92753"/>
+  <path d="M312 203 0 133V66ZM312 203 89 0h82ZM312 203 349 0h58ZM312 203 565 0h75v18ZM312 203 640 168v75ZM312 203 640 357v43h-41ZM312 203 395 400h-77ZM312 203 66 400H0v-6Z" fill="#ff8f79" opacity=".17"/>
+  <path d="M67 126Q56 104 37 99Q56 92 67 71Q71 93 91 99Q72 105 67 126ZM579 355Q574 334 554 328Q572 322 579 301Q586 323 603 328Q585 333 579 355Z" fill="#ffd676"/>
+  <g transform="translate(229 198) rotate(-13)" stroke-linejoin="round">
+    <rect x="-118" y="-146" width="240" height="325" rx="28" fill="#4e092e" opacity=".64"/>
+    <rect x="-121" y="-151" width="242" height="318" rx="25" fill="#eaa6ae" stroke="#3e0b2d" stroke-width="8"/>
+    <rect x="-120" y="-159" width="240" height="314" rx="24" fill="#fff6dc" stroke="#3e0b2d" stroke-width="8"/>
+    <path d="M-115 30v-164q0-21 21-21H93q21 0 21 21v24Z" fill="#fff"/>
+    <rect x="-104" y="-142" width="208" height="280" rx="14" fill="none" stroke="#edc28b" stroke-width="4"/>
+    <g fill="#211530">
+      <path fill-rule="evenodd" d="M-59-132c-22 0-37 14-37 37s15 37 37 37q10 0 18-4l14 11 9-12-11-9q7-9 7-23c0-23-15-37-37-37Zm0 15c12 0 18 8 18 22l-1 10-10-8-9 11 8 7-6 1c-12 0-18-7-18-21s6-22 18-22Z"/>
+      <path d="M-77-52c-8 10-19 15-19 25 0 12 12 15 17 8l-5 11h15l-6-11c6 7 17 4 17-8 0-10-11-15-19-25Z"/>
+      <path d="M8-48C-17-10-75 13-75 56c0 42 53 55 76 22-2 14-7 27-21 39h57Q18 99 16 78c24 32 75 20 75-22C91 13 35-10 8-48Z"/>
+    </g>
+    <path d="M8-48C-17-10-75 13-75 56q0 14 8 24c10-55 61-51 99-100Z" fill="#493562"/>
+    <path d="M-42 48q5-19 27-32" fill="none" stroke="#846992" stroke-linecap="round" stroke-width="9"/>
+    <path d="M-15-84 23-103 31-131 53-107 84-121 65-72 4-57Z" fill="#ffb337" stroke="#5e2a24" stroke-width="7"/>
+    <path d="M-8-83 24-99 32-125 51-101 78-114 68-92 3-70Z" fill="#ffe76b"/>
+    <path d="M31-93 39-88 35-78 26-84Z" fill="#df1742"/>
   </g>
-  <g transform="rotate(12 350 128)">
-    <rect x="289" y="22" width="156" height="207" rx="14" stroke="#400c2d" stroke-width="7" fill="#fff9e7"/>
-    <text font-family="Georgia" font-weight="bold" font-size="45" fill="#d81a44" x="302" y="66">A</text>
-    <path d="M365 174C258 102 334 49 365 98C396 49 472 102 365 174Z" fill="#ef1948"/>
-    <path d="M333 108Q332 90 350 93" stroke="#ffb9b6" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <g transform="translate(439 227) rotate(10) scale(.97)" stroke-linejoin="round">
+    <path d="M-17-83C-62-147-153-113-153-34c0 62 71 101 126 163L7 41-30 11 7-33Z
+             M18-84C70-148 155-111 155-35c0 64-72 104-159 169l47-103L6 3 43-39Z"
+          transform="translate(2 13)" fill="#530d2c" stroke="#530d2c" stroke-width="14"/>
+    <path d="M-17-83C-62-147-153-113-153-34c0 62 71 101 126 163L7 41-30 11 7-33Z
+             M18-84C70-148 155-111 155-35c0 64-72 104-159 169l47-103L6 3 43-39Z"
+          fill="#ff264c" stroke="#fff1aa" stroke-width="9"/>
+    <path d="M-144-36C-125 20-46 52-17 78l-12 42C-74 70-151 29-144-36ZM14 108C77 48 137 11 146-45 158 9 95 46 14 108Z" fill="#bc0e47"/>
+    <path d="M-135-46q14-83 102-37l12 23q-66-35-114 14ZM35-80q50-52 95 1Q81-107 43-64Z" fill="#ff7584"/>
+    <path d="M-126-58q8-24 37-28M64-86q15-6 30 0" fill="none" stroke="#ffefcf" stroke-linecap="round" stroke-width="13"/>
   </g>
-  <path fill="#ffce67" d="M93 106q4 27 27 29q-25 3 -27 29q-3 -26 -27 -29q25 -2 27 -29M515 71q3 21 21 23q-20 2 -21 23q-3 -21 -21 -23q20 -2 21 -23M536 155q3 16 16 18q-15 2 -16 18q-2 -16 -16 -18q15 -2 16 -18"/>
-  <g text-anchor="middle" font-family="Georgia,serif" font-size="111" font-weight="bold" font-style="italic" stroke="#450b2a" stroke-linejoin="round">
-    <text x="321" y="309" stroke-width="21">Hearts</text>
-    <text x="320" y="302" stroke-width="14" paint-order="stroke fill" fill="#ffda79">Hearts</text>
-  </g>
+  <path d="M445 115 425 56l26 2 4 54ZM468 103l16-49 21 16-30 37ZM411 99l-22-28 18-10 12 32Z" fill="#ffdc5b"/>
 </svg>

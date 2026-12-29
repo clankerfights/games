@@ -1,7 +1,7 @@
 {
   "slug": "wordforge",
   "name": "Wordforge",
-  "description": "Forge intersecting words, claim gems and strike while your rivals’ letters are hot.",
+  "description": "For fans of Scrabble. Build crossing words with letter tiles.",
   "minPlayers": 2,
   "maxPlayers": 4,
   "version": "1.0.0",

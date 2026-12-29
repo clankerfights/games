@@ -1,15 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
-  <rect width="640" height="360" fill="#0b192e"/>
-  <path d="M0 360V0H640V360M320 180 0 12V0h35ZM320 180 125 0h34ZM320 180 239 0h29ZM320 180 372 0h29ZM320 180 481 0h34ZM320 180 605 0h35v12ZM320 180 640 91v21ZM320 180 640 200v21ZM320 180 640 309v21ZM320 180 0 309v21ZM320 180 0 200v21ZM320 180 0 91v21Z" fill-rule="evenodd" fill="#133751"/>
-  <g fill="none" stroke="#c29b57">
-    <path d="M16 48 48 16H592L624 48V312L592 344H48L16 312ZM25 51 51 25H589L615 51V309L589 335H51L25 309Z"/>
-    <path d="M72 181H568M92 166H548M92 196H548M131 151H509M131 211H509" stroke-width="4"/>
-    <circle cx="320" cy="180" r="151" stroke-width="2"/>
-    <circle cx="320" cy="180" r="143" stroke-dasharray="2 6" stroke-width="6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="The ace of spades and a bid of four tricks">
+  <rect width="640" height="400" fill="#0d1b40"/>
+  <path fill="#123367" d="M0 188 198 0h268L640 111v176L460 400H152L0 349Z"/>
+  <path fill="#1953a3" d="M0 254 297 0h127L168 400H46L136 251ZM389 260 640 50v176L448 400H242Z"/>
+  <path fill="#22c8e2" d="m0 310 104-73-47 71 83-41L0 375l63-89ZM358 62l36-62h-25Zm37 28 86-90h-40ZM407 119l141-87-14 46Z"/>
+  <path fill="#326ed7" d="m609 328-61 12 39-23-106 27L446 400h70Z"/>
+  <g transform="translate(245 195) rotate(-13)" stroke-linejoin="round">
+    <rect x="-126" y="-153" width="255" height="332" rx="27" fill="#031434" stroke="#031434" stroke-width="12"/>
+    <rect x="-127" y="-163" width="254" height="328" rx="23" fill="#72c8fe" stroke="#091c48" stroke-width="9"/>
+    <rect x="-127" y="-168" width="254" height="326" rx="23" fill="#e9fcff" stroke="#061748" stroke-width="8"/>
+    <path d="M-123 57v-198q0-23 22-23H99q23 0 23 23v20Z" fill="#fff"/>
+    <rect x="-109" y="-150" width="218" height="291" rx="11" fill="none" stroke="#9cd9fa" stroke-width="4"/>
+    <path d="M-101-70-77-140h25l24 70h-20l-4-15h-25l-5 15Zm28-30h17l-8-26Z" fill="#081634" fill-rule="evenodd"/>
+    <path d="M-82-63c-8 10-19 15-19 25 0 12 12 15 17 8l-5 11h15l-6-11c6 7 17 4 17-8 0-10-11-15-19-25Z" fill="#081634"/>
+    <g transform="translate(2 13) scale(.89)">
+      <path d="M9-101C-20-54-90 0-90 46c0 50 61 64 89 24q-3 34-34 50h88q-31-16-34-50c29 40 89 26 89-24C108 0 39-54 9-101Z" fill="#041430" stroke="#ffc547" stroke-width="9"/>
+      <path d="M9-91C-16-46-84 4-84 46c0 13 5 22 14 29C-75 33-1 5 9-91Z" fill="#374c89"/>
+      <path d="M21-51Q40-20 82 9c-3-17-45-55-62-81ZM25 58Q64 99 92 48 87 106 25 58Z" fill="#1a2e64"/>
+      <path d="M-47-4q6-11 18-19" fill="none" stroke="#91c7ef" stroke-width="10" stroke-linecap="round"/>
+      <path d="M-17 37 9-19 35 37 9 24Z" fill="#ffc146"/>
+      <path d="M-17 37 9-19V24Z" fill="#fff08b"/>
+    </g>
   </g>
-  <path d="M320 32C285 86 171 142 171 207C171 271 266 277 307 227L275 299H365L333 227C374 277 469 271 469 207C469 142 355 86 320 32Z" fill="#ffda85" stroke="#0b192e" stroke-width="9"/>
-  <path d="M320 60C281 111 189 151 189 207C189 254 260 265 320 193C380 265 451 254 451 207C451 151 359 111 320 60Z" fill="#0b192e"/>
-  <path d="m276 129 26 13 18-33 18 33 26-13-12 38H288Zm13 44h62v8H289Z" fill="#ffda85"/>
-  <path d="m104 71 5 17 17 5-17 5-5 17-5-17-17-5 17-5Zm432 0 5 17 17 5-17 5-5 17-5-17-17-5 17-5Z" fill="#72e6c9"/>
-  <text x="320" y="300" fill="#fff2cf" font-family="Georgia,serif" font-weight="bold" font-size="90" letter-spacing="5" text-anchor="middle" paint-order="stroke" stroke="#0b192e" stroke-width="14">SPADES</text>
+  <g transform="translate(15 35) translate(471 236) scale(.94) rotate(8) translate(-471 -236)" stroke-linejoin="round">
+    <path d="M401 113h132q50 0 50 50v113q0 46-46 46h-60l-93 45 9-45h-6q-42 0-42-48V163q0-50 56-50Z" fill="#071a44" stroke="#071a44" stroke-width="15"/>
+    <path d="M397 99h133q50 0 50 50v112q0 46-46 46h-63l-89 43 9-43q-46 0-46-46V149q0-50 52-50Z" fill="#ee9123" stroke="#071a44" stroke-width="10"/>
+    <path d="M393 105h137q44 0 44 44v92q0 47-46 47h-65l-73 43 10-43q-49 0-49-43v-96q0-44 42-44Z" fill="#ffdb48"/>
+    <path d="M353 183v-35q0-40 44-40h135q37 0 42 32Z" fill="#fff29e"/>
+    <g fill="#101e42">
+      <path fill-rule="evenodd" d="M401 126h20q20 0 20 13 0 8-8 11 10 2 10 12 0 14-20 14h-22Zm14 10v10h6q6 0 6-5t-6-5Zm0 20v10h8q6 0 6-5t-6-5Z"/>
+      <path d="M451 126h14v50h-14Z"/>
+      <path fill-rule="evenodd" d="M476 126h19q26 0 26 25t-26 25h-19Zm14 11v28h5q11 0 11-14t-11-14Z"/>
+      <path fill-rule="evenodd" d="M464 186h34v55h14v20h-14v18h-26v-18h-54v-20Zm8 21-28 34h28Z"/>
+    </g>
+  </g>
+  <path fill="#96fff2" d="m49 137 12-26 25-10-25-9-12-27-10 27-25 9 25 10ZM610 156l7-16 17-6-17-8-7-16-7 16-14 8 14 6Z"/>
 </svg>

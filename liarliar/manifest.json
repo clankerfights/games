@@ -1,7 +1,7 @@
 {
   "slug": "liarliar",
   "name": "LiarLiar",
-  "description": "Fill in the missing word, sell a ridiculous lie and see who fell for it.",
+  "description": "For fans of Fibbage. Fool friends with fake trivia answers.",
   "minPlayers": 2,
   "maxPlayers": 8,
   "version": "3.1.0",

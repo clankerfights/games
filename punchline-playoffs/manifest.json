@@ -1,7 +1,7 @@
 {
   "slug": "punchline-playoffs",
   "name": "Punchline Playoffs",
-  "description": "Pitch a joke, judge blind duels and bet your one big spotlight on a line that’ll bring down the house.",
+  "description": "For fans of Quiplash. Write jokes and vote for the funniest.",
   "version": "1.0.0",
   "minPlayers": 3,
   "maxPlayers": 8,

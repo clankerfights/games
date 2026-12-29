@@ -1,7 +1,7 @@
 {
   "slug": "go-fish",
   "name": "Go Fish",
-  "description": "Remember who asked for what, reel in their cards and collect the most books.",
+  "description": "Ask for cards to make sets of four.",
   "minPlayers": 2,
   "maxPlayers": 6,
   "version": "1.0.0",

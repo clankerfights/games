@@ -1,1 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360"><rect width="640" height="360" fill="#0c6a59"/><path transform="translate(320 170) rotate(0)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(18)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(36)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(54)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(72)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(90)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(108)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(126)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(144)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(162)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(180)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(198)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(216)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(234)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(252)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(270)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(288)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(306)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(324)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><path transform="translate(320 170) rotate(342)" d="M0 0 -25 -410H25Z" fill="#fff" opacity=".08"/><g transform="translate(320 238) rotate(-24) translate(-70 -206)"><rect width="148" height="195" y="6" rx="18" fill="#061c34"/><rect width="148" height="195" rx="18" fill="#fff6df" stroke="#241940" stroke-width="5"/><text x="12" y="49" font-family="Arial" font-weight="900" font-size="44" fill="#f63c5a">K</text><text x="74" y="146" text-anchor="middle" font-size="121" fill="#f63c5a">♦</text></g><g transform="translate(320 238) rotate(0) translate(-70 -206)"><rect width="148" height="195" y="6" rx="18" fill="#061c34"/><rect width="148" height="195" rx="18" fill="#fff6df" stroke="#241940" stroke-width="5"/><text x="12" y="49" font-family="Arial" font-weight="900" font-size="44" fill="#112743">A</text><text x="74" y="146" text-anchor="middle" font-size="121" fill="#112743">♠</text></g><g transform="translate(320 238) rotate(24) translate(-70 -206)"><rect width="148" height="195" y="6" rx="18" fill="#061c34"/><rect width="148" height="195" rx="18" fill="#fff6df" stroke="#241940" stroke-width="5"/><text x="12" y="49" font-family="Arial" font-weight="900" font-size="44" fill="#f63c5a">J</text><text x="74" y="146" text-anchor="middle" font-size="121" fill="#f63c5a">♥</text></g><path d="M0 -22Q2 -2 20 0Q2 3 0 22Q-2 2 -20 0Q-2 -2 0 -22" transform="translate(98 95)" fill="#ffe462"/><path d="M0 -22Q2 -2 20 0Q2 3 0 22Q-2 2 -20 0Q-2 -2 0 -22" transform="translate(501 160)" fill="#ffe462"/><path d="M0 -22Q2 -2 20 0Q2 3 0 22Q-2 2 -20 0Q-2 -2 0 -22" transform="translate(152 179)" fill="#ffe462"/><path d="M0 -22Q2 -2 20 0Q2 3 0 22Q-2 2 -20 0Q-2 -2 0 -22" transform="translate(546 58)" fill="#ffe462"/><g transform="translate(320 294) rotate(-4)" font-size="86" font-family="Arial Black,Arial,sans-serif" font-style="italic" text-anchor="middle" font-weight="1000" stroke-linejoin="round"><text y="7" stroke="#171338" stroke-width="20">EUCHRE</text><text fill="#ffdb52" stroke="#171338" stroke-width="14" paint-order="stroke fill">EUCHRE</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Euchre's two bowers with hearts as trump, the jack of diamonds and jack of hearts">
+  <rect width="640" height="400" fill="#083745"/>
+  <ellipse cx="320" cy="207" rx="376" ry="262" fill="#075b58"/>
+  <ellipse cx="320" cy="207" rx="329" ry="214" fill="#07826a"/>
+  <path d="M320 220 0 143V54ZM320 220 95 0H182ZM320 220 306 0H355ZM320 220 501 0H614ZM320 220 640 102V156ZM320 220 640 239V321ZM320 220 491 400H418ZM320 220 257 400H218ZM320 220 0 390V278Z" fill="#79f8bf" opacity=".18"/>
+  <g transform="translate(177 204) rotate(-11)" stroke-linejoin="round">
+    <rect x="-116" y="-136" width="230" height="309" rx="27" fill="#043b40" stroke="#043b40" stroke-width="11"/>
+    <rect x="-118" y="-147" width="232" height="308" rx="22" fill="#8adccf" stroke="#063040" stroke-width="9"/>
+    <rect x="-118" y="-154" width="232" height="304" rx="22" fill="#effffb" stroke="#063040" stroke-width="8"/>
+    <path d="M-114-132q0-18 21-18H90q20 0 20 20v43L-114 10Z" fill="#fff"/>
+    <rect x="-102" y="-138" width="200" height="271" rx="11" fill="none" stroke="#9acfc5" stroke-width="4"/>
+    <path d="M-70-123h65v19h-12v42q0 34-36 34-33 0-36-34l23-3q1 16 13 16 11 0 11-13v-42h-28Z" fill="#cf143a"/>
+    <path d="M37-119 9-77l28 42 27-42Z" fill="#cf143a"/>
+    <g transform="translate(-9 19) scale(.93)">
+      <path d="M1-56 65 27 1 111-63 27Z" fill="#ce113f" stroke="#a30835" stroke-width="6"/>
+      <path d="M1-54 61 27 1 46-59 27Z" fill="#ff3453"/>
+      <path d="M1-54-59 27 1 0Z" fill="#ff91a2"/>
+      <path d="M-59 27 1 106V46Z" fill="#f62247"/>
+      <path d="M1 0 25 28 1 56-22 28Z" fill="#ff576e"/>
+    </g>
+  </g>
+  <g transform="translate(385 210) rotate(9)" stroke-linejoin="round">
+    <rect x="-120" y="-141" width="242" height="321" rx="28" fill="#072838" opacity=".7"/>
+    <rect x="-124" y="-154" width="245" height="321" rx="25" fill="#b46c13" stroke="#0d2832" stroke-width="9"/>
+    <rect x="-124" y="-162" width="245" height="318" rx="25" fill="#ffce3f" stroke="#472823" stroke-width="7"/>
+    <rect x="-112" y="-150" width="221" height="294" rx="14" fill="#fff4d3" stroke="#f79123" stroke-width="4"/>
+    <path d="M-110-134q0-14 12-14H92q15 0 15 15v40L-110 12Z" fill="#fff"/>
+    <g fill="#d01034">
+      <path d="M-73-131h68v19h-13v43q0 37-38 37-34 0-37-36l24-3q1 18 14 18 11 0 11-15v-44h-29Z"/>
+      <path transform="translate(-49 87) scale(1.53)" d="M62-106C48-123 31-102 47-87L62-72 77-87C93-102 76-123 62-106Z"/>
+    </g>
+    <g transform="translate(-13 20) scale(.93)">
+      <path d="M14-15C-25-77-93-10-47 46L14 107 75 46C121-10 53-77 14-15Z" fill="#ec1741" stroke="#b81032" stroke-width="6"/>
+      <path d="M14 3Q-21-55-56-1C-45-40-7-51 14-15 44-59 85-28 85 4 72-13 45-35 14 3Z" fill="#ff5773"/>
+      <path d="M14 73Q64 47 85 11C83 37 39 75 14 101L-39 49Z" fill="#ba0d3a"/>
+      <path d="M-42-1Q-34-19-17-16" stroke="#fff7c2" stroke-width="10" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+  <path d="M30 238Q25 221 8 216Q25 211 30 194Q35 211 52 216Q35 221 30 238ZM558 294Q551 257 515 250Q551 244 558 207Q565 244 599 250Q565 257 558 294ZM573 208Q569 192 552 187Q569 183 573 166Q578 184 595 187Q578 192 573 208Z" fill="#ffec87"/>
+  <path d="M224 42 207 19l13-7 11 27ZM242 37l7-32 15 6-15 30ZM260 44l24-24 8 14-27 15Z" fill="#ffcf41"/>
+</svg>

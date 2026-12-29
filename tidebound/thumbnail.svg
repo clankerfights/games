@@ -1,33 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
-<rect width="400" height="260" fill="#0c647d"/>
-<path fill="#108c9f" d="M0 91Q212 -12 400 72V224Q237 153 0 218"/>
-<path fill="#18bdbf" d="M0 151Q89 97 204 128T400 104V221H0Z"/>
-<circle cx="195" cy="105" r="89" fill="#ffcb57"/>
-<circle cx="195" cy="105" r="77" fill="#ffe499"/>
-<g stroke-linecap="round" stroke-linejoin="round">
-<path fill="none" stroke="#fffbee" stroke-width="5" d="M50 54q13 -5 21 7q4 -14 22 -15M295 45q10 -2 16 8q8 -13 21 -11M328 70q9 0 15 7q6 -12 17 -10"/>
-<path fill="#70f1de" d="M0 164Q79 135 139 152Q254 181 400 137V231H0Z"/>
-<path fill="#0e6680" stroke="#d5ffea" stroke-width="6" d="M78 168l50 -26h146l59 26 -40 28H128Z"/>
-<path fill="#f49752" stroke="#103c57" stroke-width="5" d="M93 160l59 -29h109l54 29 -44 24H139Z"/>
-<path fill="#ffdf90" d="M102 159l54 -24h101l49 24 -55 15h-97Z"/>
-<path fill="#28886e" d="M114 152q6 -26 34 -22q17 -16 33 6q33 -15 69 -6q21 -2 33 20Z"/>
-<g stroke="#102e46" stroke-width="6">
-<path d="M157 151l19 -79h42l19 79Z" fill="#fff9de"/>
-<path d="M178 71V43h39v28Z" fill="#ffb63f"/>
-<path d="M160 72h75M166 44l31 -23 32 23Z" fill="#fe6242"/>
-<path d="M197 23v-9"/>
-</g>
-<path fill="#f85c41" d="M176 82h42l6 25h-54ZM166 125h62l6 23h-74Z"/>
-<path fill="#153448" d="M190 154v-14a8 8 0 0 1 16 0v14ZM193 87h9v13h-9Z"/>
-<path fill="#fff6ac" d="M186 51h21v13h-21Z"/>
-<path fill="#ffe79a" opacity=".7" d="M221 52L375 19l-6 66 -148 -22Z"/>
-<g stroke="#11354c" stroke-width="4">
-<path fill="#f17154" d="M36 118l49 -32v34Z"/>
-<path fill="#fff9d4" d="M87 125V63q21 28 30 57Z"/>
-<path fill="#d06f3f" d="M28 128h92l-16 20H54Z"/>
-</g>
-<path fill="#0a415d" d="M0 175Q98 206 200 196T400 168V260H0Z"/>
-<path stroke="#98fff2" fill="none" stroke-width="4" d="M30 158h40M280 133h31m28 25h28M2 174q85 27 192 22t204 -29"/>
-</g>
-<text x="200" y="242" text-anchor="middle" fill="#fff4ce" font-family="Georgia,serif" font-weight="bold" letter-spacing="4" font-size="43">TIDEBOUND</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Trade wood for fish and build a beacon on a map of hexagonal islands.">
+  <path fill="#08778c" d="M0 0h640v400H0z"/>
+  <path fill="#14aeb5" d="M0 148Q135-21 286 22T640 0v207Q464 174 415 243T0 370Z"/>
+  <g stroke="#94ede0" stroke-linecap="round" fill="none" stroke-width="6">
+    <path d="M38 184h35m-55 13h22m545-13h23m-44 14h29m-350-144h21m107-20h31M26 348h18m540-5h32"/>
+  </g>
+  <g transform="scale(1 .78)">
+  <g stroke="#093653" stroke-width="9" stroke-linejoin="round">
+    <path fill="#07526e" d="m80-9-60 99v21l60 98h114l58-98V90L194-9Zm366 0-58 99v21l58 98h114l60-98V90L560-9ZM80 209l-60 99v21l60 98h114l58-98v-21l-58-99Zm366 0-58 99v21l58 98h114l60-98v-21l-60-99Z"/>
+    <path fill="#69d677" d="M80-9h114l58 99-58 98H80l-60-98Z"/>
+    <path fill="#f1a8ff" d="M446-9h114l60 99-60 98H446l-58-98Z"/>
+    <path fill="#87ce40" d="M80 209h114l58 99-58 98H80l-60-98Z"/>
+    <path fill="#43d7ed" d="M446 209h114l60 99-60 98H446l-58-98Z"/>
+  </g>
+  <g fill="none" stroke-width="7">
+    <path d="M85 3 33 90l53 87h100" stroke="#cbff97"/>
+    <path d="m453 2-52 88 52 87h100" stroke="#ffdbfe"/>
+    <path d="M191 220H86l-53 88 49 83" stroke="#d5f980"/>
+    <path d="M554 220H453l-52 88 49 83" stroke="#c2fcff"/>
+  </g>
+
+  <!-- A timber island and an opal island with their production rolls. -->
+  <g stroke="#0b3c49" stroke-width="8" stroke-linejoin="round">
+    <path fill="#0c7154" d="M148 25 104 86h19l-32 38h26v21h61v-21h28l-28-38h16Z"/>
+    <path fill="#16ae68" d="M102 11 64 77h13l-29 41h43v20h26v-20h37l-30-41h15Z"/>
+  </g>
+  <path fill="#8bea68" d="m101 28-28 45h18l-27 36h30Z"/>
+  <path fill="#922ac3" stroke="#461763" stroke-linejoin="round" stroke-width="9" d="m429 79 39-51h70l42 51-76 74Z"/>
+  <path fill="#e661f9" d="M438 79h133l-67 66Z"/>
+  <path fill="#ffedff" d="m470 33-32 42h42l28-42Z"/>
+  <path fill="#faafef" d="M480 79h51l-27 66Z"/>
+  <path fill="#ca55e9" d="m480 75 28-42 23 42Z"/>
+  <path fill="#ffe3fc" d="M509 33h27l35 42h-40Z"/>
+  <g stroke="#103a4c" stroke-width="7" fill="#fff4c9">
+    <ellipse cx="137" cy="151" rx="30" ry="38"/><ellipse cx="503" cy="151" rx="30" ry="38"/>
+  </g>
+  <g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="54" text-anchor="middle" fill="#1a2a46">
+    <text x="137" y="170" transform="translate(27 0) scale(.8 1)">6</text><text x="503" y="170" transform="translate(101 0) scale(.8 1)">3</text>
+  </g>
+
+  <!-- Beacon and jetty on the central island. -->
+  <path fill="#a55b2a" d="M198 201v15l61 105h122l61-105v-15L381 98H259Z" stroke="#07314a" stroke-linejoin="round" stroke-width="10"/>
+  <path fill="#ffca55" d="M198 201 259 98h122l61 103-61 104H259Z" stroke="#07314a" stroke-linejoin="round" stroke-width="10"/>
+  <path fill="#fff295" d="m211 201 54-94h107l43 74-70-11-92 41 8 70Z"/>
+  <ellipse cx="331" cy="251" rx="71" ry="21" fill="#ee8d31"/>
+  <g stroke="#07314a" stroke-width="10" stroke-linejoin="round">
+    <path d="M239 252h167l-18-28H259Z" fill="#984e37"/>
+    <path fill="#fff4da" d="m285 119-25 120h120l-25-120Z"/>
+    <path d="M275 57h90v71h-90Z" fill="#ffb811"/>
+    <path d="M320 42V13M253 69l67-48 67 48Z" fill="#f93d43" stroke-linecap="round"/>
+  </g>
+  <path d="M320 29 267 64h33Z" fill="#ff8272"/>
+  <path d="m279 172 82-29 8 43-99 33Z" fill="#fa3841"/>
+  <path d="m341 135 11 1 21 98h-13Z" fill="#8a2340" opacity=".42"/>
+  <path d="M304 238v-23a16 16 0 0 1 32 0v23Z" fill="#13344c"/>
+  <path d="M272 81 200 60v65l72-15Zm96 0 72-21v65l-72-15Z" fill="#fff6a8" opacity=".8"/>
+  <path d="M289 77h34v38h-34z" fill="#fffde8"/>
+  <rect x="255" y="114" width="130" height="24" rx="9" fill="#e53841" stroke="#07314a" stroke-width="9"/>
+
+  <!-- The two sides of a barter. -->
+  <g transform="translate(0 -17) rotate(-16 135 310)" stroke="#532c24" stroke-linejoin="round">
+    <path fill="#a3522d" stroke-width="9" d="M87 265h90v95H87Z"/>
+    <path fill="#b4622f" stroke-width="9" d="M89 304h94q34 29 0 58H89Z"/>
+    <path fill="#aa572d" stroke-width="9" d="M110 250h70q40 24 0 56h-70Z"/>
+    <path fill="#ffb556" d="M118 258h64l8 13h-72Zm-21 56h86l10 13H97Z" stroke="none"/>
+    <ellipse fill="#ffda82" cx="88" cy="333" rx="26" ry="30" stroke-width="8"/>
+    <ellipse fill="#ffda82" cx="110" cy="278" rx="25" ry="29" stroke-width="8"/>
+    <path stroke="#c47238" stroke-width="13" stroke-linecap="round" d="M86 331v6m22-61v6"/>
+  </g>
+  <g transform="translate(0 -17) rotate(-12 513 310)">
+    <path fill="#1080c9" stroke="#07314a" stroke-linejoin="round" stroke-width="9" d="M433 308q43-60 100-24l38-27v98l-39-22q-56 36-99-25Z"/>
+    <path fill="#57bffa" d="M442 307q36-43 87-20l-13 8-27 1-31 12Z"/>
+    <path fill="#f8ffe6" d="M443 308q42 26 86 12l-27 21q-36-1-59-33Z"/>
+    <path fill="#17588e" d="m482 309 31-12-4 20Z"/>
+    <circle cx="465" cy="301" r="8" fill="#092d49"/>
+  </g>
+  <g transform="translate(0 12) scale(1 .88)" fill="#ffe05d" stroke="#15384c" stroke-linejoin="round" stroke-width="9">
+    <path d="M237 293h100v-23l63 40-63 36v-21H237Z"/>
+    <path d="M403 374H301v20l-59-35 59-36v21h102Z" fill="#fff8d7"/>
+  </g>
+  </g>
+  <path d="M28 350h51m510 9h25m-75-15h42m-382 24h31m145-34h35" stroke="#90e2dd" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <g transform="translate(524 332) rotate(-13)">
+    <rect x="-56" y="-37" width="112" height="100" rx="19" fill="#e58c37" stroke="#08324b" stroke-width="9"/>
+    <rect x="-56" y="-53" width="112" height="99" rx="19" fill="#fff4cf" stroke="#08324b" stroke-width="9"/>
+    <g fill="#f3503b">
+      <circle cx="-28" cy="-28" r="11"/><circle cx="0" cy="-4" r="11"/><circle cx="28" cy="20" r="11"/>
+    </g>
+  </g>
 </svg>

@@ -1,7 +1,7 @@
 {
   "slug": "midnight-express",
   "name": "Midnight Express",
-  "description": "A ruby vanishes aboard the night train. Follow the searchlight, test a theory and catch the thief before dawn.",
+  "description": "For fans of Clue. Deduce the thief, tool and train car.",
   "minPlayers": 2,
   "maxPlayers": 4,
   "version": "1.0.0",

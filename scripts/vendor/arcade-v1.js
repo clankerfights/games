@@ -1,4 +1,4 @@
-// Arcade v1. Browser-only view helpers shared by the three games.
+// Arcade v1. Browser-only view helpers shared by the games.
 var Arcade = (function () {
   "use strict";
   var colors = [
@@ -59,6 +59,11 @@ var Arcade = (function () {
       .btn.alt{--pop:#ffffff;--base:#b6b5df}
       .btn:active{translate:0 3px;box-shadow:0 2px var(--base)}
       .help{width:38px;height:38px;flex:none;background:#10132a40;border:2px solid #ffffff68;border-radius:50%;font-size:20px;font-weight:1000}
+      .arcade-tools{display:inline-flex;align-items:center;justify-self:end;gap:6px;flex:none}
+      .arcade-tools [data-spectator] svg{width:21px;height:21px;flex:none}
+      [data-info-rows]{overflow-wrap:anywhere;text-align:left;margin:12px 0}
+      [data-info-rows] dt{font-weight:900;border-top:1px solid #21173530;padding-top:10px}
+      [data-info-rows] dd{font-weight:500;margin:2px 0 10px}
       .av{height:42px;width:42px;flex:none;vertical-align:middle}
       .clip{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       dialog{width:min(380px,92vw);max-height:90%;padding:24px;border:3px solid var(--ink);border-radius:25px;background:#fff8e7;color:var(--ink);box-shadow:0 8px var(--ink);font-size:16px;line-height:1.45}
@@ -89,6 +94,41 @@ var Arcade = (function () {
       html +
       '<button type="button" class="btn" data-close>Got it</button></article>';
     overlay.showModal();
+  }
+  function spectatorRows(info) {
+    return info.rows
+      .map(function (row) {
+        return "<dt>" + escape(row[0]) + "</dt><dd>" + escape(row[1]) + "</dd>";
+      })
+      .join("");
+  }
+  // Only games that explicitly project spectator rows get an inspector.
+  // Some renderers retain their header between updates and others replace it.
+  function updateSpectatorInfo(info) {
+    var tools = root.querySelector(".arcade-tools");
+    var list = overlay.querySelector("[data-info-rows]");
+    if (!info) {
+      if (tools) tools.replaceWith(tools.lastElementChild);
+      if (list) {
+        overlay.close();
+        overlay.replaceChildren();
+      }
+      return;
+    }
+    if (list && overlay.open) list.innerHTML = spectatorRows(info);
+    var help = root.querySelector("button.help:not([data-spectator])");
+    if (!help) return;
+    if (!tools) {
+      tools = document.createElement("div");
+      tools.className = "arcade-tools";
+      tools.innerHTML =
+        '<button class="help" type="button" data-spectator aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>';
+      help.replaceWith(tools);
+      tools.appendChild(help);
+    }
+    var button = tools.querySelector("[data-spectator]");
+    button.title = info.title;
+    button.setAttribute("aria-label", info.title);
   }
   function animate(node, frames, duration, delay) {
     if (reduced.matches || !node) return null;
@@ -324,6 +364,14 @@ var Arcade = (function () {
     root.addEventListener("click", function (event) {
       var el = event.target.closest("button");
       if (!el || !root.contains(el) || el.disabled) return;
+      if (el.hasAttribute("data-spectator") && live.v.spectator) {
+        var info = live.v.spectator;
+        modal(
+          info.title,
+          "<dl data-info-rows>" + spectatorRows(info) + "</dl>",
+        );
+        return;
+      }
       if (el.hasAttribute("data-help")) {
         playgent.sound("ui.click");
         modal(config.title, config.help);
@@ -415,6 +463,7 @@ var Arcade = (function () {
     if (ctx.currentPlayerId) root.dataset.currentPlayer = ctx.currentPlayerId;
     else delete root.dataset.currentPlayer;
     config.render(live, api);
+    updateSpectatorInfo(view.spectator);
     restoreInput(edit);
     ending(view, ctx, id, step);
     recent = live;

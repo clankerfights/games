@@ -398,7 +398,9 @@ var GameLogic = (function () {
     const me = seat(s, id);
     const answer = secret(s).words[0];
     const revealed = !drawing(s);
-    const knows = revealed || me === s.artist || (me >= 0 && s.gains[me] > 0);
+    const spectator = id === null;
+    const knows =
+      spectator || revealed || me === s.artist || (me >= 0 && s.gains[me] > 0);
     const mask = answer
       .split(" ")
       .map((word) => "_".repeat(word.length))
@@ -411,18 +413,35 @@ var GameLogic = (function () {
       artist: s.artist,
       word: knows ? answer : null,
       hint: s.phase === "sketch" ? mask : answer[0] + mask.slice(1),
-      category: s.phase === "sketch" ? null : secret(s).category,
+      category: s.phase === "sketch" && !spectator ? null : secret(s).category,
       misses: me >= 0 ? s.misses[me] : [],
       remaining: me < 0 || me === s.artist ? null : tries - s.misses[me].length,
       markCount: s.ink.length,
       capacity: limit,
+      ...(spectator
+        ? {
+            spectator: {
+              title: "All guesses",
+              rows: s.players.map((p, j) => [
+                p.name,
+                j === s.artist
+                  ? "Drawing · " + secret(s).words.join(" / ")
+                  : [
+                      ...s.misses[j],
+                      ...(s.gains[j] ? ["Solved · +" + s.gains[j]] : []),
+                    ].join(" · ") || "Thinking",
+              ]),
+            },
+          }
+        : {}),
     };
     const people = s.players.map((p, j) => ({
       name: p.name,
       points: s.scores[j],
       gain: s.gains[j],
       out: s.misses[j].length === tries,
-      lastGuess: me === s.artist ? s.misses[j].at(-1) || null : null,
+      lastGuess:
+        spectator || me === s.artist ? s.misses[j].at(-1) || null : null,
     }));
     return {
       view: {

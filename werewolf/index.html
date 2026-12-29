@@ -133,7 +133,9 @@ dialog hr{border:0;border-top:1px solid #457182}
  .lane{gap:8px}
  .house,.lane.two .house{flex:0 0 calc(50% - 4px);height:clamp(62px,8.3vh,88px);border-radius:10px;display:grid;grid-template-columns:40% 60%;grid-template-rows:55% 45%;padding:0;text-align:left;align-items:end;background:radial-gradient(ellipse at 18% 50%,color-mix(in srgb,var(--tint) 34%,#13232f),#0c1d2d 70%)}
  .cottage{grid-row:1/3;align-self:center;width:100%;height:90%}
- .house .name{font-size:17px}
+ .house .name{font-size:clamp(13px,3.55vw,17px)}
+ .lane:not(.two) .house{grid-template-columns:34% 66%;height:clamp(65px,10.5vh,94px)}
+ .lane:not(.two) .badge{font-size:clamp(11px,3.2vw,14px)}
  .badge{align-self:start;font-size:12px;margin-top:3px}
  .place{width:21px;height:21px;left:1px;top:1px;font-size:12px}
  .house[aria-pressed=true]:after{right:-4px;top:-7px;width:20px;height:20px;font-size:12px}
@@ -249,7 +251,7 @@ dialog hr{border:0;border-top:1px solid #457182}
   }
   var jobs={
     Wolf:["Choose your prey","Hunt a villager. Your pack wins when wolves equal or outnumber the rest."],
-    Villager:["Who do you suspect?","Mark a private hunch. Only you see it, and it has no effect on tonight’s hunt."],
+    Villager:["Who do you suspect?","Mark a private hunch. Other players can’t see it. It has no effect on tonight’s hunt."],
     Doctor:["Who will you protect?","Guard one person, including yourself. You can’t guard the same door twice running."],
     Seer:["Look beyond the door","Choose someone to learn at dawn whether they’re a wolf."],
   };
@@ -258,7 +260,7 @@ dialog hr{border:0;border-top:1px solid #457182}
   function caption(v){
     var self=v.players[v.me-1];
     if(v.phase==="over")return [v.quiet===3?"A fragile truce":v.wolvesLeft?"The wolves prevail":"The village survives",v.quiet===3?"Three peaceful rounds end in a draw.":"Every role is revealed. Open the journal to trace the votes."];
-    if(!self)return ["Watching the village","Living roles stay hidden until the end."];
+    if(!self)return [v.phase==="night"?"The village sleeps":v.phase==="vote"?"The secret ballot":"The village debates","Follow every role and choice. Open the journal for private clues."];
     if(!self.alive)return ["You walk among ghosts","Your team can still win. Speak only with the dead in eliminated chat."];
     if(v.mine)return [v.phase==="night"?"Your choice is sealed":v.phase==="debate"?"Ready to vote":"Your vote is sealed",v.phase==="night"?"Wait for dawn. The village is silent.":"Keep talking in room chat while the others decide."];
     if(v.phase==="debate")return ["The village gathers","Question each other in room chat. Give a public statement or signal you’re ready."];
@@ -269,14 +271,26 @@ dialog hr{border:0;border-top:1px solid #457182}
     if("lynched" in d)return d.lynched?named(v,d.lynched)+" was lynched · "+v.players[d.lynched-1].role:"No one was lynched";
     return d.night?named(v,d.night)+" died · "+v.players[d.night-1].role:"Everyone survived the night";
   }
-  function clue(v,n){
+  function clue(v,n,role){
     var who="#"+n.target;
     if(n.finding)return who+" belongs to "+(n.finding==="Wolf"?"the pack":"the village");
     if(n.prey)return "Marked "+who+" · Pack hunted #"+n.prey;
-    return (v.privateRole==="Doctor"?"Protected ":"Suspected ")+who;
+    return ((role||v.privateRole)==="Doctor"?"Protected ":"Suspected ")+who;
+  }
+  function observerNotes(v){
+    return v.players.map(function(p){
+      var d=p.order;
+      var pick=d?(d.target?verbs[d.type]+" → "+named(v,d.target):d.type==="abstain"?"Abstained":"Ready"):"";
+      var log=p.notes.map(function(n){
+        var mark=n.pack?.find(function(a){return a.from===p.seat;});
+        return "Night "+n.round+" · "+clue(v,n,p.role)+(mark?.note?" — "+esc(mark.note):"");
+      });
+      if(pick)log.push("<b>"+pick+"</b>"+(d.note?" — "+esc(d.note):""));
+      return "<p><b>"+named(v,p.seat)+" · "+p.role+"</b><br>"+log.join("<br>")+"</p>";
+    }).join("");
   }
   function journal(v){
-    var names=v.players.map(function(p){return named(v,p.seat);}).join(" · ");
+    var names=v.me?v.players.map(function(p){return named(v,p.seat);}).join(" · "):observerNotes(v);
     var notes=v.notes.map(function(n){
       var notes=(n.pack||[]).map(function(mark){
         return '<br>  #'+mark.from+' → #'+mark.target+' '+esc(mark.note);
@@ -287,7 +301,7 @@ dialog hr{border:0;border-top:1px solid #457182}
       var vote=d.votes?'<p>'+report(v,d)+'.<br>'+d.votes.map(function(b){return "#"+b.from+" → "+(b.target?"#"+b.target:"abstained");}).join(" · ")+'</p>':"";
       return '<hr><p><b>Day '+d.round+'</b><br>'+report(v,{night:d.night})+'</p>'+vote;
     }).join("");
-    return '<p>'+names+'</p>'+(notes?'<p><b>Your private notes</b><br>'+notes+'</p>':"")+(records||"<p>The first dawn will bring news.</p>")+
+    return (v.me?'<p>'+names+'</p>':names)+(notes?'<p><b>Your private notes</b><br>'+notes+'</p>':"")+(records||"<p>The first dawn will bring news.</p>")+
       (v.quiet?'<p>Consecutive peaceful rounds · '+v.quiet+'/3</p>':'');
   }
   function letters(v){
@@ -314,6 +328,7 @@ dialog hr{border:0;border-top:1px solid #457182}
       var idx=m.actions.findIndex(function(a){return a.target===p.seat;});
       var you=v.me===p.seat;
       var label=(you?"You · ":"")+(!p.alive?"Dead · ":"")+(p.role||"Unknown");
+      if(p.order)label+=p.order.target?" → #"+p.order.target:p.order.type==="abstain"?" · Pass":" ✓";
       var body='<span class="place">'+p.seat+'</span>'+cottage(p.seat,!p.alive)+'<span class="name clip" title="'+esc(p.name)+'">'+esc(p.name)+'</span><span class="badge">'+label+'</span>';
       var tag=idx<0?"div":"button";
       var attrs=idx<0?"":api.attrs(idx,verbs[m.actions[idx].type]+" #"+p.seat+" "+p.name+(you?" (you)":""))+'aria-pressed="false" type="button"';
@@ -350,7 +365,7 @@ dialog hr{border:0;border-top:1px solid #457182}
     if(d)playgent.sound("ui.tick");
   }
   function click(el,m,api){
-    if(el.id==="book"){api.modal("Village journal",journal(m.v));return true;}
+    if(el.id==="book"){api.modal("Village journal",'<div id="records">'+journal(m.v)+"</div>");return true;}
     if(el.id==="letters"){api.modal(m.v.packMarks?"Pack notes":"Statements",'<div class="letters">'+letters(m.v)+'</div>');return true;}
     var idx=Number(el.dataset.actionIdx);
     if(el.classList.contains("house")){
@@ -396,6 +411,8 @@ dialog hr{border:0;border-top:1px solid #457182}
   }
   function render(m,api){
     var root=api.root,v=m.v;
+    var records=document.querySelector("dialog[open] #records");
+    if(records)records.innerHTML=journal(v);
     var key=JSON.stringify([m.ctx.myId,v.me,v.phase,v.round,v.players,v.notes,v.mine,m.actions]);
     root.onkeydown=function(e){keydown(e,m,api);};
     if(lastKey===key){updateLetters(v,api);return;}

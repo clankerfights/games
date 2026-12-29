@@ -73,7 +73,7 @@ await test("night has uniform participation and pack-only coordination, includin
   assert.equal(view(s, peer).agentView.packMarks[0].note, hunt.note);
   for (const viewer of [
     outsider,
-    undefined,
+    { id: "unknown" },
     ...alive(s, "Seer"),
     ...alive(s, "Doctor"),
   ]) {
@@ -98,7 +98,7 @@ await test("night has uniform participation and pack-only coordination, includin
     JSON.stringify(view(s, leader).agentView.notes).includes("Last whisper"),
   );
   assert.ok(!JSON.stringify(view(s, targetA)).includes("Last whisper"));
-  assert.ok(!JSON.stringify(view(s)).includes("Last whisper"));
+  assert.ok(JSON.stringify(view(s)).includes("Last whisper"));
 });
 
 await test("guard saves, private inspection, optional chat, secret ballot, no repeat guard and no stale orders", () => {
@@ -111,7 +111,7 @@ await test("guard saves, private inspection, optional chat, secret ballot, no re
   assert.equal(s.history[0].night, null);
   assert.equal(view(s, seer).agentView.notes[0].finding, "Wolf");
   assert.ok(!JSON.stringify(view(s, doctor)).includes("finding"));
-  assert.ok(!JSON.stringify(view(s)).includes("finding"));
+  assert.ok(JSON.stringify(view(s)).includes("finding"));
   const debate = offer(s, seer);
   assert.equal(debate.deadline.timeoutMs, 90000);
   assert.ok(debate.decision.options.every((o) => o.required === false));

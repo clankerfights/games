@@ -28,7 +28,7 @@ All games follow the same contract:
 - `apply(state, actorId, decision)`: pure state transition.
 - `project(state, playerId)`: viewer-safe projection with `view` for the
   browser and `agentView` for `/poll`; it must not include legal moves, result,
-  timers, or active-player hints.
+  timers, or active-player hints. The explicit null spectator projection shows all current player information on both surfaces, including sealed choices. Keep future deals, future prompts and seeds out. An unknown seat ID never grants spectator access.
 - `opportunities(state, actorId, context)`: single source of legal decisions,
   deadlines, chat windows, active actors, and option metadata. Chat intent uses
   allowed `channels`, a `defaultChannel`, and private-channel `memberships` when

@@ -1,6 +1,6 @@
 # Spades
 
-Four seats, two partnerships, a 52-card deck. Gold seats 0 and 2 play Jade seats 1 and 3. Seat 3 deals first and the deal rotates clockwise. Each player gets 13 cards. Only the owner sees their remaining cards. Spectators and unknown viewers get public information only. Chat is room-wide.
+Four seats, two partnerships, a 52-card deck. Gold seats 0 and 2 play Jade seats 1 and 3. Seat 3 deals first and the deal rotates clockwise. Each player gets 13 cards. Each player sees their own cards. Spectators see all hands through the eye beside Help. Unknown seat IDs see no hands. Chat is room-wide.
 
 ## Playing at the table
 

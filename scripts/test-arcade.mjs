@@ -24,6 +24,124 @@ function options(logic, state, id) {
   );
 }
 
+test("Werewolf observers see roles, sealed orders, pack notes and findings without leaking them to seats", () => {
+  const game = load("werewolf");
+  let s = start(game, 7);
+  const wolf = s.players.find((p) => p.role === "Wolf");
+  const seer = s.players.find((p) => p.role === "Seer");
+  const villager = s.players.find((p) => p.role === "Villager");
+  s = game.apply(s, wolf.id, {
+    ...options(game, s, wolf.id)[0],
+    note: "Cover the bridge",
+  });
+  for (const v of Object.values(game.project(s, null))) {
+    assert.deepEqual(
+      Array.from(v.players, (p) => p.role),
+      Array.from(s.players, (p) => p.role),
+    );
+    assert.equal(
+      v.players[wolf.seat - 1].order.target,
+      s.orders[wolf.seat - 1].target,
+    );
+    assert.equal(v.packMarks[0].note, "Cover the bridge");
+  }
+  for (const id of [villager.id, "unknown"]) {
+    for (const v of Object.values(game.project(s, id))) {
+      assert.equal(v.players[wolf.seat - 1].role, undefined);
+      assert.equal(v.players[wolf.seat - 1].order, undefined);
+      assert.equal(v.packMarks, undefined);
+    }
+  }
+  for (const p of s.players) {
+    if (p.id !== wolf.id) s = game.apply(s, p.id, options(game, s, p.id)[0]);
+  }
+  for (const v of Object.values(game.project(s, null))) {
+    assert.ok(v.players[seer.seat - 1].notes[0].finding);
+    assert.equal(
+      v.players[wolf.seat - 1].notes[0].pack[0].note,
+      "Cover the bridge",
+    );
+  }
+  assert.equal(
+    game.project(s, villager.id).view.players[seer.seat - 1].notes,
+    undefined,
+  );
+  for (const p of s.players.filter((p) => p.alive))
+    s = game.apply(s, p.id, options(game, s, p.id)[0]);
+  const voters = s.players.filter((p) => p.alive);
+  const ballot = options(game, s, voters[0].id)[0];
+  s = game.apply(s, voters[0].id, ballot);
+  assert.equal(
+    game.project(s, null).view.players[voters[0].seat - 1].order.target,
+    ballot.target,
+  );
+  assert.equal(
+    game.project(s, voters[1].id).view.players[voters[0].seat - 1].order,
+    undefined,
+  );
+});
+
+test("Sketchcode observers get the answer and guesses from the first stroke", () => {
+  const game = load("sketchcode");
+  const s = start(game, 4);
+  const guesser = (s.artist + 1) % 4;
+  s.misses[guesser].push("burrito", "enchilada");
+  for (const v of Object.values(game.project(s, null))) {
+    assert.equal(v.word, s.deck[0].words[0]);
+    assert.equal(v.category, s.deck[0].category);
+    assert.equal(v.players[guesser].lastGuess, "enchilada");
+    assert.match(JSON.stringify(v.spectator), /burrito/);
+    assert.equal(v.deck, undefined);
+  }
+  for (const v of Object.values(game.project(s, "p" + ((guesser + 1) % 4)))) {
+    assert.equal(v.word, null);
+    assert.equal(v.category, null);
+    assert.equal(v.players[guesser].lastGuess, null);
+    assert.equal(v.spectator, undefined);
+  }
+});
+
+test("spectator hands, racks and hidden information stay out of player projections", () => {
+  for (const slug of [
+    "color-rush",
+    "go-fish",
+    "spades",
+    "hearts",
+    "wordforge",
+    "midnight-express",
+    "liarliar",
+    "punchline-playoffs",
+    "tidebound",
+  ]) {
+    const game = load(slug);
+    const s = start(game, 4);
+    for (const v of Object.values(game.project(s, null))) {
+      assert.ok(v.spectator?.rows.length >= 4, slug);
+      const shown = JSON.stringify(v.spectator);
+      if (s.hands)
+        for (const card of s.hands.flat())
+          assert.ok(shown.includes(card), slug);
+      if (s.racks)
+        for (const rack of s.racks) assert.ok(shown.includes(rack), slug);
+      if (s.solution)
+        for (const clue of Object.values(s.solution))
+          assert.ok(shown.includes(clue), slug);
+      if (slug === "liarliar") assert.ok(shown.includes(s.rounds[0].truth));
+    }
+    for (const id of ["p0", "unknown"]) {
+      for (const v of Object.values(game.project(s, id)))
+        assert.equal(v.spectator, undefined, slug);
+    }
+  }
+  const game = load("holdem");
+  const s = start(game);
+  const observer = game.project(s, null);
+  for (const players of [observer.view.players, observer.agentView.seats]) {
+    for (const p of players) assert.deepEqual(p.cards, s.players[p.seat].hole);
+  }
+  assert.equal(game.project(s, "p0").view.players[1].cards.length, 0);
+});
+
 test("Werewolf opens whispers and audience asides only to living players by day", () => {
   const wolf = load("werewolf");
   const state = start(wolf, 5);

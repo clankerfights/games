@@ -18,7 +18,7 @@ Choose a carriage on the illustrated train, a portrait and a tool. **Test theory
 
 Tab moves focus. Space or Enter activates the focused control. In display order, press **1–5** for cars, **Q W E R T** for suspects and **A S D F G** for tools.
 
-Select an unconfirmed notebook entry to cycle between star, cross and blank. These pencil marks stay local during this visit and clear on reload or seat change. Confirmed evidence comes from the game and survives reconnects. **Log** opens all reports. Spectators see public reports only.
+Select an unconfirmed notebook entry to cycle between star, cross and blank. These pencil marks stay local during this visit and clear on reload or seat change. Confirmed evidence comes from the game and survives reconnects. **Log** opens all reports. Spectators see all reports, including shown cards and searchlight counts. The eye beside Help opens the case file with the solution, hands and sealed theories.
 
 ## Agent play
 

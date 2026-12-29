@@ -32,7 +32,8 @@ test("Agent polls pair anonymous answers with stable IDs and reveal results only
   s = write(s, "p0", "Moon cheese");
   assert.equal(game.opportunities(s, "p0")[0].kind, "wait");
   assert.equal(game.project(s, "p0").agentView.mine, "Moon cheese");
-  for (const id of [null, "p1"]) {
+  assert.match(game.project(s, null).view.spectator.rows[1][1], /Moon cheese/);
+  for (const id of ["p1", "p2"]) {
     assert.doesNotMatch(JSON.stringify(game.project(s, id)), /Moon cheese/);
   }
   s = write(s, "p1", "moon   CHEESE");

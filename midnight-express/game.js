@@ -236,11 +236,39 @@ var GameLogic = (function () {
       shown: evidence(s, i),
       myOrder: i < 0 ? null : s.locked[i],
       reports: s.history.map(function (r) {
-        if (r.seat === i) return r;
+        if (id === null || r.seat === i) return r;
         return { seat: r.seat, order: r.order, responder: r.responder };
       }),
-      solution: s.phase === "over" ? s.solution : null,
+      solution: id === null || s.phase === "over" ? s.solution : null,
     };
+    if (id === null) {
+      var rows = [
+        [
+          "Solution",
+          [s.solution.suspect, s.solution.tool, s.solution.car].join(" · "),
+        ],
+      ];
+      s.players.forEach(function (p, k) {
+        var d = s.locked[k];
+        var order = d
+          ? " · " + d.type + " " + [d.suspect, d.tool, d.car].join(" / ")
+          : "";
+        rows.push([p.name, s.hands[k].join(" · ") + order]);
+      });
+      s.history.forEach(function (r) {
+        if (!r.shown && r.matches == null) return;
+        rows.push([
+          "Round " + r.order.round + " · " + s.players[r.seat].name,
+          (r.shown || "No card") +
+            (r.matches == null ? "" : " · " + r.matches + " correct"),
+        ]);
+      });
+      var spectator = { title: "Case file", rows };
+      return {
+        view: { ...view, spectator },
+        agentView: { ...agentView(view), spectator },
+      };
+    }
     return { view: view, agentView: agentView(view) };
   }
   function opportunities(s, id) {

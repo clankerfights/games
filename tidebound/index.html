@@ -175,6 +175,11 @@ dialog hr {border:0;border-top:1px dashed #bc9d6c}
   .choices{gap:7px}
 }
 @media(max-width:375px) {
+  header:has(.arcade-tools){gap:3px}
+  header:has(.arcade-tools) .logo{font-size:15px}
+  header:has(.arcade-tools) .die{width:21px}
+  header:has(.arcade-tools) .group{gap:2px}
+  header:has(.arcade-tools) .book{flex:none;width:32px}
   .logo svg,.costs .mini b.zero {display:none}
   .costs{gap:1px}
   .costs>span {font-size:11px;gap:1px}
@@ -440,7 +445,7 @@ function status(m){
       title="Trade from seat "+o.from;
       hint="Take 1 "+o.give+" for 1 "+o.want+"."+(m.actions.length===1?" You have no "+o.want+".":"");
     }else{
-      title="Offer sent";
+      title=v.me<0?"Offer from seat "+o.from:"Offer sent";
       hint="Seat "+o.to+" is deciding on 1 "+o.give+" for 1 "+o.want+".";
     }
   } else if(!m.actions.length){

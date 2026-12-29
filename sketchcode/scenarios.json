@@ -1,7 +1,7 @@
 {
   "scenarios": [
     {
-      "name": "Batch renders publicly while word and guesses stay private",
+      "name": "The artist and spectators see the answer and wrong guesses while unsolved players see hints",
       "players": 3,
       "seed": 42,
       "actions": [
@@ -57,9 +57,9 @@
           {
             "playerId": null,
             "equals": {
-              "view.word": null,
-              "agentView.word": null,
-              "agentView.players[2].lastGuess": null
+              "view.word": "castle",
+              "agentView.word": "castle",
+              "agentView.players[2].lastGuess": "house"
             }
           }
         ]

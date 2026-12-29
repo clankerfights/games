@@ -8,7 +8,7 @@ votes to draw an effect.
 | Manifest key | Browser global | What to use it for |
 | --- | --- | --- |
 | `motion` | `Motion` 12.38.0 | Keyframes, numeric timelines and transform animation |
-| `arcade` | `Arcade` 1.0.1 | Input dispatch, help, shared visual components, state changes and test hooks |
+| `arcade` | `Arcade` 1.1.0 | Input dispatch, help, shared visual components, state changes and test hooks |
 | `pixi` | `PIXI` 8.17.0 | Optional transparent decorative layer, e.g. table lights or ocean ripples |
 
 Start with `"libraries": ["motion", "arcade"]` as in [LiarLiar](../liarliar/index.html).
@@ -66,6 +66,10 @@ moves from `m.actions`. Never reconstruct eligibility from a seat index or a
 timer. A player can be waiting while several other players have decisions.
 `opportunities()` owns deadlines and chat, including `kind: "wait"`. Timeout
 decisions must pass the same validation as a regular submission.
+
+## Spectator information
+
+Show important facts directly on the board. For longer lists, add `spectator: { title, rows }` to the explicit null viewer’s browser and agent projections. Each row is a pair of plain text strings for a label and its detail. Arcade places an eye button next to Help, escapes both strings and updates the open dialog on new projections. Keep this field out of seat projections.
 
 ## Buttons, forms and dialogs
 

@@ -254,7 +254,7 @@
     var v=m.v, first=m.actions[0]?.card, suit=v.table[0]?.card[1], over=v.phase==="over";
     var active=v.players.find(function(p){return p.id===m.ctx.currentPlayerId});
     if(over)return ["Lowest score · "+Math.min.apply(null,v.score),"See Review for the full scorecard."];
-    if(v.me<0)return ["Watching Hearts","Hands stay private. Review shows every public trick."];
+    if(v.me<0)return ["Watching Hearts","Open the eye for every hand and pass."];
     if(v.phase==="pass")return first?["Pick card "+(v.sent.length+1)+" of 3","Choose from your hand. Each pick is final."]:["Three cards locked","Waiting for the other players to finish passing."];
     var hint=v.high?short(v.high.card)+" is high · "+v.table.reduce(function(n,p){return n+(p.card==="QS"?13:p.card[1]==="H"?1:0)},0)+" points on the table":"Each ♥ costs 1 · Q♠ costs 13";
     if(!first)return [active?active.name+" to play":"Waiting for a play",hint];

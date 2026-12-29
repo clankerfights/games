@@ -17,9 +17,7 @@ spot the truth among the other answers. Earn 500 for a correct vote and
 Each writing and voting decision has a 60-second fallback. A submitted player
 waits without resetting anyone else's deadline. The [rules](./game.js)
 select five different prompts in setup, shuffle the ballot order and keep
-a private bank of plausible fallback bluffs. Only the writer sees their
-own text before voting. `project` omits authors, truth flags and vote records
-until the reveal, including for spectators and agents.
+a private bank of plausible fallback bluffs. Players see their own text before voting and anonymous options until the reveal. Spectators can open the eye beside Help to see the truth, submitted bluffs and votes.
 
 ## Mouse and keyboard
 

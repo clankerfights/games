@@ -141,7 +141,9 @@ input:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid 
 }
 @media(max-width:530px){.strip svg{display:none}.strip{height:56px}.pill{font-size:12px}.eyebrow span{max-width:15vw}.strip .hint{max-width:18%;text-align:right}.word{max-width:58%}}
 @media(max-width:370px){.brand svg{display:none}#game{padding-inline:10px}.strip .eyebrow b,.strip .hint{font-size:9px}.item .av{width:26px;height:26px}.tool.dot::before{height:25px}.caption strong em{display:none}.word.mask{font-size:14px}.word{font-size:16px}}
- .note,.note p,.answer{overflow-wrap:anywhere}#empty{grid-template-columns:minmax(0,1fr)}@media(max-width:370px){.caption strong em{display:block;padding:1px;font-size:8px}}</style>
+ .note,.note p,.answer{overflow-wrap:anywhere}#empty{grid-template-columns:minmax(0,1fr)}@media(max-width:370px){.caption strong em{display:block;padding:1px;font-size:8px}}
+@media(max-width:490px){header:has(.arcade-tools) .brand svg{display:none}header:has(.arcade-tools) .brand{font-size:clamp(21px,6.6vw,32px)}#round{white-space:nowrap;gap:2px;font-size:12px;padding:0 7px}}
+</style>
 </head>
 <body>
 <div id="game">
@@ -662,15 +664,15 @@ function hud() {
   const artistName = v.players[v.artist].name;
   const role = reveal ? "Answer" : spec ? "Watch" : artist ? "Draw" : solved ? "Solved" : "Guess";
   const glyph = reveal || solved ? "check" : artist ? "pen" : "eye";
-  el("round").innerHTML = over ? "Final" : 'Round '+v.round+' <span>/ '+v.total+'</span>';
+  el("round").innerHTML = over ? "Final" : (spec ? "" : "Round ")+v.round+' <span>/ '+v.total+'</span>';
   el("word").textContent = v.word || v.hint;
   el("word").classList.toggle("mask",!v.word);
   el("role").innerHTML = icon(glyph)+'<b>'+role+'</b>';
-  el("reward").innerHTML = (reveal || hint) ? escape(v.category)
+  el("reward").innerHTML = (reveal || hint || spec) ? escape(v.category)
     : solved ? icon("star")+"+"+v.players[v.me].gain+" pts"
     : spec ? "Live" : icon("star")+"+"+(artist ? credit : prize)+(artist ? " each" : " pts");
   el("lead").textContent = reveal ? "Blank page!" : artist ? "Draw here" : artistName + " is drawing";
-  el("sub").textContent = reveal ? "No marks made" : artist ? "Drag to sketch · No writing or numbers" : "Guess when the first mark lands";
+  el("sub").textContent = reveal ? "No marks made" : artist ? "Drag to sketch · No writing or numbers" : spec ? "Waiting for the first mark" : "Guess when the first mark lands";
   ["tools","paints","divide"].forEach(id => {el(id).hidden = !interactive();});
   el("entry").hidden = !showForm;
   el("status").hidden = interactive() || showForm;
@@ -704,7 +706,7 @@ function hud() {
       : "Start with the outline. To fill a shape, select it and tap the size dot until it turns into a diamond.",
       v.markCount+" / "+v.capacity+" marks  ·  Arrows + Space");
   } else if (spec) {
-    showStatus(artistName+" is drawing", "Watching · "+v.markCount+" marks");
+    showStatus(v.players.filter((p,i) => i!==v.artist && p.gain>0).length+" of "+(v.players.length-1)+" solved", "Open the eye to see every guess");
     note(v,"Can you tell?",hint ? "The category is "+v.category+". Use the first letter to narrow it down." : "A category and first letter appear after 38 seconds.");
   } else if (solved) {
     showStatus("You got it! +"+v.players[v.me].gain, "Keep the answer secret");

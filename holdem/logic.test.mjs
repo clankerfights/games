@@ -71,15 +71,18 @@ await test("heads up the button posts small, acts first preflop and last thereaf
   assert.equal(s.actor, s.button);
 });
 
-await test("public, waiting and agent views hide folded and uncalled cards through the next deal", () => {
+await test("spectators see folded and uncalled cards while other seats see only showdowns", () => {
   const s = table(3);
   for (const id of [null, "visitor", "p0", "p1", "p2"]) {
     const { view, agentView } = game.project(s, id);
     for (const p of s.players) {
-      assert.equal(view.players[p.seat].cards.length, p.id === id ? 2 : 0);
+      assert.equal(
+        view.players[p.seat].cards.length,
+        id === null || p.id === id ? 2 : 0,
+      );
       assert.equal(
         agentView.seats[p.seat].cards?.length ?? 0,
-        p.id === id ? 2 : 0,
+        id === null || p.id === id ? 2 : 0,
       );
     }
     for (const key of ["decks", "runout", "hole", "seed"])
@@ -88,8 +91,8 @@ await test("public, waiting and agent views hide folded and uncalled cards throu
   const ended = act(act(s, "fold"), "fold");
   const pub = game.project(ended, null);
   assert.equal(pub.view.board.length, 0);
-  assert.ok(pub.view.players.every((p) => !p.cards.length));
-  assert.ok(pub.agentView.seats.every((p) => !p.cards));
+  assert.ok(pub.view.players.every((p) => p.cards.length === 2));
+  assert.ok(pub.agentView.seats.every((p) => p.cards.length === 2));
   assert.equal(pub.view.pot, 20);
   assert.equal(pub.view.payout.returned, 10);
   const next = act(ended, "continue");
@@ -98,9 +101,14 @@ await test("public, waiting and agent views hide folded and uncalled cards throu
   const shown = game.project(showdown, null);
   assert.deepEqual(
     Array.from(shown.view.players, (p) => p.cards.length),
-    [0, 2, 2],
+    [2, 2, 2],
   );
-  assert.ok(!shown.agentView.seats[0].cards);
+  assert.equal(shown.agentView.seats[0].cards.length, 2);
+  assert.equal(
+    game.project(showdown, "p1").agentView.seats[0].cards,
+    undefined,
+  );
+  assert.equal(game.project(ended, "p0").view.players[1].cards.length, 0);
   assert.equal(game.project(showdown, "p0").view.players[0].cards.length, 2);
 });
 

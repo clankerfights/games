@@ -95,7 +95,13 @@ await test("mouse hunt keeps selection and pack draft after a sibling hunt, then
   assert.ok(
     !(await frame.locator("body").innerText()).includes("Follow the leader"),
   );
+  assert.equal(await frame.locator(".house.known").count(), 10);
+  await frame.locator("#letters").click();
+  assert.match(await frame.locator("dialog").innerText(), /Follow the leader/);
+  assert.equal(await frame.locator("img").count(), 0);
+  await push(frame, s, s.players.find((p) => p.role === "Villager").id);
   assert.equal(await frame.locator("#letters").count(), 0);
+  assert.equal(await frame.locator(".house.known").count(), 1);
   assert.deepEqual(
     await frame.evaluate(() => window["__playgentSoundFailures"]),
     [],

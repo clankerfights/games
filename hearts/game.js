@@ -238,6 +238,25 @@ var GameLogic = (function () {
     }
     if (v.lastTrick) poll.lastTrick = v.lastTrick;
     if (v.ledger.length) poll.lastHand = v.ledger.at(-1);
+    if (id === null) {
+      var spectator = {
+        title: "Hands and passes",
+        rows: s.players.map(function (p, i) {
+          var sent = s.sent[i];
+          var pass = sent.length
+            ? " · " +
+              (passing ? "Passing" : "Passed") +
+              " to " +
+              s.players[(i + s.offset) % 4].name +
+              " · " +
+              sent.join(" ")
+            : "";
+          return [p.name, (s.hands[i].join(" ") || "Empty") + pass];
+        }),
+      };
+      Object.assign(v, { spectator });
+      Object.assign(poll, { spectator });
+    }
     return { view: v, agentView: poll };
   }
   function prompt(s, i, cards) {

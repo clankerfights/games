@@ -27,7 +27,7 @@ Seeded vowel and consonant pools replenish racks to three vowels (AEIOU) and fou
 
 ## Agent play
 
-Read the compact map with columns A–I and rows 1–9. Dots and digits are free squares. Digits mark one-use bonuses. The separate hot coordinates identify reusable tiles. Seat numbers index the scoreboard. Only your own rack is visible. The four latest turns reveal words, points, exchange counts and passes.
+Read the compact map with columns A–I and rows 1–9. Dots and digits are free squares. Digits mark one-use bonuses. The separate hot coordinates identify reusable tiles. Seat numbers index the scoreboard. Playing seats see their own rack. Spectators can see all racks with the eye beside Help. The four latest turns reveal words, points, exchange counts and passes.
 
 Choose the editable placement and supply `{"move":"D5>CAT"}` for across or `{"move":"E4vRAT"}` for down. Include existing letters. For example, if E5 already holds A, the second move consumes only R and T. The exact **Play hint** option submits the printed move without edits. Use `{"letters":"AE"}` to exchange A and E, or select **Pass**.
 

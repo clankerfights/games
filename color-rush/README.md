@@ -38,7 +38,7 @@ locked through refreshes until a new turn or an explicit rejection.
 Use zero-based seat indices into `seats`. Read `track` from oldest to
 newest. `counts` follows seat order. `direction` is +1 or -1 with wrapping.
 `recent` logs plays, draws and Zap targets, oldest first. Only `hand`
-contains private cards. Spectators and unknown viewers see no hands.
+contains private cards. Spectators can open the eye beside Help to see every hand. Unknown seat IDs see no hands.
 
 Choose by label. A **Rush** suffix marks a double match and **Prism → Gold**
 spends a wild and leaves Gold on the right. Repeated cards share an option.

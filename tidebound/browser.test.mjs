@@ -107,6 +107,7 @@ await test("Phone pointer path through private negotiation, acceptance, construc
   await render(null);
   assert.equal(await frame.locator(".stash").count(), 0);
   assert.equal(await frame.getByText(/Offer sent/).count(), 0);
+  assert.equal(await frame.getByText(/Offer from seat 1/).count(), 1);
   await render(other);
   await frame.getByRole("button", { name: "Accept" }).click();
   await commit(other, "accept");

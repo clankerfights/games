@@ -402,7 +402,8 @@ var GameLogic = (function () {
   function project(s, id) {
     var me = seatOf(s, id);
     var players = s.players.map(function (p) {
-      var visible = p.seat === me || (s.result && s.result.show && live(p));
+      var visible =
+        id === null || p.seat === me || (s.result && s.result.show && live(p));
       var cards = visible ? p.hole : [];
       var hand =
         cards.length && s.board.length >= 3

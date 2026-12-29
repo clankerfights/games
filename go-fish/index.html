@@ -341,7 +341,7 @@ dialog .player strong{color:#9e3617}
     } else if (!m.actions.length) {
       const current = v.players.find(p=>p.id===ctx.currentPlayerId);
       headline = current ? short(current.name)+" is asking…" : v.me<0?"Watching the table":"Waiting for your turn";
-      hint = v.me<0 ? "Hands stay private. Follow the asks in the log." :
+      hint = v.me<0 ? "Open the eye to see every hand and draw." :
         !v.cards.length ? "Your books still count. Watch the remaining players." :
         "Watch the asks to learn who holds each rank.";
     } else if (pending) {

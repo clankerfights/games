@@ -132,10 +132,8 @@ await test("Sandbox preserves theory through peer updates, recovers rejected cli
     [],
   );
   await frame.locator("#log").click();
-  assert.doesNotMatch(
-    await frame.locator("dialog").innerText(),
-    /showed you|of 3 correct/,
-  );
+  assert.match(await frame.locator("dialog").innerText(), /of 3 correct/);
+  assert.doesNotMatch(await frame.locator("dialog").innerText(), /showed you/);
   await page.keyboard.press("Escape");
   assert.deepEqual(errors, []);
 });

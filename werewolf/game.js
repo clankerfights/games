@@ -307,9 +307,11 @@ var GameLogic = (function () {
   }
   function project(s, id) {
     var p = actor(s, id);
+    var spectator = id === null;
     var wolf = p?.role === "Wolf";
     var board = s.players.map(function (other) {
       var known =
+        spectator ||
         s.phase === "over" ||
         !other.alive ||
         other === p ||
@@ -319,6 +321,7 @@ var GameLogic = (function () {
         name: other.name,
         alive: other.alive,
         ...(known ? { role: other.role } : {}),
+        ...(spectator ? { order: order(s, other), notes: other.notes } : {}),
       };
     });
     var personal = p ? order(s, p) : null;
@@ -335,8 +338,11 @@ var GameLogic = (function () {
       notes: p?.notes ?? [],
       mine: personal,
     };
-    // Lobby teams are public. Hunt messages travel only on living wolves' own views.
-    if (wolf && p.alive && s.phase === "night" && pack(s).length > 1) {
+    if (
+      (spectator || (wolf && p.alive)) &&
+      s.phase === "night" &&
+      pack(s).length > 1
+    ) {
       v.leader = leader(s).seat;
       v.packMarks = marks(s);
     }

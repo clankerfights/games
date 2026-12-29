@@ -914,6 +914,16 @@ var GameLogic = (function () {
       }),
       recent: v.recent,
     };
+    if (id === null) {
+      var spectator = {
+        title: "All racks",
+        rows: s.players.map(function (p, i) {
+          return [p.name, s.racks[i] || "Empty"];
+        }),
+      };
+      Object.assign(v, { spectator });
+      Object.assign(agentView, { spectator });
+    }
     return { view: v, agentView };
   }
 

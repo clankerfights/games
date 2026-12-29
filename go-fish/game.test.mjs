@@ -66,7 +66,7 @@ await test("Take every matching card, book automatically, refill both empty hand
   assert.equal(game.project(next, null).view.draw, null);
 });
 
-await test("A lucky fish keeps the turn, an unrelated book passes, and only the drawer sees a blind draw", () => {
+await test("A lucky fish keeps the turn, an unrelated book passes, and only the drawer and observers see a blind draw", () => {
   const s = start(3);
   s.hands = [
     ["AS", "2S", "2H", "2C"],
@@ -84,7 +84,8 @@ await test("A lucky fish keeps the turn, an unrelated book passes, and only the 
   const a = fish("JD"),
     b = fish("QH");
   assert.equal(game.project(a, "p0").agentView.draw, "JD");
-  for (const viewer of ["p1", "p2", "unknown", null]) {
+  assert.match(game.project(a, null).view.spectator.rows[0][1], /Drew JD/);
+  for (const viewer of ["p1", "p2", "unknown"]) {
     assert.deepEqual(game.project(a, viewer), game.project(b, viewer));
     assert.doesNotMatch(JSON.stringify(game.project(a, viewer)), /JD|QH|hands/);
     assert.deepEqual(

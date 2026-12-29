@@ -62,8 +62,7 @@ include reachable, affordable targets. An offer first selects the good
 to give, then the requested good and partner. `stock` and `tideGain`
 show your cargo and income. `exchangeCost` is the quantity needed for
 a bank swap. `order` and `next` are the current and following shipping
-costs. Only the parties see trade terms. Spectators see the public
-map, scores, totals and log. Future rolls stay private.
+costs. Playing seats see terms only when involved in the trade. Spectators can read live offers and open the eye beside Help to see all cargo, rates and receipts. Future rolls stay private.
 
 ## Verification
 

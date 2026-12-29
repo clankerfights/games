@@ -82,18 +82,20 @@ await test("Two adjacent beacons collect from a rival island just once per die, 
   assert.equal(next.seat, 1);
 });
 
-await test("Only the two parties see a pending offer. The accept swaps goods and preserves both actions.", () => {
+await test("The two parties and spectators see a pending offer. The accept swaps goods and preserves both actions.", () => {
   const s = launch(4);
   const giving = take(s, "barter", { give: "wood" });
   const request = take(giving, "ask", { seat: 3, want: "opal" });
-  for (const viewer of ["p1", "p3", null]) {
+  assert.equal(game.project(request, null).agentView.offer.want, "opal");
+  assert.equal(game.project(request, null).view.offer.give, "wood");
+  for (const viewer of ["p1", "p3"]) {
     const projection = game.project(request, viewer);
     assert.equal(projection.view.offer, null);
     assert.equal(projection.agentView.offer, null);
     assert.equal(projection.view.give, null);
     assert.equal(projection.agentView.giving, null);
     assert.equal(projection.view.tides, undefined);
-    assert.equal(projection.view.stock.length, viewer === null ? 0 : 3);
+    assert.equal(projection.view.stock.length, 3);
     const changed = structuredClone(request);
     changed.offer.want = "fish";
     changed.give = "fish";

@@ -454,6 +454,35 @@ var GameLogic = (function () {
         });
       }
     }
+    if (id === null) {
+      var spectator = {
+        title: "Writers and votes",
+        rows: s.players.map(function (p, k) {
+          var line = s.lines[k];
+          var text = line
+            ? (line.spotlight ? "×2 · " : "") + line.text
+            : "Writing";
+          var votes = s.votes[k].map(function (pick, j) {
+            var duel = a.pairs[a.ballots[k][j]];
+            var left = s.players[duel[0]].name,
+              right = s.players[duel[1]].name;
+            return pick === "split"
+              ? left + " = " + right
+              : pick === "A"
+                ? left + " > " + right
+                : right + " > " + left;
+          });
+          return [
+            p.name,
+            text + (votes.length ? " · Votes · " + votes.join(", ") : ""),
+          ];
+        }),
+      };
+      return {
+        view: { ...view, spectator },
+        agentView: { ...agentView(view), spectator },
+      };
+    }
     return { view: view, agentView: agentView(view) };
   }
   function agentView(v) {

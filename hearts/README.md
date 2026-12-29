@@ -14,7 +14,7 @@ Click or tap a bright card. With a keyboard, use **Tab** or the arrow keys to mo
 
 `me` indexes the clockwise `seats` array. All scores and penalties use that order. A card code is rank then suit, such as `TC` for ten of clubs or `QS` for queen of spades. Pick one offered `pass(card)` or `play(card)` decision per turn. A 60-second timeout chooses the first legal card. Other seats' private picks keep your deadline intact.
 
-`sent` holds your locked picks and `received` appears after the exchange. Spectators see public cards and counts. `table` is in play order, `high` is the current winning play, and `lastTrick` records the four cards, winner and penalty. Earlier trick strings use `seat=card` in order followed by the winner and points. `lastHand.added` records the actual score changes after any moon adjustment.
+`sent` holds your locked picks and `received` appears after the exchange. Spectators can open the eye beside Help to see all hands and pending passes. `table` is in play order, `high` is the current winning play, and `lastTrick` records the four cards, winner and penalty. Earlier trick strings use `seat=card` in order followed by the winner and points. `lastHand.added` records the actual score changes after any moon adjustment.
 
 Setup shuffles 16 deals with the supplied RNG. Each hand adds at least 26 points, so after 16 hands at least one player must exceed 99. Both test runners use the authoring-only `maxTicks` bound of 868. This covers 16 × 52 individual plays plus three simultaneous pass ticks for each of the 12 exchange hands.
 

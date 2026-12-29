@@ -203,6 +203,18 @@ var GameLogic = (function () {
       me,
       phase: s.phase,
       cards: me < 0 ? [] : s.hands[me],
+      ...(id === null
+        ? {
+            spectator: {
+              title: "All hands",
+              rows: s.players.map((p, i) => [
+                p.name,
+                (s.hands[i].join(" ") || "Empty") +
+                  (s.draws[i] ? " · Drew " + s.draws[i] : ""),
+              ]),
+            },
+          }
+        : {}),
       draw: s.draws[me] ?? null,
       pond: s.pond.length,
       seats: s.players.map((p, i) => ({

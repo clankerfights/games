@@ -477,12 +477,46 @@ var GameLogic = (function () {
       order: orders[s.order],
       next: orders[(s.order + 1) % 3],
       history: s.history,
-      give: me === s.seat ? s.give : null,
+      give: id === null || me === s.seat ? s.give : null,
       offer:
-        o && (me === o.to || me === o.from)
+        o && (id === null || me === o.to || me === o.from)
           ? { from: o.from + 1, to: o.to + 1, give: o.give, want: o.want }
           : null,
     };
+    if (id === null) {
+      var spectator = {
+        title: "Cargo and trades",
+        rows: s.players.map(function (p, k) {
+          var stock = goods.map(function (g, j) {
+            return s.stock[k][j] + " " + g;
+          });
+          var gain = cargo(s.receipts[k]);
+          var offer =
+            o && o.from === k
+              ? " · Offers " +
+                o.give +
+                " for " +
+                o.want +
+                " from " +
+                s.players[o.to].name
+              : k === s.seat && s.give
+                ? " · Offering " + s.give
+                : "";
+          return [
+            p.name,
+            stock.join(" · ") +
+              (gain ? " · Gained " + gain : "") +
+              " · Rate " +
+              rate(s, k) +
+              offer,
+          ];
+        }),
+      };
+      return {
+        view: { ...v, spectator },
+        agentView: { ...poll(v), spectator },
+      };
+    }
     return { view: v, agentView: poll(v) };
   }
   function outcome(s) {

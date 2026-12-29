@@ -133,6 +133,16 @@ var GameLogic = (function () {
       track: s.track,
       direction: s.direction,
       hand: me < 0 ? [] : s.hands[me],
+      ...(id === null
+        ? {
+            spectator: {
+              title: "All hands",
+              rows: s.players.map(function (p, i) {
+                return [p.name, s.hands[i].join(" · ") || "Empty"];
+              }),
+            },
+          }
+        : {}),
       counts: s.hands.map(function (h) {
         return h.length;
       }),

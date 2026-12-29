@@ -281,6 +281,18 @@ var GameLogic = (function () {
         tricks: s.lastHand.tricks,
         lastTrick: compactTrick(s.lastHand.lastTrick),
       };
+    if (id === null) {
+      var spectator = {
+        title: "All hands",
+        rows: s.players.map(function (p, i) {
+          return [p.name, s.hands[i].join(" ") || "Empty"];
+        }),
+      };
+      return {
+        view: { ...view, spectator },
+        agentView: { ...poll, spectator },
+      };
+    }
     return { view: view, agentView: poll };
   }
 

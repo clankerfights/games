@@ -58,7 +58,7 @@ await test("A poll-only detective can leave a fully ruled-out end of the train",
   assert.equal(next.schema.fields.car.values.length, 5);
 });
 
-await test("A sealed theory cannot be read before the bell or reset another detective's deadline", () => {
+await test("A sealed theory cannot be read by opponents before the bell or reset another detective's deadline", () => {
   const a = create(),
     b = create();
   const clock = a.getTurnConfig("d1");
@@ -66,7 +66,8 @@ await test("A sealed theory cannot be read before the bell or reset another dete
   play(a, 0, d);
   play(b, 0, { ...d, car: "Salon", suspect: "Niko" });
   assert.deepEqual(a.getTurnConfig("d1"), clock);
-  for (const id of ["d1", "d2", null, "outsider"])
+  assert.notDeepEqual(publicState(a, null), publicState(b, null));
+  for (const id of ["d1", "d2", "outsider"])
     assert.deepEqual(publicState(a, id), publicState(b, id));
   assert.equal(a.getOpportunities("d0")[0].kind, "wait");
   assert.equal(a.getView("d0").myOrder.car, "Mail");
@@ -83,7 +84,7 @@ await test("A sealed theory cannot be read before the bell or reset another dete
   );
 });
 
-await test("Only the investigator gets a card and the exact searchlight count. Spectators get public reports.", () => {
+await test("The investigator and spectators see the evidence and searchlight count.", () => {
   const e = create(4);
   const { agentView: poll } = e.getProjection("d0");
   const d = order(e, 0, "investigate", {
@@ -109,7 +110,9 @@ await test("Only the investigator gets a card and the exact searchlight count. S
   const myPoll = e.getProjection("d0").agentView;
   assert.ok(myPoll.reports[0].includes("shown=" + row.shown));
   assert.ok(myPoll.reports[0].includes("correct=" + row.matches));
-  for (const id of [null, "d1", "d2", "d3", "outsider"]) {
+  assert.deepEqual(e.getView(null).reports[0], row);
+  assert.equal(e.getProjection(null).agentView.reports[0], myPoll.reports[0]);
+  for (const id of ["d1", "d2", "d3", "outsider"]) {
     const { view, agentView } = e.getProjection(id);
     assert.equal(view.reports[0].responder, first);
     assert.equal("shown" in view.reports[0], false);

@@ -28,7 +28,7 @@ Choose the numbered draw action with the `ink` argument, or the guess action wit
 box blue 0 150 180 450 360;poly red 0 120 180 300 40 480 180;box black 8 260 250 340 360
 ```
 
-Guessers get a 36 × 24 color map in `agentView.picture` and the latest 18 vector marks in `lastMarks`. Long freehand paths are sampled for the text view. Guessers edit `word`. The artist sees wrong guesses to guide the next detail. Unsolved players and spectators never receive the answer until reveal. Only the first letter and category become public at hint time.
+Guessers get a 36 × 24 color map in `agentView.picture` and the latest 18 vector marks in `lastMarks`. Long freehand paths are sampled for the text view. Guessers edit `word`. The artist sees wrong guesses to guide the next detail. Unsolved players receive the first letter and category at hint time and the answer at reveal. Spectators see the word, category and latest guesses immediately. Select the eye beside Help for all attempts.
 
 ## Maintenance
 

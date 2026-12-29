@@ -196,6 +196,11 @@ async function guessAndSpectate(page) {
   await push(page, second, null);
   assert.equal(await input.isVisible(), false);
   assert.equal(await page.locator("#tools").isVisible(), false);
+  assert.equal(await page.locator("#word").innerText(), "Castle");
+  await page.locator("[data-spectator]").click();
+  assert.match(await page.locator("dialog").innerText(), /hut/i);
+  await push(page, second, "p2");
+  assert.equal(await page.locator("[data-spectator]").count(), 0);
   assert.doesNotMatch(await page.locator("body").innerText(), /castle/i);
 }
 

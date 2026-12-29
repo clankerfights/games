@@ -79,7 +79,9 @@ await test("Flip changes the Zap target. Rushing keeps the turn and hides the de
   alternate.hands[1].reverse();
   alternate.hands[2][0] = "Blue Zap";
   alternate.deck.reverse();
-  for (const id of ["p0", null, "unknown"]) {
+  assert.notDeepEqual(game.project(next, null), game.project(alternate, null));
+  assert.equal("deck" in game.project(next, null).view, false);
+  for (const id of ["p0", "unknown"]) {
     const projection = game.project(next, id);
     assert.deepEqual(
       structuredClone(projection),

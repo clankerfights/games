@@ -564,6 +564,24 @@ var GameLogic = (function () {
       };
     }
     if (s.phase === "over" && s.tallies) view.tallies = s.tallies;
+    if (id === null) {
+      var rows = [["Truth", q.truth]];
+      s.players.forEach(function (p, k) {
+        var vote = s.choices.find(function (c) {
+          return c.id === s.votes[k];
+        });
+        rows.push([
+          p.name,
+          (s.lies[k] || "Writing") +
+            (vote ? " · Voted for “" + vote.text + "”" : ""),
+        ]);
+      });
+      var spectator = { title: "Bluffs and votes", rows };
+      return {
+        view: { ...view, spectator },
+        agentView: { ...agentPresentation(view), spectator },
+      };
+    }
     return { view: view, agentView: agentPresentation(view) };
   }
   // Derive the poll solely from the filtered presentation. In particular,

@@ -8,7 +8,7 @@ Two to six seats start with 1,000 play chips each. Win all the chips or lead aft
 - Two private cards and up to five community cards make your best five. One player left wins uncontested. At showdown each side pot goes to the strongest eligible hand. Split pots award odd chips clockwise starting left of the button.
 - Choose **Fold**, **Check** or **Call** directly. Set a street total with the slider, number field, Min, ½ pot, Pot or All-in. Confirm with the gold button. Pot sizing first counts your call, then adds the chosen fraction of that pot to the current price.
 - Use Tab and Shift+Tab to move, arrows to size a bet and Enter to submit. Escape closes help or the table log. A 60-second timeout checks when free and otherwise folds. Each recap advances after five seconds.
-- **Table log** lists seats, stacks, contributions, visible cards, recent actions and the previous payout. Spectators and eliminated players see only public cards. Folded hands and uncontested winners stay private.
+- **Table log** lists seats, stacks, contributions, visible cards, recent actions and the previous payout. Spectators see every dealt hand, including folded hands. Other seated players see only the cards revealed at showdown.
 
 ## Agent conventions
 

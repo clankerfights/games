@@ -43,7 +43,11 @@ await test("Blind judging hides writers, spotlight choices and unresolved votes"
   assert.equal(e.getOpportunities(a)[0].kind, "wait");
   assert.deepEqual(e.getOpportunities(b)[0].deadline, deadline);
   assert.ok(e.getProjection(a).agentView.mine.spotlight);
-  for (const viewer of [b, null])
+  assert.match(
+    e.getProjection(null).view.spectator.rows[0][1],
+    /×2 · SECRET JOKE/,
+  );
+  for (const viewer of [b, c])
     assert.doesNotMatch(
       JSON.stringify(e.getProjection(viewer)),
       /SECRET JOKE|spotlight/,
@@ -60,20 +64,17 @@ await test("Blind judging hides writers, spotlight choices and unresolved votes"
   assert.doesNotMatch(JSON.stringify(e.getActions(c)), /SECRET JOKE|Comic/);
   const alternate = game.apply(e.state, a, e.getActions(a)[1].decision);
   move(e, a);
-  for (const viewer of [b, c, null]) {
+  assert.notDeepEqual(e.getProjection(null), game.project(alternate, null));
+  for (const viewer of [b, c]) {
     assert.deepEqual(e.getProjection(viewer), game.project(alternate, viewer));
   }
   assert.deepEqual(e.getTurnConfig(b), votingDeadline);
   move(e, a);
   move(e, a);
-  for (const viewer of [a, null]) {
-    const { agentView } = e.getProjection(viewer);
-    assert.equal(agentView.gallery.length, 5);
-    assert.doesNotMatch(
-      JSON.stringify(agentView),
-      /author|votes|pick|spotlight/,
-    );
-  }
+  assert.equal(e.getProjection(null).agentView.gallery.length, 5);
+  const { agentView } = e.getProjection(a);
+  assert.equal(agentView.gallery.length, 5);
+  assert.doesNotMatch(JSON.stringify(agentView), /author|votes|pick|spotlight/);
 });
 
 await test("Each jury has all non-authors exactly once. Sponsor wins double with saved Spotlight", () => {

@@ -29,7 +29,7 @@ collected, tied leaders share the win.
 booked ranks and `known`, the ranks proved by public requests and still held.
 `recent` lists the last ten requests oldest first. `cards` gives your hand
 and `draw` shows your draw from the latest action, if any. Suits use S H D C.
-Waiting players keep their own cards. Spectators get only public information.
+Waiting players keep their own cards. Spectators can see all hands and the latest draws with the eye beside Help.
 
 One option per distinct held rank keeps the list to at most 13 entries.
 If the option lists an input, set `target` to one of its offered seat numbers.

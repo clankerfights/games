@@ -24,7 +24,7 @@ const play = (card) => ({ type: "play", card });
 const select = (s, choice) => game.apply(s, players[s.seat].id, choice);
 const open = () => [3, 2, 0, 4].reduce((s, n) => select(s, bid(n)), start());
 
-await test("One bidder at a time. Unknown and spectator viewers see no hands, including in polls", () => {
+await test("One bidder at a time. Only spectators see every hand, including in polls", () => {
   const s = start();
   assert.equal(new Set(s.hands.flat()).size, 52);
   assert.equal(
@@ -47,7 +47,12 @@ await test("One bidder at a time. Unknown and spectator viewers see no hands, in
   }
   const next = select(s, bid(0));
   assert.equal(game.apply(next, "p0", bid(0)), next);
-  for (const id of ["p0", null, "unknown"]) {
+  assert.equal(
+    game.project(next, null).agentView.spectator.rows[1][1],
+    next.hands[1].join(" "),
+  );
+  assert.equal("deals" in game.project(next, null).view, false);
+  for (const id of ["p0", "unknown"]) {
     const projection = game.project(next, id);
     const other = structuredClone(next);
     other.deals.reverse();

@@ -31,7 +31,7 @@ function nextPlay(s) {
   return play(s, s.seat, choices(s, s.seat)[0]);
 }
 
-await test("Concurrent passes preserve each other's deadlines and reveal no pending cards to players or spectators", () => {
+await test("Concurrent passes preserve each other's deadlines and reveal pending cards only to spectators", () => {
   const s = start();
   const first = play(s, 1, choices(s, 1)[0]);
   const alternate = play(s, 1, choices(s, 1)[1]);
@@ -44,7 +44,8 @@ await test("Concurrent passes preserve each other's deadlines and reveal no pend
     game.validate(first, "p1", turn(s, 1).deadline.onExpire).ok,
     false,
   );
-  for (const viewer of ["p0", "p2", "p3", "other", null]) {
+  assert.notDeepEqual(game.project(first, null), game.project(alternate, null));
+  for (const viewer of ["p0", "p2", "p3", "other"]) {
     assert.deepEqual(
       game.project(first, viewer),
       game.project(alternate, viewer),

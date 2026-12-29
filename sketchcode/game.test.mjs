@@ -56,8 +56,8 @@ await test("agent draws and a second seat guesses from its own poll", () => {
   play(e, "p1", d);
   reject(e, "p1", d);
   assert.equal(e.getProjection("p1").agentView.word, "castle");
-  for (const id of ["p2", null])
-    assert.doesNotMatch(JSON.stringify(e.getProjection(id)), /castle/i);
+  assert.doesNotMatch(JSON.stringify(e.getProjection("p2")), /castle/i);
+  assert.equal(e.getProjection(null).agentView.word, "castle");
   assert.deepEqual(e.getOpportunities(clock)[0].deadline, deadline);
   expire(e);
   assert.equal(e.getProjection("p2").agentView.hint, "c_____");

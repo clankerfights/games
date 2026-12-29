@@ -1140,7 +1140,7 @@
               );
             })
             .join("");
-          var hint = v.solution
+          var hint = v.phase === "over"
             ? "The case is closed."
             : accusation
               ? "Name the scene of the theft in any car."
@@ -1209,14 +1209,14 @@
           if (v.me < 0) {
             title = "Watching the case";
             instruction = "Each detective is preparing a sealed report.";
-            tip = "The log shows public theories after each round.";
+            tip = "Open the eye for every hand, sealed theory and clue.";
           }
           if (v.myOrder) {
             title = accuse ? "Accusation sealed" : "Theory sealed";
             instruction = "Waiting for the other detectives.";
             tip = "Check the log or pencil a hunch in your notebook.";
           }
-          if (v.solution) {
+          if (v.phase === "over") {
             var winners = v.reports.filter(function (r) {
               return (
                 r.order.type === "accuse" &&
@@ -1290,7 +1290,7 @@
             );
           var answer = r.shown
             ? esc(v.players[r.responder].name) +
-              " showed you <b>" +
+              (v.me < 0 ? " showed " + esc(v.players[r.seat].name) : " showed you") + " <b>" +
               r.shown +
               "</b>."
             : r.responder === null
@@ -1358,13 +1358,13 @@
             '<aside class="notesheet"><div class="heading"><h2>' +
             (v.me < 0 ? "Evidence list" : "My notebook") +
             '</h2><span class="stamp">' +
-            (v.me < 0 ? "Public" : "Private") +
+            (v.me < 0 ? "All seats" : "Private") +
             "</span></div>" +
             '<div class="notes">' +
             entries +
             '</div><p class="tip">' +
             (v.me < 0
-              ? "Only investigators see their own evidence."
+              ? "Open the eye to see the solution and every detective’s evidence."
               : "Hand and seen cards are out. Tap a name for ★, × or clear.") +
             "</p>" +
             '<div class="tape" aria-live="polite" style="overflow-wrap:anywhere">' +
@@ -1446,7 +1446,7 @@
         var help =
           "<p>Someone took the ruby. Each of you holds evidence that rules out suspects, tools and cars. The three missing cards tell the story.</p>" +
           "<p><b>Investigate.</b> Stay put or move up to two cars. Pick a suspect and a tool, then test your theory. Everyone commits in secret. The next detective in seat order who holds a matching card shows you one, favoring new evidence.</p>" +
-          "<p><b>Read the log.</b> Everyone sees the theories and who answered. Only you see the card shown to you. If nobody answered, every detail outside your hand is right.</p>" +
+          "<p><b>Read the log.</b> Everyone sees the theories and who answered. Other detectives cannot see your evidence. If nobody answered, every detail outside your hand is right.</p>" +
           "<p><b>Searchlight ✦</b> Investigate the lit car for a private count of correct details. Try two known innocent cards to isolate a third. Keep hunches in the notebook. Pencil marks last for this visit.</p>" +
           "<p><b>Accuse.</b> From round 2, name any car without moving. A miss stops you accusing again until round 8, when everyone must accuse. The first correct accusers share the win. No correct accusation means a draw.</p>" +
           "<p>Each round lasts up to 90 seconds. Timeout seals the original suggested triple. Use Tab and Enter or Space to play. Escape leaves accusation mode. Shortcuts in displayed order are 1–5 for cars, Q W E R T for suspects and A S D F G for tools.</p>";

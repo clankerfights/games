@@ -51,7 +51,7 @@ const push = (page, s = state, id = actor) =>
     ],
   );
 
-await test("mouse and keyboard reach the same raise, retain drafts, reject invalid totals and lose private cards on role change", async (t) => {
+await test("mouse and keyboard reach the same raise, retain drafts, reject invalid totals and show all hands only to spectators", async (t) => {
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({
@@ -97,8 +97,10 @@ await test("mouse and keyboard reach the same raise, retain drafts, reject inval
   assert.equal(await page.locator(".fan .face").count(), 2);
   assert.equal(await page.locator(".actionbar").count(), 0);
   await push(page, next, null);
-  assert.equal(await page.locator(".fan .face").count(), 0);
-  assert.equal(await page.locator(".fan .back").count(), 12);
+  assert.equal(await page.locator(".fan .face").count(), 12);
+  assert.equal(await page.locator(".fan .back").count(), 0);
+  await push(page, next);
+  assert.equal(await page.locator(".fan .face").count(), 2);
   assert.deepEqual(
     await page.evaluate(() => window["__playgentSoundFailures"]),
     [],

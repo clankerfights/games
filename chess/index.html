@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <style>
+      :root {
+        --ink: #11282e;
+        --base: #b47a37;
+        --pop: #ffcf76;
+        --cream: #fff0d5;
+        --gold: #ffcf85;
+        --teal: #86edcd;
+        --size: min(100vw - 350px, 100svh - 136px, 880px);
+        --gap: clamp(18px, 3.5vw, 58px);
+      }
+      body {
+        color: var(--cream);
+        font:
+          500 16px/1.35 "Trebuchet MS",
+          system-ui,
+          sans-serif;
+        background: radial-gradient(
+          ellipse at 40% 44%,
+          #225854,
+          #0f3335 60%,
+          #081f24
+        );
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        opacity: 0.45;
+        background:
+          repeating-linear-gradient(
+            45deg,
+            transparent 0 26px,
+            #fce6ba09 26px 27px
+          ),
+          repeating-linear-gradient(
+            -45deg,
+            transparent 0 26px,
+            #fce6ba09 26px 27px
+          );
+      }
+      #game {
+        display: grid;
+        place-items: center;
+        scrollbar-width: none;
+      }
+      #match {
+        display: grid;
+        grid-template-columns: var(--size) clamp(228px, 21vw, 282px);
+        gap: var(--gap);
+        align-items: center;
+      }
+      #table {
+        min-width: 0;
+      }
+      .seat,
+      header,
+      .tools,
+      .controls,
+      .stat,
+      .choiceHeader {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .seat {
+        height: 56px;
+        font-weight: 700;
+        font-size: clamp(14px, 2.1vmin, 19px);
+        padding: 0 2px;
+      }
+      .seat .avatar {
+        width: 36px;
+        height: 36px;
+        flex: none;
+        background: #b58c51;
+        border: 1px solid #f7cc8b;
+        border-radius: 50%;
+        box-shadow: inset 0 1px 6px #28181777;
+      }
+      .seat .side {
+        font-size: 12px;
+        color: #b6cec8;
+      }
+      .you {
+        color: var(--teal);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .taken {
+        display: flex;
+        margin-left: auto;
+        margin-right: 4px;
+        align-items: center;
+        flex: none;
+      }
+      .taken svg {
+        width: clamp(17px, 3.25vmin, 28px);
+        margin-left: -0.16em;
+        filter: drop-shadow(0 1px 0 #d8b179);
+      }
+      .taken small {
+        margin-right: 4px;
+        font-size: 11px;
+        color: #cfe7df;
+      }
+      .taken b {
+        font-size: 14px;
+        margin-left: 5px;
+        color: var(--gold);
+      }
+      #frame {
+        padding: clamp(5px, 1.3vmin, 12px);
+        background: linear-gradient(
+          132deg,
+          #d69b5c,
+          #794726 16%,
+          #93552c 52%,
+          #d29657 88%,
+          #714324
+        );
+        box-shadow:
+          0 0 0 1px #351e13,
+          inset 0 0 0 2px #f0bf79c7,
+          inset 0 0 0 4px #6039137a,
+          0 4px 0 #452719,
+          0 16px 30px #071d1f9e;
+        border-radius: 9px;
+        margin-bottom: 4px;
+      }
+      #board {
+        display: grid;
+        grid-template: repeat(8, 1fr) / repeat(8, 1fr);
+        aspect-ratio: 1;
+        position: relative;
+        box-shadow:
+          0 0 0 2px #462c1d,
+          0 0 0 3px #e3a95b;
+        touch-action: none;
+        container-type: inline-size;
+      }
+      .tile {
+        --tile: #f4dcb1;
+        --label: #81572f;
+        display: grid;
+        place-items: center;
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+        cursor: default;
+        border-radius: 0;
+        background:
+          linear-gradient(135deg, #fff2ce26, transparent 56%, #491e100b),
+          var(--tile);
+        touch-action: none;
+        outline-offset: -4px;
+      }
+      .tile.dark {
+        --tile: #488379;
+        --label: #fae6bd;
+      }
+      .tile:hover,
+      .tile:active {
+        filter: none;
+        scale: none;
+      }
+      .tile.movable,
+      .tile.target {
+        cursor: pointer;
+      }
+      .tile.movable:hover,
+      .tile.target:hover {
+        box-shadow: inset 0 0 0 3px #ffe082;
+      }
+      .tile:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: -4px;
+        box-shadow: inset 0 0 0 6px #213946;
+      }
+      .tile.last {
+        --tile: #e6bc59;
+      }
+      .tile.dark.last {
+        --tile: #ad963e;
+      }
+      .tile.check {
+        --tile: #f97c5c;
+      }
+      .tile.selected {
+        --tile: #80d9bb;
+        box-shadow: inset 0 0 0 4px #17443c;
+      }
+      .tile .piece {
+        position: absolute;
+        width: 91%;
+        height: 91%;
+        pointer-events: none;
+        filter: drop-shadow(0 2px 1px #2a191442);
+      }
+      .tile.selected .piece {
+        transform: translateY(-4%) scale(1.06);
+      }
+      .piece.darkman {
+        --body: #1b303a;
+        --edge: #0e1b22;
+        --accent: #f6c579;
+        --shine: #516473;
+      }
+      .piece.lightman {
+        --body: #fff7e0;
+        --edge: #30272b;
+        --accent: #9d6036;
+        --shine: #ebbf83;
+      }
+      .tile .piece.dragged {
+        opacity: 0.2;
+      }
+      #ghost {
+        z-index: 40;
+        position: fixed;
+        pointer-events: none;
+        translate: -50% -58%;
+        filter: drop-shadow(0 8px 4px #07192477);
+      }
+      .coord {
+        pointer-events: none;
+        position: absolute;
+        font: bold clamp(9px, 1.85cqw, 17px)/1 system-ui;
+        color: var(--label);
+        left: 4%;
+        top: 3%;
+      }
+      .coord.file {
+        inset: auto 4% 3% auto;
+      }
+      .target::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        width: 27%;
+        height: 27%;
+        background: #0c3b35aa;
+        box-shadow: 0 0 0 1px #fff3;
+      }
+      .capture::after {
+        width: 86%;
+        height: 86%;
+        background: none;
+        border: 5px solid #8b261abf;
+        box-sizing: border-box;
+      }
+      .target:hover::after {
+        background: #fbcc6b;
+      }
+      .capture:hover::after {
+        background: none;
+        border-color: #c93e24;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: clamp(10px, 2.6vh, 24px);
+        height: var(--size);
+        min-height: 0;
+      }
+      header {
+        justify-content: space-between;
+      }
+      h1,
+      h2 {
+        font:
+          normal 44px/1.05 Georgia,
+          serif;
+        letter-spacing: -0.035em;
+        margin: 0;
+      }
+      h1 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(31px, 5.8vmin, 56px);
+      }
+      h1 svg {
+        width: 0.8em;
+        color: var(--gold);
+      }
+      button.tool,
+      .help {
+        height: 38px;
+        min-width: 38px;
+        background: #cdebd50b;
+        border: 1px solid #dbf3df45;
+        border-radius: 10px;
+        font-size: 19px;
+        color: var(--cream);
+      }
+      button.tool:hover,
+      .help:hover {
+        background: #cdebd51a;
+      }
+      button.tool {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 700;
+      }
+      button.tool svg {
+        width: 21px;
+        height: 21px;
+      }
+      .turn {
+        border-top: 1px solid #f8d49561;
+        padding-top: clamp(12px, 2.8vh, 22px);
+      }
+      #status {
+        font:
+          600 clamp(21px, 3.5vmin, 31px)/1.16 Georgia,
+          serif;
+        color: var(--gold);
+      }
+      #status.active {
+        color: var(--teal);
+      }
+      #status.danger {
+        color: #ff977d;
+      }
+      #hint {
+        color: #c4d9d3;
+        font-size: 15px;
+        line-height: 1.4;
+        margin-top: 7px;
+      }
+      #log {
+        border: 1px solid #dfefcd32;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 0;
+        background: #06181f50;
+        border-radius: 13px;
+      }
+      #log header {
+        padding: 13px 15px;
+        font-size: 12px;
+        color: #f4cd94;
+        letter-spacing: 0.12em;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+      #log .record {
+        display: grid;
+        grid-template-columns: 34px 1fr 1fr;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 14px;
+        font-weight: 700;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      #log .record:nth-child(even) {
+        background: #d9f1d109;
+      }
+      #log .record small {
+        color: #95b8b3;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      #log .record span {
+        padding: 1px 5px;
+        border-radius: 5px;
+      }
+      #log .record .recent {
+        color: var(--ink);
+        background: var(--gold);
+      }
+      #log .head {
+        color: #abc4be;
+        font-size: 12px;
+        border-block: 1px solid #d9f1d11e;
+      }
+      #moves {
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #608681 transparent;
+      }
+      .empty {
+        color: #9ab9b2;
+        text-align: center;
+        line-height: 1.4;
+        font-size: 14px;
+        padding: 16px;
+      }
+      .guide {
+        display: none;
+      }
+      @media (min-aspect-ratio: 11/10) and (min-width: 830px) and (min-height: 700px) {
+        .guide {
+          display: grid;
+          gap: 5px;
+          padding: 0 16px 10px;
+          font-size: 14px;
+          color: #bdd4ce;
+        }
+        .guide div {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+        }
+        .guide svg {
+          width: 30px;
+          flex: none;
+        }
+      }
+      .controls {
+        flex-wrap: wrap;
+      }
+      .controls:empty {
+        display: none;
+      }
+      .controls button {
+        height: 42px;
+        padding: 0 14px;
+        flex: 1;
+        font-size: 15px;
+        white-space: nowrap;
+        border-radius: 9px;
+      }
+      .controls .draw {
+        color: #132f31;
+        background: var(--gold);
+        font-weight: 700;
+      }
+      .stat {
+        font-size: 12px;
+        color: #a2c6bf;
+        justify-content: space-between;
+      }
+      .stat b {
+        color: var(--cream);
+        font-weight: 600;
+      }
+      dialog {
+        padding: 18px;
+        border: 2px solid #ab804f;
+        border-radius: 15px;
+        box-shadow: 0 12px 34px #04181bc0;
+      }
+      dialog h2 {
+        font-size: 26px;
+      }
+      .choiceHeader {
+        justify-content: space-between;
+      }
+      .choiceHeader .tool {
+        border-color: #947451;
+        color: var(--ink);
+      }
+      #choices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 15px;
+      }
+      #choices button {
+        border-radius: 8px;
+        border: 1px solid #be9a70;
+        padding: 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 700;
+        min-height: 42px;
+      }
+      #choices button:hover {
+        background: #f6da9e;
+      }
+      #choices button:focus-visible,
+      .choiceHeader button:focus-visible {
+        outline-color: var(--ink);
+      }
+      #choices svg {
+        width: 35px;
+      }
+      #choices .draw {
+        grid-column: 1/-1;
+      }
+      dialog .btn {
+        box-shadow: none;
+        letter-spacing: 0;
+        font: 700 16px system-ui;
+        border-radius: 8px;
+      }
+      @media (min-aspect-ratio: 11/10) and (max-height: 610px) {
+        :root {
+          --size: min(100vw - 294px, 100svh - 92px);
+          --gap: 18px;
+        }
+        #match {
+          grid-template-columns: var(--size) 242px;
+        }
+        .seat {
+          height: 39px;
+        }
+        .seat .avatar {
+          width: 30px;
+          height: 30px;
+        }
+        aside {
+          gap: 10px;
+          height: auto;
+          max-height: calc(100svh - 20px);
+        }
+        #log {
+          flex: 1 1 142px;
+        }
+        #log header,
+        .stat {
+          display: none;
+        }
+        #hint {
+          font-size: 14px;
+        }
+        .turn {
+          padding-top: 8px;
+        }
+        .controls button {
+          padding: 0 7px;
+        }
+      }
+      @media (max-aspect-ratio: 11/10), (max-width: 625px) {
+        :root {
+          --size: min(100vw - 20px, 100svh - 332px, 760px);
+        }
+        #match {
+          display: flex;
+          flex-direction: column;
+          width: var(--size);
+          gap: 12px;
+        }
+        #table,
+        header,
+        .turn,
+        .controls,
+        #log,
+        .stat {
+          width: 100%;
+        }
+        aside {
+          display: contents;
+        }
+        header {
+          order: -2;
+        }
+        .turn {
+          order: -1;
+          border-top: 0;
+          padding: 0;
+          text-align: center;
+        }
+        #hint {
+          margin-top: 3px;
+          font-size: 14px;
+        }
+        #log {
+          flex: none;
+          height: clamp(0px, 100svh - var(--size) - 332px, 160px);
+        }
+        #log header {
+          order: 0;
+          padding: 10px 14px;
+        }
+        .seat {
+          height: 45px;
+          gap: 7px;
+        }
+        .seat .avatar {
+          width: 31px;
+          height: 31px;
+        }
+        .controls button {
+          padding: 0 8px;
+        }
+        .controls:empty {
+          display: flex;
+          min-height: 42px;
+        }
+        .stat {
+          gap: 4px;
+          font-size: 11px;
+        }
+        h1 {
+          font-size: 36px;
+        }
+      }
+      @media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 11/10),
+        (max-aspect-ratio: 11/10) and (max-height: 760px),
+        (max-width: 625px) and (max-height: 760px) {
+        #match {
+          gap: 6px;
+        }
+        .seat {
+          height: 38px;
+        }
+        .stat,
+        #log {
+          display: none;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        :root {
+          --size: min(100vw - 18px, 100svh - 270px);
+        }
+      }
+      @media (max-height: 420px) and (min-aspect-ratio: 11/10) {
+        :root {
+          --size: min(100vw - 212px, 100svh - 92px);
+          --gap: 12px;
+        }
+        #match {
+          display: grid;
+          grid-template-columns: var(--size) 179px;
+          width: auto;
+          gap: var(--gap);
+        }
+        aside {
+          display: flex;
+          gap: 7px;
+          height: auto;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        h1 svg,
+        .stat,
+        #log,
+        .seat .side {
+          display: none;
+        }
+        .turn {
+          text-align: left;
+        }
+        #hint {
+          font-size: 13px;
+        }
+        .seat {
+          height: 38px;
+        }
+        .tools {
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game">
+      <div id="match">
+        <div id="table">
+          <div id="top" class="seat"></div>
+          <div id="frame">
+            <div
+              id="board"
+              role="group"
+              aria-label="Chessboard. Arrow keys to move, Enter to select, Escape to cancel."
+            ></div>
+          </div>
+          <div id="bottom" class="seat"></div>
+        </div>
+        <aside>
+          <header>
+            <h1>
+              <svg
+                viewBox="0 0 42 40"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M8 29 3 10 14 19 21 5 28 19 39 10 34 29ZM9 35H33M21 19V23"
+                />
+                <circle cx="21" cy="4" r="2" />
+                <circle cx="3" cy="9" r="2" />
+                <circle cx="39" cy="9" r="2" /></svg
+              >Chess
+            </h1>
+            <div class="tools">
+              <button
+                class="tool"
+                id="flip"
+                title="Flip board"
+                aria-label="Flip board"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  fill="none"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M3 10Q5 2 13 3Q18 3 21 9M21 3V9H15M21 14Q19 22 11 21Q6 21 3 15M3 21V15H9"
+                  />
+                </svg>
+              </button>
+            </div>
+          </header>
+          <div class="turn" aria-live="polite" aria-atomic="true">
+            <div id="status"></div>
+            <div id="hint"></div>
+          </div>
+          <div id="log">
+            <header id="logTitle">Move history</header>
+            <div class="record head">
+              <small>#</small><span>White</span><span>Black</span>
+            </div>
+            <div id="moves"></div>
+          </div>
+          <div class="controls"></div>
+          <div class="stat"></div>
+        </aside>
+      </div>
+      <dialog id="menu" aria-labelledby="title">
+        <div class="choiceHeader">
+          <h2 id="title">Legal moves</h2>
+          <button class="tool" id="close" aria-label="Cancel">×</button>
+        </div>
+        <div id="choices"></div>
+      </dialog>
+    </main>
+    <script>
+      (function () {
+        "use strict";
+        var names = {
+          P: "Pawn",
+          K: "King",
+          Q: "Queen",
+          N: "Knight",
+          B: "Bishop",
+          R: "Rook",
+        };
+        var colors = ["White", "Black"],
+          files = "abcdefgh";
+        var art = {
+          P: '<path d="M18 49Q25 41 25 32Q19 30 19 22A13 13 0 0 1 45 22Q45 30 39 32Q39 41 46 49Z"/><path fill="none" stroke="var(--accent)" d="M25 34H39"/><path stroke="var(--shine)" stroke-width="3" fill="none" d="M25 20Q26 15 31 15"/>',
+          R: '<path d="M15 49L19 27L12 21V8H21V16H28V8H36V16H43V8H52V21L45 27L49 49Z"/><path fill="none" stroke="var(--accent)" d="M19 26H45M19 30H45"/><path stroke="var(--shine)" d="M25 34L23 44"/>',
+          B: '<path d="M13 50Q24 45 24 36C7 26 24 14 32 7C40 14 57 26 40 36Q40 45 51 50Z"/><circle cx="32" cy="7" r="4"/><path fill="none" stroke="var(--accent)" d="M23 35H41M24 39H40"/><path stroke="var(--edge)" stroke-width="4" d="M40 16L31 27"/><path stroke="var(--shine)" d="M23 25L26 21"/>',
+          N: '<path d="M16 51C15 40 30 39 29 26L18 34 10 31 9 26 20 13 19 5 28 10C49 7 53 32 49 51Z"/><path fill="var(--accent)" stroke="none" d="M30 11Q50 20 42 50H49Q55 11 30 11Z"/><path fill="none" d="M30 11Q49 22 40 44"/><path stroke="var(--accent)" d="M21 21L23 19M13 28H14"/><path stroke="var(--shine)" d="M31 34Q31 37 25 42"/>',
+          Q: '<path d="M16 49Q22 42 17 34L7 15L22 27L19 10L29 25L32 7L35 25L45 10L42 27L57 15L47 34Q42 42 48 49Z"/><g fill="var(--accent)" stroke-width="2"><circle cx="7" cy="15" r="3.5"/><circle cx="19" cy="10" r="3.5"/><circle cx="32" cy="7" r="3.5"/><circle cx="45" cy="10" r="3.5"/><circle cx="57" cy="15" r="3.5"/></g><path fill="none" stroke="var(--accent)" d="M18 35Q32 32 46 35M20 40Q32 37 44 40"/>',
+          K: '<path d="M16 49V41C0 22 16 12 26 22Q24 13 32 13Q40 13 38 22C48 12 64 22 48 41V49Z"/><path fill="none" stroke="var(--edge)" stroke-width="5" d="M32 4V13M26 8H38"/><path stroke="var(--accent)" stroke-width="2" d="M32 4V13M26 8H38"/><path fill="none" stroke="var(--accent)" d="M19 40Q32 36 45 40M20 44Q32 41 44 44M25 22L32 32L39 22"/><path stroke="var(--shine)" fill="none" d="M15 28Q15 24 19 24"/>',
+        };
+        function icon(p) {
+          var kind = p.toUpperCase(),
+            width = kind === "P" ? 16 : 12;
+          return (
+            '<svg aria-hidden="true" viewBox="0 0 64 64" class="piece ' +
+            (kind === p ? "lightman" : "darkman") +
+            '">' +
+            '<g stroke="var(--edge)" fill="var(--body)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">' +
+            art[kind] +
+            '<path d="M' +
+            width +
+            " 48H" +
+            (64 - width) +
+            "L" +
+            (68 - width) +
+            " 57H" +
+            (width - 4) +
+            'Z"/>' +
+            '<path d="M' +
+            width +
+            " 53H" +
+            (64 - width) +
+            '" stroke="var(--accent)" stroke-width="2"/></g></svg>'
+          );
+        }
+
+        function $(id) {
+          return document.getElementById(id);
+        }
+        var board = $("board"),
+          menu = $("menu"),
+          tools = document.querySelector(".tools");
+        tools.insertAdjacentHTML("beforeend", Arcade.help);
+        var m,
+          api,
+          selected = null,
+          flipped = false,
+          focus = "e2",
+          drag = null,
+          ignoreClick = false,
+          submitted = -Infinity;
+
+        function square(i) {
+          return files[i % 8] + (1 + (i >> 3));
+        }
+        function index(pos) {
+          return files.indexOf(pos[0]) + (Number(pos[1]) - 1) * 8;
+        }
+        function piece(pos) {
+          return m.v.board[index(pos)];
+        }
+        function origins(pos) {
+          return m.actions.some(function (a) {
+            return a.type === "move" && a.uci.startsWith(pos);
+          });
+        }
+        function matches(pos) {
+          var choices = [];
+          if (selected)
+            m.actions.forEach(function (a, i) {
+              if (a.type === "move" && a.uci.startsWith(selected + pos))
+                choices.push(i);
+            });
+          return choices;
+        }
+        function player(seat) {
+          var v = m.v,
+            code = seat ? "k" : "K";
+          var scores = [0, 0],
+            captures = "";
+          var values = { P: 1, N: 3, B: 3, R: 5, Q: 9 };
+          for (var p of v.board)
+            if (p !== ".")
+              scores[p === p.toUpperCase() ? 0 : 1] +=
+                values[p.toUpperCase()] || 0;
+          for (var c of seat ? "PNBRQ" : "pnbrq") {
+            var count = v.captured.split(c).length - 1;
+            if (count)
+              captures +=
+                icon(c) + (count > 1 ? "<small>" + count + "</small>" : "");
+          }
+          var lead = scores[seat] - scores[1 - seat];
+          return (
+            '<div class="avatar">' +
+            icon(code) +
+            '</div><span class="clip">' +
+            Arcade.escape(v.players[seat].name) +
+            '</span><span class="side">' +
+            colors[seat] +
+            "</span>" +
+            (v.me === seat ? '<span class="you">YOU</span>' : "") +
+            '<div class="taken" aria-label="Captured pieces">' +
+            captures +
+            (lead > 0 ? "<b>+" + lead + "</b>" : "") +
+            "</div>"
+          );
+        }
+        function history(v) {
+          var start = v.ply - v.history.length;
+          var html = "";
+          for (var n = start - (start % 2); n < v.ply; n += 2) {
+            html += '<div class="record"><small>' + (n / 2 + 1) + "</small>";
+            for (var p = n; p < n + 2; p++)
+              html +=
+                '<span class="' +
+                (p === v.ply - 1 ? "recent" : "") +
+                '">' +
+                Arcade.escape(v.history[p - start] || "") +
+                "</span>";
+            html += "</div>";
+          }
+          $("logTitle").textContent = v.ply
+            ? "Move history"
+            : "Opening position";
+          document.querySelector(".record.head").style.display = v.ply
+            ? ""
+            : "none";
+          if (!v.ply) {
+            var tips = {
+              K: "One square",
+              Q: "Straight or diagonal",
+              R: "Straight lines",
+              B: "Diagonals",
+              N: "Jump two, then one",
+              P: "Advance, take diagonally",
+            };
+            html =
+              '<div class="empty">Checkmate the enemy king.</div><div class="guide">' +
+              Object.keys(tips)
+                .map(function (p) {
+                  return "<div>" + icon(p) + tips[p] + "</div>";
+                })
+                .join("") +
+              "</div>";
+          }
+          $("moves").innerHTML = html;
+          $("moves").scrollTop = v.ply ? $("moves").scrollHeight : 0;
+        }
+        function updateStatus(message) {
+          var v = m.v,
+            over = v.phase === "over",
+            active = m.actions.length > 0;
+          var side = colors[v.ply % 2];
+          var status = active ? "Your move" : side + " to move";
+          var hint = active
+            ? "Select a piece to see its moves."
+            : v.last
+              ? "Last move · " + v.last.slice(0, 2) + " → " + v.last.slice(2)
+              : "White opens the game.";
+          if (v.check) {
+            status = active ? "You’re in check" : side + " in check";
+            hint = active
+              ? "Protect your king on " + v.check + "."
+              : "The king on " + v.check + " is under attack.";
+          }
+          if (selected) {
+            var count = board.querySelectorAll(".target").length;
+            hint =
+              names[piece(selected).toUpperCase()] +
+              " on " +
+              selected +
+              " · " +
+              count +
+              " destination" +
+              (count === 1 ? "" : "s");
+          }
+          if (over) {
+            var mate = v.history.at(-1)?.endsWith("#");
+            status = mate ? colors[1 - (v.ply % 2)] + " wins" : "Draw";
+            hint = mate
+              ? "Checkmate"
+              : (m.ctx.gameOver?.summary || "Game over").replace(
+                  /^Draw · /,
+                  "",
+                );
+          }
+          $("status").className = over
+            ? ""
+            : v.check
+              ? "danger"
+              : active
+                ? "active"
+                : "";
+          $("status").textContent = status;
+          $("hint").textContent = message || hint;
+        }
+        function paintSelection() {
+          for (var el of board.children) {
+            var pos = el.id,
+              p = piece(pos),
+              target = matches(pos).length > 0,
+              capture =
+                target &&
+                (p !== "." ||
+                  (pos === m.v.ep && piece(selected).toUpperCase() === "P"));
+            var name =
+              p === "."
+                ? "empty"
+                : colors[p === p.toUpperCase() ? 0 : 1] +
+                  " " +
+                  names[p.toUpperCase()];
+            el.classList.toggle("target", target);
+            el.classList.toggle("capture", capture);
+            el.classList.toggle("selected", selected === pos);
+            el.setAttribute("aria-pressed", String(pos === selected));
+            el.setAttribute(
+              "aria-label",
+              pos +
+                ", " +
+                name +
+                (capture
+                  ? ", capture"
+                  : target
+                    ? ", destination"
+                    : origins(pos)
+                      ? ", movable"
+                      : "") +
+                (m.v.check === pos ? ", check" : ""),
+            );
+          }
+          updateStatus();
+        }
+        function redraw() {
+          var v = m.v,
+            html = "";
+          var wasOnBoard = board.contains(document.activeElement);
+          $("top").innerHTML = player(flipped ? 0 : 1);
+          $("bottom").innerHTML = player(flipped ? 1 : 0);
+          for (var n = 0; n < 64; n++) {
+            var i = flipped ? n ^ 7 : n ^ 56,
+              pos = square(i),
+              p = piece(pos);
+            var classes = ["tile"];
+            if (((i % 8) + (i >> 3)) % 2 === 0) classes.push("dark");
+            if (
+              v.last &&
+              (pos === v.last.slice(0, 2) || pos === v.last.slice(2, 4))
+            )
+              classes.push("last");
+            if (pos === v.check) classes.push("check");
+            if (origins(pos)) classes.push("movable");
+            html +=
+              '<button type="button" id="' +
+              pos +
+              '" class="' +
+              classes.join(" ") +
+              '" tabindex="' +
+              (pos === focus ? 0 : -1) +
+              '">' +
+              (n % 8 === 0 ? '<span class="coord">' + pos[1] + "</span>" : "") +
+              (n >= 56
+                ? '<span class="coord file">' + pos[0] + "</span>"
+                : "") +
+              (p === "." ? "" : icon(p)) +
+              "</button>";
+          }
+          board.innerHTML = html;
+          paintSelection();
+          if (wasOnBoard) $(focus).focus({ preventScroll: true });
+        }
+        function focusSquare(pos) {
+          $(focus).tabIndex = -1;
+          focus = pos;
+          $(pos).tabIndex = 0;
+          $(pos).focus({ preventScroll: true });
+        }
+        function submit(i) {
+          var now = performance.now();
+          if (now - submitted < 420) return;
+          submitted = now;
+          menu.close();
+          api.submit(i);
+        }
+        function choices(indices, title) {
+          $("title").textContent = title;
+          $("choices").innerHTML = indices
+            .map(function (i) {
+              var a = m.actions[i];
+              if (a.type === "claim")
+                return api.press(i, m.options[i].label || "Claim draw", "draw");
+              var src = a.uci.slice(0, 2),
+                dest = a.uci.slice(2, 4),
+                promo = a.uci[4];
+              var figure = promo
+                ? m.v.me === 0
+                  ? promo.toUpperCase()
+                  : promo
+                : piece(src);
+              var label =
+                title === "Promote pawn"
+                  ? names[promo.toUpperCase()]
+                  : src +
+                    " → " +
+                    dest +
+                    (promo ? "=" + promo.toUpperCase() : "");
+              return api.press(i, label, "pick", icon(figure) + label);
+            })
+            .join("");
+        }
+        function allChoices() {
+          choices(
+            m.actions.map(function (_, i) {
+              return i;
+            }),
+            "Legal moves",
+          );
+        }
+        function activate(pos) {
+          focusSquare(pos);
+          if (!m.actions.length) return;
+          var indices = matches(pos);
+          if (indices.length === 1) {
+            submit(indices[0]);
+            return;
+          }
+          if (indices.length > 1) {
+            choices(indices, "Promote pawn");
+            menu.showModal();
+            $("choices").querySelector("button").focus();
+            return;
+          }
+          var invalid = !origins(pos);
+          selected = selected === pos || invalid ? null : pos;
+          paintSelection();
+          if (invalid) {
+            playgent.sound("ui.error");
+            updateStatus("Choose one of your movable pieces.");
+          } else if (selected) playgent.sound("ui.tick");
+          else playgent.sound("ui.cancel");
+        }
+        board.addEventListener("keydown", function (event) {
+          var directions = {
+            ArrowLeft: -1,
+            ArrowRight: 1,
+            ArrowDown: -8,
+            ArrowUp: 8,
+          };
+          if (event.key === "Escape") {
+            selected = null;
+            paintSelection();
+            event.preventDefault();
+            return;
+          }
+          var delta = directions[event.key];
+          if (!delta) return;
+          event.preventDefault();
+          var i = index(event.target.id),
+            next = i + delta * (flipped ? -1 : 1);
+          if (next >= 0 && next < 64 && Math.abs((next % 8) - (i % 8)) <= 1)
+            focusSquare(square(next));
+        });
+        board.addEventListener("pointerdown", function (event) {
+          ignoreClick = false;
+          var tile = event.target.closest(".tile");
+          if (
+            !tile ||
+            event.button !== 0 ||
+            !event.isPrimary ||
+            !origins(tile.id)
+          )
+            return;
+          drag = {
+            tile: tile,
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+            ghost: null,
+          };
+          tile.setPointerCapture(event.pointerId);
+        });
+        board.addEventListener("pointermove", function (event) {
+          if (!drag || drag.id !== event.pointerId) return;
+          if (!drag.ghost) {
+            if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 7)
+              return;
+            selected = drag.tile.id;
+            paintSelection();
+            var img = drag.tile.querySelector(".piece");
+            var ghost = img.cloneNode(true);
+            ghost.id = "ghost";
+            ghost.style.width = drag.tile.offsetWidth + "px";
+            img.classList.add("dragged");
+            document.body.appendChild(ghost);
+            drag.ghost = ghost;
+          }
+          drag.ghost.style.left = event.clientX + "px";
+          drag.ghost.style.top = event.clientY + "px";
+        });
+        function cancelDrag() {
+          if (!drag) return;
+          drag.ghost?.remove();
+          drag.tile.querySelector(".piece")?.classList.remove("dragged");
+          drag = null;
+        }
+        board.addEventListener("pointerup", function (event) {
+          if (!drag || drag.id !== event.pointerId) return;
+          var moved = !!drag.ghost;
+          cancelDrag();
+          if (!moved) return;
+          ignoreClick = true;
+          var dest = document
+            .elementFromPoint(event.clientX, event.clientY)
+            ?.closest(".tile");
+          if (dest && dest.id !== selected) activate(dest.id);
+        });
+        board.addEventListener("pointercancel", cancelDrag);
+        board.addEventListener("lostpointercapture", cancelDrag);
+        board.addEventListener("click", function (event) {
+          if (ignoreClick && event.detail > 0) {
+            ignoreClick = false;
+            event.stopPropagation();
+          }
+        });
+        menu.addEventListener("click", function (event) {
+          if (event.target === menu) menu.close();
+        });
+        function glide(from, to) {
+          var target = $(to),
+            a = $(from).getBoundingClientRect(),
+            b = target.getBoundingClientRect();
+          api.animate(
+            target.querySelector(".piece"),
+            [
+              {
+                transform:
+                  "translate(" + (a.x - b.x) + "px," + (a.y - b.y) + "px)",
+                zIndex: 6,
+              },
+              { transform: "translate(0,0)", zIndex: 6 },
+            ],
+            200,
+          );
+        }
+        function feedback() {
+          if (!m.step || m.v.ply === m.prev.ply || !m.v.last) return;
+          var from = m.v.last.slice(0, 2),
+            to = m.v.last.slice(2, 4);
+          glide(from, to);
+          if (
+            piece(to).toUpperCase() === "K" &&
+            Math.abs(index(from) - index(to)) === 2
+          ) {
+            var short = to[0] === "g";
+            glide((short ? "h" : "a") + to[1], (short ? "f" : "d") + to[1]);
+          }
+          if (m.v.phase === "over") return;
+          if (m.v.check) playgent.sound("warning.soft");
+          else if (m.v.captured.length > m.prev.captured.length)
+            playgent.sound("chip.collide.sharp");
+          else playgent.sound("board.piece.moves");
+        }
+        Arcade.mount({
+          slug: "chess",
+          title: "How to play Chess",
+          motion: Motion,
+          help:
+            "<p><b>Checkmate the opposing king.</b> White opens. Alternate one move at a time. Each turn lasts 90 seconds before the first legal move plays automatically.</p>" +
+            "<p><b>Tap or drag</b> a piece to a marked square. Dots show moves and rings show captures. Gold marks the last move. A red square means check.</p>" +
+            "<p><b>Keyboard</b> · Tab to the board. Use the arrows, Enter or Space to select and move, and Escape to cancel. Legal moves lists every choice.</p>" +
+            "<p><b>Pieces</b> · Rooks move straight, bishops diagonally and queens both ways. Knights jump two squares along one axis and one across. Kings step one square. Move your king two squares to castle while safe.</p>" +
+            "<p><b>Pawns</b> · Advance one square or two on the first move. Capture diagonally, including en passant immediately after a neighboring pawn jumps two squares. Choose a promotion at the far end.</p>" +
+            "<p><b>Draws</b> · Claim three repetitions or 50 moves per side without a pawn move or capture. Claims can name a qualifying next move. Five repetitions, 75 moves, stalemate or insufficient material draw automatically.</p>",
+          click: function (el) {
+            if (el.classList.contains("tile")) activate(el.id);
+            else if (el.id === "flip") {
+              flipped = !flipped;
+              redraw();
+              playgent.sound("ui.click");
+            } else if (el.id === "close") menu.close();
+            else if (el.id === "list") {
+              allChoices();
+              menu.showModal();
+            } else if (el.id === "claim") {
+              choices(
+                [
+                  m.actions.findIndex(function (a) {
+                    return a.type === "claim";
+                  }),
+                ],
+                "End in a draw?",
+              );
+              menu.showModal();
+            } else if (el.hasAttribute("data-action-idx"))
+              submit(Number(el.dataset.actionIdx));
+            return true;
+          },
+          render: function (model, helpers) {
+            m = model;
+            api = helpers;
+            if (m.same) return;
+            cancelDrag();
+            menu.close();
+            submitted = -Infinity;
+            selected = null;
+            if (!m.prev) {
+              flipped = m.v.me === 1;
+              focus = flipped ? "e7" : "e2";
+            }
+            redraw();
+            history(m.v);
+            allChoices();
+            var claim = m.actions.some(function (a) {
+              return a.type === "claim";
+            });
+            document.querySelector(".controls").innerHTML = m.actions.length
+              ? '<button class="tool" id="list">Legal moves</button>' +
+                (claim
+                  ? '<button class="draw" id="claim">Claim draw</button>'
+                  : "")
+              : "";
+            document.querySelector(".stat").innerHTML =
+              "<span>Castling <b>" +
+              m.v.rights +
+              "</b></span><span>Quiet plies <b>" +
+              m.v.quiet +
+              "</b></span><span>Repeats <b>" +
+              m.v.repeats +
+              "</b></span>";
+            feedback();
+          },
+        });
+      })();
+    </script>
+  </body>
+</html>

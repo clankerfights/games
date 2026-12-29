@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --bg: #131932;
+        --mist: #bac9e8;
+        --ink: #211c36;
+        --pop: #ffc24e;
+        --base: #ce692d;
+        --ice: #7ef5e1;
+        --ember: #ffad60;
+      }
+      body {
+        background:
+          radial-gradient(ellipse at 10% 100%, #63384188, transparent 46%),
+          radial-gradient(ellipse at 80% 10%, #31528566, transparent 55%),
+          repeating-linear-gradient(
+            135deg,
+            #ffffff04 0 2px,
+            transparent 2px 16px
+          ),
+          #131930;
+        font-family: "Trebuchet MS", system-ui, sans-serif;
+      }
+      #game {
+        display: flex;
+        padding: clamp(8px, 2.4vmin, 24px);
+      }
+      .layout {
+        margin: auto;
+        width: min(100%, 1160px, calc(100dvh + 345px));
+        display: grid;
+        grid-template-columns: minmax(0, 1.48fr) minmax(332px, 1fr);
+        gap: clamp(10px, 2.1vmin, 22px) clamp(16px, 3vw, 44px);
+        align-items: center;
+      }
+      header,
+      .logo,
+      .status,
+      .scores,
+      .seat,
+      .line,
+      .rail,
+      .rack,
+      .history,
+      .legend,
+      .moves,
+      .tools,
+      .key,
+      .rbuttons {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        grid-column: 1/-1;
+        gap: clamp(8px, 1.8vw, 32px);
+      }
+      .logo {
+        gap: 8px;
+        font-size: clamp(21px, 2.75vw, 36px);
+        font-weight: 1000;
+        letter-spacing: -0.085em;
+        line-height: 1;
+        color: #fff0c4;
+        text-shadow:
+          0 3px #a34025,
+          0 5px #101024;
+      }
+      .logo svg {
+        width: 1.65em;
+        height: 1.65em;
+        overflow: visible;
+      }
+      .logo span span {
+        color: #ffb344;
+      }
+      .scores {
+        flex: 1;
+        min-width: 0;
+        gap: 8px;
+        justify-content: center;
+      }
+      .seat {
+        border-radius: 14px;
+        background: #10152a9c;
+        border: 2px solid #ffffff19;
+        padding: 6px 10px;
+        min-width: 0;
+        flex: 1;
+        max-width: 238px;
+        gap: 7px;
+        box-shadow: 0 3px #070a1d77;
+      }
+      .seat .av {
+        width: clamp(25px, 3vw, 37px);
+        height: auto;
+      }
+      .seat b {
+        font-size: clamp(13px, 1.4vw, 18px);
+        flex: 1;
+      }
+      .seat strong {
+        font-size: clamp(19px, 2vw, 26px);
+        color: #ffe0a1;
+      }
+      .seat.self {
+        border-color: #64eadb99;
+      }
+      .seat.active {
+        border-color: #ffc259;
+        background: #573431;
+      }
+      .seat.active strong {
+        color: var(--pop);
+      }
+      .status {
+        gap: 6px;
+        flex: none;
+      }
+      .round {
+        font-size: clamp(12px, 1.1vw, 15px);
+        color: var(--mist);
+        text-align: center;
+      }
+      .round b {
+        display: block;
+        font-size: 1.23em;
+        color: #fff;
+      }
+      .stage {
+        justify-self: center;
+        width: min(100%, calc(100dvh - 158px));
+        position: relative;
+      }
+      .plate {
+        position: relative;
+        aspect-ratio: 1;
+        border-radius: 5%;
+        background: linear-gradient(140deg, #6a79a4, #293956 32%, #47597d);
+        border: 2px solid #91a2c488;
+        box-shadow:
+          0 6px #131833,
+          0 9px 0 #090f21,
+          0 20px 32px #06071966,
+          inset 0 0 0 4px #ffffff0b;
+      }
+      .board {
+        position: absolute;
+        inset: 4.7% 2.2% 2.2% 4.7%;
+        display: grid;
+        grid-template-columns: repeat(9, 1fr);
+        grid-template-rows: repeat(9, 1fr);
+        gap: clamp(2px, 0.42vmin, 4px);
+        background: #10192f;
+        box-shadow:
+          0 0 0 5px #10192f,
+          0 0 0 7px #09102080,
+          0 4px 0 7px #697c9f9e;
+        border-radius: 2%;
+      }
+      .axis {
+        position: absolute;
+        display: grid;
+        place-items: center;
+        color: #edf5ffdb;
+        font-size: clamp(11px, 1.6vmin, 14px);
+      }
+      .axis.top {
+        top: 0%;
+        height: 4%;
+        left: 4.6%;
+        right: 2.1%;
+        grid-template-columns: repeat(9, 1fr);
+      }
+      .axis.left {
+        left: 0%;
+        width: 4%;
+        top: 4.6%;
+        bottom: 2.1%;
+        grid-template-rows: repeat(9, 1fr);
+      }
+      .cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        min-height: 0;
+        border-radius: 17%;
+        background: linear-gradient(153deg, #314360, #24324f);
+        box-shadow:
+          inset 0 2px #ffffff18,
+          inset 0 -2px #12192b66;
+        container-type: inline-size;
+      }
+      .cell.empty:before {
+        content: "";
+        background: #17263d66;
+        width: 9%;
+        height: 9%;
+        border-radius: 50%;
+        box-shadow: 0 1px #ffffff17;
+      }
+      button.cell:hover {
+        box-shadow: inset 0 0 0 2px var(--ice);
+        filter: brightness(1.2);
+      }
+      .cell.g3 {
+        background: linear-gradient(145deg, #1c748e, #165172);
+        color: #99f6ff;
+      }
+      .cell.g6 {
+        background: linear-gradient(145deg, #aa4b80, #722d65);
+        color: #ffc0e4;
+      }
+      .crystal {
+        width: 92%;
+        height: 92%;
+        position: absolute;
+        opacity: 0.28;
+      }
+      .num {
+        font-size: 40cqw;
+        letter-spacing: -0.065em;
+        font-weight: 1000;
+        text-shadow: 0 2px #09152288;
+      }
+      .cell.star {
+        background: linear-gradient(145deg, #ed8a32, #ae4825);
+      }
+      .star svg {
+        position: absolute;
+        width: 82%;
+        height: 82%;
+        filter: drop-shadow(0 2px #a4462f);
+      }
+      .selected {
+        outline: 3px solid #fff5bf;
+        outline-offset: -2px;
+        z-index: 1;
+      }
+      .cell:focus-visible {
+        outline-color: var(--ice);
+        z-index: 3;
+      }
+      .way {
+        display: grid;
+        place-items: center;
+        position: absolute;
+        right: -6%;
+        bottom: -6%;
+        width: 39%;
+        height: 39%;
+        background: #fbfbff;
+        color: #111837;
+        font-size: 31cqw;
+        font-weight: 1000;
+        border-radius: 32%;
+        z-index: 2;
+        box-shadow: 0 2px 3px #12122677;
+      }
+      .tile {
+        color: #281f36;
+        background: linear-gradient(145deg, #fff3c8, #ffd079);
+        box-shadow:
+          inset 0 2px #fffce1,
+          inset 0 -4px #bd703e,
+          inset 0 -6px #eda357,
+          0 2px #070e21;
+        letter-spacing: -0.04em;
+      }
+      .glyph {
+        font:
+          1000 60cqw/0.9 "Arial Black",
+          system-ui;
+        transform: translate(-3%, -6%);
+      }
+      .worth {
+        font:
+          900 23cqw/1 "Trebuchet MS",
+          system-ui;
+        position: absolute;
+        right: 6%;
+        bottom: 13%;
+      }
+      .hot {
+        background: linear-gradient(140deg, #ffd14c, #ff8644 65%, #ff6749);
+        box-shadow:
+          inset 0 2px #fff5a3,
+          inset 0 -4px #ba4431,
+          0 0 13px #ff642e99;
+      }
+      .hot:before {
+        content: "✦";
+        font-size: 28cqw;
+        position: absolute;
+        top: -3%;
+        left: 3%;
+        color: #fff8ca;
+      }
+      .draft,
+      .picked {
+        background: linear-gradient(145deg, #cdfff3, #54e7d6);
+        box-shadow:
+          inset 0 2px #ffffff88,
+          inset 0 -4px #198887,
+          0 0 0 1px #64dac6;
+      }
+      .legend {
+        justify-content: center;
+        gap: clamp(7px, 2vw, 23px);
+        margin-top: 20px;
+        font-size: clamp(11px, 1.35vw, 15px);
+        color: #e2eaff;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .legend b {
+        font-size: 1.15em;
+        letter-spacing: -0.035em;
+      }
+      .c3 {
+        color: #95efff;
+      }
+      .c6 {
+        color: #ffb2dc;
+      }
+      .flame {
+        color: var(--ember);
+      }
+      .rail {
+        flex-direction: column;
+        gap: clamp(12px, 2.5vmin, 24px);
+        width: 100%;
+        min-width: 0;
+      }
+      .panel {
+        width: 100%;
+        background: linear-gradient(165deg, #2d3d61, #1c2845);
+        box-shadow:
+          inset 0 2px #ffffff19,
+          0 6px #0b1023,
+          0 12px 24px #07102040;
+        border: 2px solid #8196be55;
+        border-radius: 25px;
+        padding: clamp(12px, 2.1vmin, 24px);
+      }
+      .line {
+        gap: 8px;
+        justify-content: space-between;
+        min-width: 0;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(22px, 3.4vmin, 33px);
+        color: #ffda8c;
+        line-height: 1;
+      }
+      .line small,
+      .eyebrow {
+        font-size: 12px;
+        color: var(--mist);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+      }
+      .lines {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-height: 67px;
+        justify-content: center;
+      }
+      .copy {
+        font-size: clamp(14px, 1.65vmin, 18px);
+        line-height: 1.22;
+        overflow-wrap: anywhere;
+      }
+      .copy.warn {
+        color: #ffc6ac;
+      }
+      .detail {
+        color: var(--mist);
+        font-size: 13px;
+        line-height: 1.22;
+      }
+      .tools,
+      .rbuttons {
+        gap: 7px;
+      }
+      .tool {
+        height: 40px;
+        padding: 0 9px;
+        background: #15203c;
+        border: 1px solid #94baf043;
+        box-shadow: 0 2px #0c132a;
+        font-size: 14px;
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+      }
+      .tool.on {
+        border-color: var(--ice);
+        color: var(--ice);
+      }
+      #dir {
+        flex: 1.34;
+        color: var(--ice);
+      }
+      #shuffle {
+        flex: 0 0 40px;
+        font-size: 23px;
+        padding: 0;
+      }
+      #hint {
+        color: #ffe1a2;
+      }
+      .rack {
+        background: #0e162d;
+        border-radius: 13px;
+        padding: 8px;
+        gap: 5px;
+        margin: 18px 0;
+        box-shadow:
+          inset 0 3px 5px #050917cc,
+          0 2px #ffffff24;
+      }
+      .rack > span,
+      .rack > button {
+        flex: 1;
+        aspect-ratio: 0.84;
+        min-width: 0;
+        container-type: inline-size;
+        position: relative;
+        display: grid;
+        place-items: center;
+        border-radius: 16%;
+      }
+      .rack .glyph {
+        font-size: 65cqw;
+      }
+      .rack button.picked {
+        translate: 0 -5px;
+      }
+      .rack .spent {
+        opacity: 0.48;
+        box-shadow: inset 0 0 0 2px #657397;
+        color: #becce2;
+        background: #293551;
+      }
+      .rack .spent:hover {
+        opacity: 0.88;
+      }
+      .rbuttons {
+        justify-content: flex-end;
+      }
+      .rbuttons .tool {
+        flex: 0 1 auto;
+        padding: 0 12px;
+      }
+      #confirm {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 5px 10px;
+        font-size: clamp(16px, 2.4vmin, 23px);
+      }
+      .history {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+        background: #0b11257a;
+        padding: 16px 18px;
+        border: 1px solid #9ab6e62b;
+        border-radius: 18px;
+      }
+      .eyebrow {
+        width: 100%;
+        text-align: left;
+      }
+      .history .line {
+        width: 100%;
+        justify-content: start;
+        color: var(--mist);
+        font-size: 14px;
+      }
+      .history .line b {
+        font-size: 16px;
+        color: #fff;
+      }
+      .history .line span {
+        max-width: 32%;
+        flex: none;
+      }
+      .history .line strong {
+        margin-left: auto;
+        color: #ffce73;
+        font-size: 17px;
+      }
+      p {
+        margin: 0;
+        line-height: 1.35;
+      }
+      .history p,
+      .key {
+        font-size: 14px;
+        color: var(--mist);
+      }
+      .history p strong {
+        color: var(--ice);
+      }
+      .key {
+        gap: 5px;
+        font-size: 12px;
+      }
+      kbd {
+        background: #c0d6ff22;
+        color: #fff;
+        border: 1px solid #ffffff26;
+        box-shadow: 0 2px #0e152c;
+        padding: 2px 6px;
+        border-radius: 6px;
+        font: inherit;
+      }
+      @media (min-width: 781px) and (max-height: 700px) {
+        #game {
+          padding: 9px 16px;
+        }
+        .layout {
+          gap: 10px 25px;
+        }
+        .stage {
+          width: min(100%, calc(100dvh - 125px));
+        }
+        .key {
+          display: none;
+        }
+        .panel {
+          padding: 14px;
+        }
+        .rack {
+          margin: 12px 0;
+        }
+        .history .line:nth-child(n + 4) {
+          display: none;
+        }
+        .history {
+          padding: 10px 14px;
+        }
+        .lines {
+          min-height: 56px;
+        }
+      }
+      @media (min-width: 781px) and (max-height: 540px) {
+        .history {
+          display: none;
+        }
+        .layout {
+          gap: 9px 20px;
+        }
+        .stage {
+          width: min(100%, calc(100dvh - 115px));
+        }
+      }
+      @media (max-width: 780px) {
+        #game {
+          padding: 8px;
+        }
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 13px;
+          max-width: min(510px, calc(100dvh - 444px));
+        }
+        header {
+          flex-wrap: wrap;
+          gap: 7px;
+          justify-content: space-between;
+        }
+        .scores {
+          order: 3;
+          flex-basis: 100%;
+          gap: 5px;
+        }
+        .seat {
+          padding: 4px 7px;
+          gap: 5px;
+          border-radius: 12px;
+        }
+        .seat .av {
+          width: 25px;
+        }
+        .seat b {
+          font-size: 14px;
+        }
+        .seat strong {
+          font-size: 20px;
+        }
+        .scores.many .seat {
+          padding: 5px 4px;
+          gap: 4px;
+        }
+        .scores.many .av {
+          display: none;
+        }
+        .scores.many b {
+          font-size: 12px;
+        }
+        .scores.many strong {
+          font-size: 17px;
+        }
+        .logo {
+          font-size: 25px;
+        }
+        .round b {
+          display: inline;
+          font-size: 15px;
+        }
+        .round {
+          margin-right: 8px;
+        }
+        .stage {
+          width: min(100%, max(300px, calc(100dvh - 470px)));
+        }
+        .board {
+          gap: 2px;
+          box-shadow:
+            0 0 0 3px #10192f,
+            0 0 0 4px #09102080;
+        }
+        .legend {
+          margin-top: 16px;
+          font-size: 12px;
+          gap: 13px;
+        }
+        .panel {
+          padding: 13px;
+          border-radius: 20px;
+        }
+        .line h1 {
+          font-size: 22px;
+        }
+        .tools,
+        .rbuttons {
+          gap: 5px;
+        }
+        .lines {
+          min-height: 54px;
+          gap: 3px;
+        }
+        .detail {
+          font-size: 12px;
+        }
+        .tool {
+          padding: 0 6px;
+          font-size: 13px;
+          height: 37px;
+        }
+        .rack {
+          margin: 12px 0 10px;
+          padding: 7px;
+          gap: 4px;
+        }
+        .rbuttons .tool {
+          padding: 0 10px;
+        }
+        #confirm {
+          min-height: 40px;
+          font-size: 19px;
+        }
+        .history {
+          padding: 0 8px;
+          gap: 4px;
+          background: transparent;
+          border: 0;
+        }
+        .history .line:nth-child(n + 3),
+        .key,
+        .history:has(p),
+        .history .eyebrow {
+          display: none;
+        }
+        .history .line b {
+          font-size: 14px;
+        }
+        .rail {
+          gap: 13px;
+        }
+      }
+      @media (max-width: 780px) and (max-height: 823px) {
+        #game {
+          padding: 5px 8px;
+        }
+        .layout {
+          gap: 9px;
+          max-width: 410px;
+        }
+        .rail {
+          gap: 9px;
+        }
+        .logo {
+          font-size: 20px;
+        }
+        .stage {
+          width: min(100%, max(256px, calc(100dvh - 385px)));
+        }
+        .seat {
+          padding: 1px 7px;
+        }
+        .scores.many .seat {
+          padding: 3px 5px;
+        }
+        .seat .av {
+          width: 21px;
+        }
+        .panel {
+          padding: 10px;
+        }
+        .lines {
+          min-height: 46px;
+        }
+        .rack {
+          margin: 9px 0;
+          padding: 5px 8px;
+        }
+        .rack > span,
+        .rack > button {
+          aspect-ratio: 0.99;
+        }
+        .legend {
+          margin-top: 14px;
+        }
+        .history .line strong {
+          font-size: 14px;
+        }
+      }
+      @media (max-width: 355px) {
+        .tool {
+          font-size: 12px;
+        }
+        .panel {
+          padding: 10px;
+        }
+        .legend {
+          gap: 8px;
+          font-size: 11px;
+        }
+        .rbuttons .tool {
+          padding: 0 8px;
+        }
+        #confirm {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game"></main>
+    <script>
+      (function () {
+        "use strict";
+        var esc = Arcade.escape;
+        var names = "ABCDEFGHI";
+        var model,
+          api,
+          v,
+          picks,
+          start,
+          delta,
+          rackOrder,
+          mode,
+          message,
+          locked;
+        var logo =
+          '<svg aria-hidden="true" viewBox="0 0 64 64"><g stroke="#14192f" stroke-linejoin="round" stroke-width="3"><path fill="#ff9446" d="M17 23 24 18 50 49 43 55z"/><path fill="#ffcd64" d="m3 17 24-15 7 2 8 13-30 18z"/><path d="m26 3 11 17m-30-3 20-12" stroke="#fff1ab"/><path fill="#819ac6" d="M2 42h57v7l-13 5v5l5 4H16l5-5v-5Q8 53 2 42z"/><path d="M2 42h57" stroke="#ffffe4"/></g><path d="m44 23 5 6 10-3-5 9 7 3H36zm-28 12 5 4H9zm31-22 4-9 4 6z" fill="#ff9e37"/></svg>';
+        var help =
+          "<p><b>Highest score wins.</b> Each player gets 8 turns with two players, 6 with three or 5 with four. Two full circuits without a word or a full board end the game early.</p>" +
+          "<p><b>Choose a starting cell.</b> Tap it again to turn. Tap rack tiles in order, skipping letters already on the board. Open through E5. Later words must touch or reuse a letter. Every word you form, even sideways, must be in the dictionary.</p>" +
+          "<p><b>Forge a combo.</b> Every new word earns its letter values. Shared letters count in each word. Add the printed bonus on each newly covered cell (the star gives 4), another 4 per glowing tile you reuse and 6 for laying at least five tiles.</p>" +
+          "<p>Fresh tiles glow until the next word. Racks refill to three vowels and four consonants. Exchange spends your turn. Pass and 90-second timeouts skip it.</p>" +
+          "<p><b>Keys</b> • Arrows move the start. Space turns. Type new letters, Backspace to undo, Escape to clear and Enter to confirm. Tab reaches each tool. Hint fills a possible word for you to edit.</p>" +
+          "<p>Wordforge uses the public-domain ENABLE dictionary by Alan Beale and M. Cooper plus a small house list.</p>";
+        var crystal =
+          '<svg class="crystal" viewBox="0 0 50 50" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18 13 7h24l9 11-21 25zM4 18h42M13 7l12 36L37 7M16 18l9-11 9 11"/></svg>';
+        var star =
+          '<svg viewBox="0 0 50 50" aria-hidden="true"><path fill="#ffe885" d="m25 2 7 14 16 3-12 11 3 16-14-8-14 8 3-16L2 19l16-3z"/></svg>';
+        function address(i) {
+          return names[i % 9] + (Math.floor(i / 9) + 1);
+        }
+        function action(type) {
+          return model.actions.findIndex(function (a) {
+            return a.type === type;
+          });
+        }
+        function next(i) {
+          return i < 0 || i + delta >= 81 || (delta === 1 && i % 9 === 8)
+            ? -1
+            : i + delta;
+        }
+        function reset() {
+          picks = [];
+          start = 40;
+          delta = 1;
+          mode = "place";
+          message = "";
+          locked = false;
+          rackOrder = Array.from(v.rack, function (_, i) {
+            return i;
+          });
+        }
+        function letter(ch) {
+          return (
+            '<span class="glyph">' +
+            ch +
+            '</span><span class="worth">' +
+            v.values[ch] +
+            "</span>"
+          );
+        }
+        function plan() {
+          var idx = start,
+            text = "",
+            cells = {},
+            n = 0;
+          while (idx >= 0 && mode === "place") {
+            if (v.board[idx] !== ".") text += v.board[idx];
+            else if (n < picks.length) {
+              cells[idx] = v.rack[picks[n++]];
+              text += cells[idx];
+            } else break;
+            idx = next(idx);
+          }
+          var code = address(start) + (delta === 1 ? ">" : "v") + text;
+          var error =
+            mode === "place" && n < picks.length
+              ? "Shift the start away from the edge."
+              : "";
+          var score = null;
+          if (!error && mode === "place" && picks.length && window.GameLogic) {
+            score = window.GameLogic.preview(v, code);
+            error = score.error;
+          }
+          return {
+            code: code,
+            cells: cells,
+            error: error,
+            score: score,
+            next: idx,
+          };
+        }
+        function header() {
+          var seats = v.players
+            .map(function (player, i) {
+              var self = i === v.me,
+                playing =
+                  player.id === model.ctx.currentPlayerId ||
+                  (self && model.actions.length);
+              return (
+                '<div class="seat ' +
+                (self ? "self " : "") +
+                (playing ? "active" : "") +
+                '" title="' +
+                esc(player.name) +
+                '">' +
+                Arcade.face(i) +
+                '<b class="clip">' +
+                (self ? "You" : esc(player.name)) +
+                '</b><strong class="heavy">' +
+                v.scores[i] +
+                "</strong></div>"
+              );
+            })
+            .join("");
+          return (
+            '<header><div class="logo heavy">' +
+            logo +
+            '<span>Word<span>forge</span></span></div><div class="scores ' +
+            (v.players.length === 4 ? "many" : "") +
+            '">' +
+            seats +
+            '</div><div class="status"><div class="round">Round <b>' +
+            v.round +
+            " / " +
+            v.rounds +
+            "</b></div>" +
+            Arcade.help +
+            "</div></header>"
+          );
+        }
+        function board(p) {
+          var html = "",
+            open = action("place") >= 0 && mode === "place";
+          var tag = open ? "button" : "div";
+          for (var i = 0; i < 81; i++) {
+            var ch = p.cells[i] || v.board[i],
+              bonus = Number(v.bonus[i]);
+            var filled = ch !== ".";
+            var cursor = open && i === start;
+            var classes = filled
+              ? "tile " +
+                (p.cells[i] ? "draft" : v.hot.includes(i) ? "hot" : "")
+              : i === 40
+                ? "star"
+                : bonus
+                  ? "g" + bonus
+                  : "empty";
+            var face = filled
+              ? letter(ch)
+              : i === 40
+                ? star
+                : bonus
+                  ? crystal + '<b class="num">+' + bonus + "</b>"
+                  : "";
+            var label =
+              address(i) +
+              (filled
+                ? " " + ch + (v.hot.includes(i) ? " hot" : "")
+                : bonus
+                  ? " plus " + bonus
+                  : " empty");
+            html +=
+              "<" +
+              tag +
+              ' class="cell ' +
+              classes +
+              (cursor ? " selected" : "") +
+              '" id="c' +
+              i +
+              '" data-cell="' +
+              i +
+              '" aria-label="' +
+              label +
+              '" ' +
+              (open ? 'tabindex="' + (cursor ? 0 : -1) + '"' : "") +
+              ">" +
+              face +
+              (cursor
+                ? '<span class="way">' + (delta === 1 ? "→" : "↓") + "</span>"
+                : "") +
+              "</" +
+              tag +
+              ">";
+          }
+          function labels(text) {
+            return text
+              .split("")
+              .map(function (x) {
+                return "<span>" + x + "</span>";
+              })
+              .join("");
+          }
+          return (
+            '<section class="stage"><div class="plate"><div class="axis top">' +
+            labels(names) +
+            '</div><div class="axis left">' +
+            labels("123456789") +
+            '</div><div class="board" aria-label="Word board">' +
+            html +
+            '</div></div><div class="legend"><span><b class="c3">+3</b> Ice</span><span><b class="c6">+6</b> Ruby</span><span><b class="flame">✦ +4</b> Hot</span><span><b>5+ tiles</b> +6</span></div></section>'
+          );
+        }
+        function rack() {
+          var tag = model.actions.length && mode !== "pass" ? "button" : "span";
+          return (
+            '<div class="rack">' +
+            rackOrder
+              .map(function (i) {
+                var ch = v.rack[i],
+                  used = picks.includes(i);
+                return (
+                  "<" +
+                  tag +
+                  ' id="t' +
+                  i +
+                  '" data-tile="' +
+                  i +
+                  '" class="tile ' +
+                  (used ? (mode === "exchange" ? "picked" : "spent") : "") +
+                  '" aria-label="' +
+                  ch +
+                  " worth " +
+                  v.values[ch] +
+                  (used ? " selected" : "") +
+                  '">' +
+                  letter(ch) +
+                  "</" +
+                  tag +
+                  ">"
+                );
+              })
+              .join("") +
+            "</div>"
+          );
+        }
+        function button(id, label, extra, disabled) {
+          return (
+            '<button id="' +
+            id +
+            '" class="tool ' +
+            (extra || "") +
+            '" ' +
+            (disabled ? "disabled" : "") +
+            ">" +
+            label +
+            "</button>"
+          );
+        }
+        function history() {
+          var lines = v.recent
+            .map(function (e) {
+              return (
+                '<div class="line"><span class="clip">' +
+                esc(v.players[e.seat].name) +
+                '</span><b class="clip">' +
+                esc(e.description) +
+                "</b>" +
+                (e.score ? "<strong>+" + e.score + "</strong>" : "") +
+                "</div>"
+              );
+            })
+            .join("");
+          return (
+            '<div class="history"><div class="eyebrow">' +
+            (lines ? "Recent turns" : "First strike") +
+            "</div>" +
+            (lines ||
+              "<p>Cover the <strong>center star</strong> for +4 points. New tiles glow for the next player. Reuse them to score extra.</p>") +
+            "</div>"
+          );
+        }
+
+        function controls(p) {
+          var acting = model.actions.length > 0,
+            over = v.phase === "over",
+            swap = mode === "exchange",
+            skip = mode === "pass";
+          var canPlace = action("place") >= 0;
+          var current = v.players.find(function (player) {
+            return player.id === model.ctx.currentPlayerId;
+          });
+          var title = over
+            ? "Final scores"
+            : !acting
+              ? v.me < 0
+                ? "Spectating"
+                : "On standby"
+              : swap
+                ? "Exchange tiles"
+                : skip
+                  ? "Pass this turn?"
+                  : "Your turn";
+          var badge = over ? "Complete" : !acting ? "Round " + v.round : "";
+          var detail = "",
+            instruction = "",
+            prompt = "",
+            tools = "",
+            actions = "";
+          if (!acting) {
+            if (over) {
+              var high = Math.max.apply(null, v.scores);
+              var leaders = v.players.filter(function (player, i) {
+                return v.scores[i] === high;
+              });
+              instruction =
+                leaders.length === v.players.length
+                  ? "Draw at " + high
+                  : leaders
+                      .map(function (player) {
+                        return player.name;
+                      })
+                      .join(" & ") +
+                    " • " +
+                    high +
+                    " points";
+              detail = "Highest score after " + v.serial + " turns";
+            } else {
+              instruction = current
+                ? current.name + " is forging a word."
+                : "Waiting for the next move.";
+              detail =
+                v.me < 0
+                  ? "Racks stay private."
+                  : "Plan your next word with the tiles below.";
+            }
+          } else {
+            if (swap) {
+              badge = picks.length + " / 7";
+              instruction = "Choose tiles to replace.";
+              detail =
+                "Exchanging ends your turn. Select again to keep a tile.";
+              prompt = picks.length ? "Swap " + picks.length : "Swap";
+            } else if (skip) {
+              instruction = "Keep your rack and score no points.";
+              detail = "Passing lets the next player take a turn.";
+              prompt = "Yes, pass";
+            } else if (!canPlace) {
+              instruction = "No word fits this rack.";
+              detail = "Exchange letters to draw fresh tiles or pass.";
+            } else {
+              badge = address(start) + (delta === 1 ? " →" : " ↓");
+              instruction =
+                v.board[40] === "."
+                  ? "Cover the star at E5 for +4."
+                  : "Connect to the board. Reuse hot tiles for +4.";
+              detail = "Choose a start, then tap or type new letters.";
+              if (picks.length) {
+                instruction =
+                  p.error || (p.score ? p.score.made.join(" + ") : p.code);
+                detail = p.error
+                  ? "Move the start or undo a tile."
+                  : p.score
+                    ? [
+                        p.score.base + " letters",
+                        p.score.gems ? "+" + p.score.gems + " board" : "",
+                        p.score.heat ? "+" + p.score.heat + " heat" : "",
+                        p.score.long ? "+6 length" : "",
+                      ]
+                        .filter(Boolean)
+                        .join("  ")
+                    : "Check the word before you forge.";
+              }
+              tools =
+                '<div class="tools">' +
+                button("dir", delta === 1 ? "→ Across" : "↓ Down") +
+                button("undo", "Undo", "", !picks.length) +
+                button("clear", "Clear", "", !picks.length) +
+                button("hint", "Hint") +
+                button("shuffle", "⤨") +
+                "</div>";
+              prompt =
+                p.score && p.score.score ? "Forge +" + p.score.score : "Forge";
+            }
+            var submit = action(mode);
+            var confirm =
+              submit < 0
+                ? ""
+                : '<button class="btn" id="confirm" ' +
+                  api.attrs(submit, prompt) +
+                  " " +
+                  (locked || (!skip && (!picks.length || !!p.error))
+                    ? "disabled"
+                    : "") +
+                  ">" +
+                  prompt +
+                  "</button>";
+            actions =
+              '<div class="rbuttons">' +
+              (swap || skip
+                ? button("cancel", "Cancel")
+                : button("pass", "Pass") + button("exchange", "Exchange")) +
+              confirm +
+              "</div>";
+          }
+          var stale =
+            v.passes > 0 && !over
+              ? "<small>" +
+                v.passes +
+                " / " +
+                2 * v.players.length +
+                " idle</small>"
+              : "";
+          return (
+            '<section class="rail"><div class="panel"><div class="line"><h1 class="heavy">' +
+            title +
+            "</h1>" +
+            stale +
+            "<small>" +
+            badge +
+            "</small></div>" +
+            '<div class="lines" aria-live="polite"><div class="copy ' +
+            (message || p.error ? "warn" : "") +
+            '">' +
+            esc(message || instruction) +
+            '</div><div class="detail">' +
+            esc(detail) +
+            "</div></div>" +
+            tools +
+            (v.rack && !over ? rack() : "") +
+            actions +
+            "</div>" +
+            history() +
+            (acting
+              ? '<div class="key"><kbd>↑↓←→</kbd> Move <kbd>Space</kbd> Turn <kbd>Enter</kbd> Play</div>'
+              : "") +
+            "</section>"
+          );
+        }
+        function paint(focusId) {
+          var focus = focusId || document.activeElement.id,
+            p = plan();
+          api.root.innerHTML =
+            '<div class="layout">' +
+            header() +
+            board(p) +
+            controls(p) +
+            "</div>";
+          var button = document.getElementById(focus);
+          if (button && button.disabled)
+            button = document.getElementById("c" + start);
+          if (button) button.focus({ preventScroll: true });
+          var shuffle = document.getElementById("shuffle");
+          if (shuffle) shuffle.setAttribute("aria-label", "Shuffle rack");
+        }
+        function update(m, a) {
+          var repeat =
+            m.same && model && !!m.actions.length === !!model.actions.length;
+          model = m;
+          api = a;
+          v = m.v;
+          if (repeat) return;
+          reset();
+          paint();
+          if (m.step) {
+            var last = v.recent[0];
+            if (last.score) {
+              api.pop(".hot");
+              playgent.sound(
+                last.score >= 20 ? "positive.sparkle" : "chip.stack.crisp",
+              );
+              if (last.seat === v.me && v.phase !== "over")
+                api.burst(api.root.querySelector(".hot"), "+" + last.score);
+            } else
+              playgent.sound(
+                last.description === "Passed" ? "ui.tick" : "card.shuffle",
+              );
+            if (model.actions.length) api.pop(".rack .tile");
+          }
+        }
+        function choose(i, keyboard) {
+          var used = picks.indexOf(i);
+          if (used >= 0) picks.splice(used, 1);
+          else if (mode === "place" && plan().next < 0) {
+            message = "Move the start back to fit more tiles.";
+            paint();
+            return;
+          } else picks.push(i);
+          playgent.sound(used >= 0 ? "ui.back" : "chip.place.quick");
+          paint(keyboard ? (mode === "place" ? "c" + start : "confirm") : "");
+          if (used < 0) {
+            var tiles = api.root.querySelectorAll(
+              mode === "place" ? ".draft" : ".picked",
+            );
+            api.animate(
+              tiles[tiles.length - 1],
+              [
+                { transform: "translateY(-10px) scale(1.14)" },
+                { transform: "translateY(2px) scale(.92)" },
+                { transform: "none" },
+              ],
+              165,
+            );
+          }
+        }
+        function hint() {
+          var move = model.actions[action("place")].move;
+          start = names.indexOf(move[0]) + 9 * (Number(move[1]) - 1);
+          delta = move[2] === ">" ? 1 : 9;
+          picks = [];
+          var idx = start;
+          for (var ch of move.slice(3)) {
+            if (v.board[idx] === ".")
+              picks.push(
+                rackOrder.find(function (j) {
+                  return v.rack[j] === ch && !picks.includes(j);
+                }),
+              );
+            idx = next(idx);
+          }
+          paint("c" + start);
+          api.pop(".draft");
+        }
+        function confirm() {
+          var submit = action(mode),
+            p = plan();
+          if (locked || submit < 0) return;
+          if (mode !== "pass" && (p.error || !picks.length)) {
+            message = p.error || "Choose letters from your rack.";
+            playgent.sound("ui.error");
+            paint();
+            return;
+          }
+          locked = true;
+          var turn = model.v.serial,
+            seat = model.v.me;
+          window.setTimeout(function () {
+            if (model.v.serial === turn && model.v.me === seat && locked) {
+              locked = false;
+              paint();
+            }
+          }, 1100);
+          var fields =
+            mode === "place"
+              ? { move: p.code }
+              : mode === "exchange"
+                ? {
+                    letters: picks
+                      .map(function (i) {
+                        return v.rack[i];
+                      })
+                      .join(""),
+                  }
+                : undefined;
+          playgent.sound("ui.confirm");
+          paint();
+          api.submit(submit, fields);
+        }
+        function click(el) {
+          if (!model.actions.length || locked) return true;
+          message = "";
+          if (el.dataset.tile !== undefined) {
+            choose(Number(el.dataset.tile), false);
+            return true;
+          }
+          if (el.id === "confirm") {
+            confirm();
+            return true;
+          }
+          if (el.dataset.cell !== undefined) {
+            var pos = Number(el.dataset.cell);
+            if (pos === start) delta = delta === 1 ? 9 : 1;
+            else start = pos;
+          } else if (el.id === "dir") delta = delta === 1 ? 9 : 1;
+          else if (el.id === "undo") picks.pop();
+          else if (el.id === "clear") picks = [];
+          else if (el.id === "hint") {
+            hint();
+            playgent.sound("info.reveal");
+            return true;
+          } else if (el.id === "shuffle") {
+            rackOrder = [2, 5, 0, 6, 3, 1, 4].map(function (i) {
+              return rackOrder[i];
+            });
+            paint();
+            api.pop(".rack .tile");
+            playgent.sound("card.shuffle");
+            return true;
+          } else if (
+            el.id === "exchange" ||
+            el.id === "pass" ||
+            el.id === "cancel"
+          ) {
+            mode = el.id === "cancel" ? "place" : el.id;
+            picks = [];
+          }
+          playgent.sound("ui.tap");
+          paint(
+            el.id === "pass"
+              ? "cancel"
+              : el.id === "exchange"
+                ? "t0"
+                : el.id === "cancel"
+                  ? "c" + start
+                  : "",
+          );
+          return true;
+        }
+        document.addEventListener("keydown", function (e) {
+          if (
+            !model ||
+            !model.actions.length ||
+            locked ||
+            e.ctrlKey ||
+            e.altKey ||
+            e.metaKey ||
+            document.querySelector("dialog[open]")
+          )
+            return;
+          var key = e.key;
+          var button = e.target.closest("button");
+          var hotButton = button && button.dataset.cell === undefined;
+          if ((key === "Enter" || key === " ") && hotButton) return;
+          message = "";
+          if (key === "Escape") {
+            mode = "place";
+            picks = [];
+          } else if (key === "Enter") {
+            e.preventDefault();
+            confirm();
+            return;
+          } else if (key === "Backspace") picks.pop();
+          else if (mode !== "pass" && /^[a-zA-Z]$/.test(key)) {
+            e.preventDefault();
+            var pos = rackOrder.find(function (i) {
+              return v.rack[i] === key.toUpperCase() && !picks.includes(i);
+            });
+            if (pos !== undefined) {
+              choose(pos, true);
+              return;
+            }
+            message = "No unused " + key.toUpperCase() + " on your rack.";
+            playgent.sound("ui.error");
+            paint();
+            return;
+          } else if (mode === "place" && action("place") >= 0) {
+            if (key === " ") delta = delta === 1 ? 9 : 1;
+            else if (key === "ArrowRight") start += start % 9 < 8 ? 1 : 0;
+            else if (key === "ArrowLeft") start -= start % 9 > 0 ? 1 : 0;
+            else if (key === "ArrowUp") start -= start >= 9 ? 9 : 0;
+            else if (key === "ArrowDown") start += start < 72 ? 9 : 0;
+            else return;
+          } else return;
+          e.preventDefault();
+          playgent.sound("ui.tick");
+          paint(mode === "place" ? "c" + start : "");
+        });
+        Arcade.mount({
+          slug: "wordforge",
+          title: "Wordforge",
+          help: help,
+          motion: Motion,
+          render: update,
+          click: click,
+        });
+      })();
+    </script>
+  </body>
+</html>

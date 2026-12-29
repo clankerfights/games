@@ -27,6 +27,10 @@ article.stage{align-self:center;margin:0 auto;width:min(94%,610px);position:rela
 .cat{display:inline-flex;position:absolute;z-index:2;top:-17px;left:50%;translate:-50% 0;background:#ffca3e;border:3px solid var(--ink);box-shadow:0 3px var(--ink);border-radius:99px;white-space:nowrap;padding:7px 16px;transform:rotate(-2deg);letter-spacing:1px}
 .cat:before,.cat:after{content:"✦"}
 h1{font-size:clamp(21px,min(5.8vw,3.9vh),34px);line-height:1.12;letter-spacing:-.8px;max-width:530px;margin:0 auto;text-wrap:balance}
+.blank{display:inline-block;min-width:3.1em;line-height:1;color:#7430b8;border-bottom:.12em solid;border-radius:.12em;background:#e9d4ff;rotate:-2deg}
+.solution{display:inline-block;color:var(--ink);background:#6df1c7;box-shadow:0 3px #25b690;padding:0 .15em;border-radius:.2em;rotate:-2deg;line-height:1.04}
+.prompt{overflow-wrap:anywhere}
+.prompt .clip{max-width:65%;margin-right:.2em}
 .prompt{display:flex;align-items:center;justify-content:center;margin:clamp(22px,3.7vh,36px) auto 10px;text-align:center;font-size:clamp(18px,2.9vh,27px);text-shadow:0 2px #401c7d;color:white}
 .callout{padding:0 6px;text-align:center;color:#f7ddff;font-size:clamp(13px,1.88vh,18px)}
 .writer{width:min(100%,490px);margin:clamp(10px,2.3vh,19px) auto 0}
@@ -60,7 +64,27 @@ button.answer[aria-busy=true]{background:#ffe76c}
 .stage.compact .ticket{padding-top:22px;padding-bottom:12px}
 .stage.compact h1{font-size:clamp(17px,2.9vh,25px)}
 .stage.compact .prompt{margin-top:20px;font-size:20px}
-.compact .advance{min-height:42px;width:min(100%,360px);margin-top:11px}
+.follow{display:flex;gap:14px;justify-content:center;align-items:center;margin:12px auto 4px}
+.compact .advance{min-height:42px;width:min(54%,300px);margin:0}
+.votes{padding:9px 15px;min-height:42px;border:2px solid #ffe9ff96;color:#fff8fc;background:#36156466;font-size:16px}
+.votes:hover,.votes:focus-visible{background:#371160}
+.ballots{display:flex;margin-left:auto;flex:none;align-items:center}
+.ballots .av{height:26px;width:26px}
+.ballots span{display:flex}
+.ballots span+span{margin-left:-7px}
+.ballots span:nth-of-type(n+4){display:none}
+.ballots b{font-size:12px;margin-left:1px}
+.hit .letter{background:#13694f;color:white}
+.answer.chosen .letter{background:var(--ink);color:var(--pop)}
+.answer.mine small,.answer.hit small{color:#3e275f}
+.recap-row{font-size:14px;border-top:1px dashed #c7b599;padding:8px 0;overflow-wrap:anywhere}
+.recap-row strong{font-weight:900;font-size:16px}
+.recap-row small{display:block;color:#593d74;font-size:13px}
+.recap-row .av{height:23px;width:23px;margin-right:4px}
+dialog h3{margin:16px auto 2px}
+.leader .clip:before{content:"★ ";color:#ffdb56}
+.player.leader b{color:#7dfad3}
+.callout strong{color:#fff5bc}
 .result{color:#ffea6a}
 @media(max-width:505px){.grid{gap:7px}.answer{padding:7px;font-size:14px}.letter{width:21px;height:23px;font-size:12px}.lineup{gap:3px}.player .clip{font-size:11px}.player b{font-size:12px}.player i{right:-2px;width:17px;height:17px;font-size:11px}}
 @media(max-height:740px){.compact .hero{display:none}.stage.compact{padding-top:16px}.hero{height:14vh}.bottom{padding:6px 6px 9px}.bottom .tag{margin-bottom:5px}header{padding:9px 15px}.stage.compact .prompt{margin-top:17px;margin-bottom:2px}.player .av{max-height:35px}.compact .ticket{border-radius:17px}}
@@ -73,6 +97,18 @@ button.answer[aria-busy=true]{background:#ffe76c}
  .stage .hero{height:12vh}
  .stage.compact .answer{min-height:41px;padding:4px 6px}
 }
+@media(max-width:505px){
+ .ballots .av{height:19px;width:19px}
+ .ballots span+span{margin-left:-9px}
+ .ballots span:nth-of-type(n+3){display:none}
+ .answer{gap:5px}
+ .compact .advance,.votes{font-size:15px;padding:6px 9px}
+ .follow{gap:10px}
+ .compact .advance{gap:5px}
+ .stage.compact .prompt{font-size:18px}
+}
+@media(max-width:360px){.follow kbd{display:none}}
+@media(max-height:560px) and (max-width:600px){.compact .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <div class="rays"></div><div class="dots"></div>
 <main id="game"></main>
@@ -98,10 +134,40 @@ button.answer[aria-busy=true]{background:#ffe76c}
     '<path d="M43 166C43 134 97 135 92 165C86 180 70 164 63 171Q48 179 43 166ZM171 166C165 134 218 135 219 166Q216 180 204 171Q180 164 171 166Z" fill="#ff768a"/>'+
     '<path d="M58 165V157M74 165V157M185 165V157M203 165V157" stroke-width="4"/></svg></div>';
   var game=document.getElementById("game"), surface=null, pending=null;
+  function name(v,i){return '<bdi>'+E(i===v.me?"You":v.players[i].name)+'</bdi>'}
   function lineup(v){
-    return '<footer class="bottom"><div class="tag">'+(v.phase==="over"?"Final scores":v.phase==="results"?"Points this round":v.submitted.filter(Boolean).length+" / "+v.players.length+" locked in")+'</div><div class="lineup">'+v.players.map(function(p,i){
-      return '<div class="player '+(i===v.me?'me':'')+'" data-seat="'+i+'">'+Arcade.face(i)+(v.submitted[i]?'<i>✓</i>':'')+'<span class="clip">'+(i===v.me?'You':E(p.name))+'</span><b>'+(v.phase==="results"?'+'+v.gain[i]:v.scores[i])+'</b></div>';
+    var over=v.phase==="over", best=Math.max.apply(null,v.scores);
+    var caption=over?"Final scores":v.phase==="results"?"Points this round":v.submitted.filter(Boolean).length+" / "+v.players.length+" locked in";
+    return '<footer class="bottom"><div class="tag">'+caption+'</div><div class="lineup">'+v.players.map(function(p,i){
+      var leader=over&&v.scores[i]===best;
+      return '<div class="player'+(i===v.me?' me':'')+(leader?' leader':'')+'" data-seat="'+i+'">'+Arcade.face(i)+(v.submitted[i]?'<i>✓</i>':'')+'<span class="clip">'+name(v,i)+'</span><b>'+(v.phase==="results"?'+'+v.gain[i]:v.scores[i])+'</b></div>';
     }).join("")+"</div></footer>";
+  }
+  function question(v){
+    var truth=v.answers.find(function(a){return a.truth});
+    var fill=truth?'<mark class="solution">'+E(truth.text)+'</mark>':'<span class="blank" aria-label="blank">?</span>';
+    return E(v.question).replace("___",fill);
+  }
+  function authors(v,a){
+    return a.truth?"Truth":a.authors.map(function(i){return name(v,i)}).join(", ")||"House bluff";
+  }
+  function recap(v){
+    var rows=v.answers.map(function(a){
+      var names=a.voters.map(function(i){return name(v,i)}).join(", ");
+      return '<div class="recap-row"><strong><bdi>'+E(a.text)+'</bdi></strong> · '+authors(v,a)+'<small>'+(names?"Picked by "+names:"No votes")+'</small></div>';
+    }).join("");
+    if(!v.tallies)return rows;
+    var scores=v.players.map(function(_,i){return i}).sort(function(a,b){return v.scores[b]-v.scores[a]});
+    return scores.map(function(i){
+      return '<div class="recap-row">'+Arcade.face(i)+name(v,i)+' · <strong>'+v.scores[i]+'</strong><small>'+v.tallies[i].correct+' correct · '+v.tallies[i].fooled+' fooled</small></div>';
+    }).join("")+'<h3>Final votes</h3>'+rows;
+  }
+  function voters(v,a){
+    if(!a.voters?.length)return "";
+    var names=a.voters.map(function(i){return i===v.me?"You":v.players[i].name}).join(", ");
+    return '<span class="ballots" role="img" aria-label="Picked by '+E(names)+'" title="Picked by '+E(names)+'">'+a.voters.map(function(i){
+      return '<span data-voter="'+i+'">'+Arcade.face(i)+'</span>';
+    }).join("")+'<b>×'+a.voters.length+'</b></span>';
   }
   function ballot(m,api){
     var v=m.v;
@@ -109,9 +175,9 @@ button.answer[aria-busy=true]{background:#ffe76c}
       var ix=m.actions.findIndex(function(d){return d.optionId===a.id});
       var mine=v.mine&&v.mine.trim().toLowerCase()===a.text.toLowerCase();
       var cl="answer"+(a.truth?" hit":"")+(v.pick===a.id?" chosen":"")+(mine?" mine":"");
-      var note=a.truth?"Truth":a.authors?a.authors.map(function(i){return i===v.me?"You":v.players[i].name}).join(", ")||"House bluff":mine?"Your bluff":v.pick===a.id?"Your pick":"";
+      var note=a.authors?authors(v,a):mine?"Your bluff":v.pick===a.id?"Your pick":"";
       var letter=String.fromCharCode(65+k);
-      var inside='<span class="letter">'+(a.truth?'✓':letter)+'</span><span style="min-width:0"><bdi>'+E(a.text)+'</bdi><small class="clip">'+E(note)+(a.voters?.length?" · "+a.voters.length+" vote"+(a.voters.length===1?"":"s"):"")+'</small></span>';
+      var inside='<span class="letter">'+(a.truth?'✓':letter)+'</span><span style="min-width:0"><bdi>'+E(a.text)+'</bdi><small class="clip">'+note+'</small></span>'+voters(v,a);
       return ix>=0?'<button type="button" class="'+cl+'" aria-keyshortcuts="'+letter+'" '+api.attrs(ix,letter+" · "+a.text)+'>'+inside+'</button>':'<div class="'+cl+'">'+inside+'</div>';
     }).join("")+"</div>";
   }
@@ -128,16 +194,29 @@ button.answer[aria-busy=true]{background:#ffe76c}
     surface=key;
     pending=null;
     var title=writing?(act?"Make up a believable lie":v.mine?"Bluff locked in!":"The table is bluffing…"):voting?(act?"Find the truth for 500 points!":v.pick?"Vote locked in!":"Voting in progress"):"The truth is out!";
-    var hint=writing?(act?"Earn 250 points for each player you fool.":v.mine?'“'+E(v.mine)+'”':"Answers will appear together."):voting?(act?"Click to vote or press a letter then Enter.":"Waiting for the other votes…"):"";
-    if(over){
-      var winners=v.players.filter(function(_,i){return v.scores[i]===Math.max.apply(null,v.scores)});
-      title=winners.length>1?"It’s a tie!":E(winners[0].name)+" wins!";
+    var hint=writing?(act?"Fill the gap with <strong>"+E(v.style)+"</strong>. Earn 250 per player fooled.":v.mine?'“<bdi>'+E(v.mine)+'</bdi>”':"Answers will appear together."):voting?(act?"Click to vote or press a letter then Enter.":"Waiting for the other votes…"):"";
+    if(v.recap){
+      var pick=v.answers.find(function(a){return a.id===v.pick});
+      title=v.recap.correct?"You found the truth!":pick.authors.length?'<span class="clip">'+authors(v,pick)+'</span> fooled you!':"The house fooled you!";
+      hint='<b class="result">+'+v.gain[v.me]+' points</b> · '+v.recap.fooled+' fooled · '+v.scores[v.me]+' total';
     }
-    if(!writing&&!voting&&v.me>=0)hint='<b class="result">+'+v.gain[v.me]+' points</b> · '+v.scores[v.me]+' total';
+    if(over){
+      var best=Math.max.apply(null,v.scores);
+      var winners=v.players.filter(function(_,i){return v.scores[i]===best});
+      title=winners.length===v.players.length?"Everyone tied!":winners.length>1?winners.length+" players share first!":'<span class="clip"><bdi>'+E(winners[0].name)+'</bdi></span> wins!';
+      if(v.tallies&&v.me>=0){
+        var mine=v.tallies[v.me];
+        hint='<b class="result">'+v.scores[v.me]+' total</b> · '+mine.correct+' correct · '+mine.fooled+' fooled';
+      }
+    }
     var writer=writing&&act?'<div class="writer" role="group" aria-label="Write a bluff"><div class="field"><input id="bluff" aria-label="Your bluff" aria-keyshortcuts="/" aria-describedby="notice counter" autocomplete="off" placeholder="Click or press / to type…" maxlength="36" required enterkeyhint="send"><small id="counter">0 / 36</small></div>'+api.press(0,"Lock in bluff","btn",'Lock in bluff <kbd>Enter</kbd>')+'<div id="notice" role="status"></div></div>':"";
-    var next=v.phase==="results"&&(act||v.me>=0)?act?api.press(0,"Next round","btn advance","Next round <kbd>N</kbd> <kbd>Enter</kbd>"):'<div class="tag" style="margin:12px">Ready ✓</div>':"";
+    var next="";
+    if(!writing&&!voting){
+      var advance=act?api.press(0,"Next round","btn advance","Next round <kbd>N</kbd> <kbd>Enter</kbd>"):!over&&v.me>=0?'<span class="tag">Ready ✓</span>':"";
+      next='<div class="follow"><button type="button" class="votes" aria-keyshortcuts="V" aria-haspopup="dialog">'+(over?"Match recap":"Votes")+' <kbd>V</kbd></button>'+advance+'</div>';
+    }
     root.innerHTML='<header><div class="brand">LIAR<b>LIAR!</b></div><div class="roundbox"><span class="tag">Round '+v.round+' / '+v.total+'</span><span class="steps">'+Array.from({length:v.total},function(_,i){return '<i class="'+(i<v.round?'on':'')+'"></i>'}).join("")+'</span></div>'+Arcade.help+'</header>'+
-      '<article class="stage '+(writing?"":"compact")+'">'+mascot+'<section class="ticket"><div class="cat tag">'+E(v.category)+'</div><h1 class="heavy">'+E(v.question)+'</h1></section>'+
+      '<article class="stage '+(writing?"":"compact")+'">'+mascot+'<section class="ticket"><div class="cat tag">'+E(v.category)+'</div><h1 class="heavy">'+question(v)+'</h1></section>'+
       '<div class="prompt heavy" aria-live="polite">'+title+'</div><div class="callout" style="overflow-wrap:anywhere">'+hint+'</div>'+writer+(!writing?ballot(m,api):"")+next+'</article>'+lineup(v);
     var input=root.querySelector("#bluff");
     if(input){
@@ -153,6 +232,9 @@ button.answer[aria-busy=true]{background:#ffe76c}
       };
     }
     if(changed){
+      // A tall ballot may have been scrolled down while voting. Show the
+      // completed sentence first without moving a player during input.
+      root.scrollTop=0;
       api.animate(root.querySelector(".imp"),[
         {scale:"1.12 .82",rotate:"-5deg"},
         {scale:".92 1.09",rotate:"4deg",offset:.45},
@@ -165,8 +247,20 @@ button.answer[aria-busy=true]{background:#ffe76c}
       if(m.step&&writing)playgent.sound("info.neutral.change");
       if(!writing&&!voting&&m.step){
         var truthful=root.querySelector(".hit");
-        api.burst(truthful,"Truth!");
-        playgent.sound("info.reveal");
+        var solution=root.querySelector(".solution");
+        api.animate(solution,[{scale:1.6,rotate:"8deg",opacity:0},{scale:.93,rotate:"-4deg",offset:.65},{scale:1,rotate:"-2deg",opacity:1}],325);
+        root.querySelectorAll("[data-voter]").forEach(function(badge){
+          var origin=root.querySelector('[data-seat="'+badge.dataset.voter+'"] .av').getBoundingClientRect();
+          var target=badge.getBoundingClientRect();
+          if(!target.width)return;
+          api.animate(badge,[
+            {transform:"translate("+(origin.x-target.x)+"px,"+(origin.y-target.y)+"px) scale(1.4)",opacity:.4},
+            {transform:"translateY(-5px) scale(1.2)",opacity:1,offset:.8},
+            {transform:"none"}
+          ],340,35*Number(badge.dataset.voter));
+        });
+        api.burst(truthful);
+        if(!over)playgent.sound("info.reveal");
         api.pop(".player b");
       }
     }else if(m.step&&voting&&v.pick&&!m.prev.pick)playgent.sound("ui.confirm");
@@ -184,6 +278,19 @@ button.answer[aria-busy=true]{background:#ffe76c}
     var key=e.key.toUpperCase(), target;
     if(key==="/")target=game.querySelector("#bluff");
     else if(key==="N")target=game.querySelector(".advance");
+    else if(key==="V")target=game.querySelector(".votes");
+    else if(/^ARROW(LEFT|RIGHT|UP|DOWN)$/.test(key)){
+      var buttons=Array.from(game.querySelectorAll("button.answer"));
+      if(!buttons.length)return;
+      var forward=key==="ARROWRIGHT"||key==="ARROWDOWN";
+      var idx=buttons.indexOf(e.target);
+      if(idx<0)target=forward?buttons[0]:buttons.at(-1);
+      else{
+        var sameColumn=buttons.filter(function(b){return b.offsetLeft===e.target.offsetLeft});
+        var group=key==="ARROWUP"||key==="ARROWDOWN"?sameColumn:buttons;
+        target=group[(group.indexOf(e.target)+(forward?1:-1)+group.length)%group.length];
+      }
+    }
     else if(/^[A-J]$/.test(key)){
       target=game.querySelector('button.answer[aria-keyshortcuts="'+key+'"]');
       if(!target&&e.target.matches("button.answer"))e.target.blur();
@@ -226,11 +333,20 @@ button.answer[aria-busy=true]{background:#ffe76c}
     var input=game.querySelector("#bluff");
     if(input){
       input.readOnly=false;
-      game.querySelector("#notice").textContent="Bluff not accepted. Edit it or try again.";
+      game.querySelector("#notice").textContent="Try a different bluff. It must differ from the truth.";
+      input.focus();
+    }else{
+      game.querySelector(".callout").textContent="That didn’t go through. Try again.";
     }
   });
   Arcade.mount({slug:"liarliar",title:"How to play LiarLiar",motion:Motion,
-    help:"<p>Click the field or press <kbd>/</kbd> to write a believable wrong answer. Click Lock in bluff or press <kbd>Enter</kbd>.</p><p>Click an answer to vote, or press its letter then <kbd>Enter</kbd>. You can’t vote for your own bluff. The house adds a decoy too.</p><p><b>+500</b> for finding the truth. <b>+250</b> for every vote your lie attracts. Identical bluffs share a spot and all authors earn points.</p><p>Click Next round or press <kbd>N</kbd> then <kbd>Enter</kbd> when you’re ready. Most points after five rounds wins.</p>",
-    click:function(el,m,api){commit(el,api);return true},render:render});
+    help:"<p>Fill the gap with a believable lie. Click the field or press <kbd>/</kbd> to type, then click Lock in bluff or press <kbd>Enter</kbd>.</p><p>Click the true answer or use arrow keys or a letter, then <kbd>Enter</kbd>. You can’t vote for your own bluff. The house adds a decoy too.</p><p><b>+500</b> for finding the truth. <b>+250</b> for every vote your bluff attracts. Identical bluffs share a spot and all authors earn points.</p><p>On the reveal, faces show who voted. Choose Votes (<kbd>V</kbd> then <kbd>Enter</kbd>) for details. Click Next round or press <kbd>N</kbd> then <kbd>Enter</kbd>. The next clue arrives automatically after 6.5 seconds. Most points after five rounds wins.</p>",
+    click:function(el,m,api){
+      if(el.matches(".votes")){
+        playgent.sound("ui.click");
+        api.modal(m.v.tallies?"Match recap":"Who voted for what?",recap(m.v));
+      }else commit(el,api);
+      return true;
+    },render:render});
 }());
 </script>

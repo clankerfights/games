@@ -1,0 +1,12 @@
+{
+  "slug": "holdem",
+  "name": "Texas Hold’em",
+  "description": "Read the table, bluff a rival or play the board in a 12-hand no-limit tournament.",
+  "minPlayers": 2,
+  "maxPlayers": 6,
+  "version": "1.0.0",
+  "tags": ["cards", "poker", "strategy"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nMost chips after 12 hands wins, or win earlier by busting everyone. Equal leaders share victory. Ties among all players draw. Start with 1,000 play chips. Big blinds 20/40/60/100/160/240 rise every two hands. Small blind is half.\nTABLE\nSeat numbers start at 0 clockwise. me is your seat. sb and bb post blinds. Action starts left of bb preflop, then left of button on flop (3), turn (+1), river (+1). Heads up button posts sb. Cards use T for ten and SHCD for suits. bet is street commitment, paid is hand commitment. pot includes bets, target is current street price. History shows calls as increments, bets/raises as totals. previous records the last pot.\nACTIONS\nFold to surrender, check for free or call the listed cost. raise(to) sets your TOTAL on this street, including any current bet. Use any integer in range. Max means all-in. A short all-in may not reopen betting. Timeout in 60s checks or folds.\nSHOWDOWN\nLast live hand wins unshown. Otherwise best five of seven wins each eligible pot, using 0–2 hole cards. High to low: straight flush, quads, full house, flush, straight, trips, two pair, pair, high card. Ace can be low. Split ties with odd chips clockwise left of button. Uncalled excess returns. Payouts advance automatically."
+}

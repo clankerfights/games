@@ -1,0 +1,1565 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Midnight Express</title>
+    <style>
+      :root {
+        --bg: #081824;
+        --paper: #f1dfb8;
+        --ink: #172734;
+        --brass: #edbf79;
+        --bone: #ffedcc;
+        --mint: #88e2c8;
+        --line: #62767078;
+        --ruby: #ff816f;
+        --pop: #efc67b;
+        --base: #8f5834;
+      }
+      body {
+        font:
+          500 15px/1.3 "Trebuchet MS",
+          Arial,
+          sans-serif;
+        color: var(--bone);
+      }
+      #game {
+        background:
+          radial-gradient(ellipse at top, #234654, transparent 67%),
+          linear-gradient(120deg, #0b2030, #07141e);
+      }
+      * {
+        scrollbar-color: #86603d transparent;
+      }
+      button {
+        border-radius: 6px;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff399;
+        outline-offset: 2px;
+        z-index: 2;
+      }
+      button:disabled {
+        opacity: 1;
+        filter: none;
+      }
+      button:enabled:hover {
+        filter: brightness(1.14);
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      dialog h2.heavy {
+        font-family: Georgia, serif;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .case {
+        max-width: 1180px;
+        margin: auto;
+        padding: 0 2vw 14px;
+      }
+      header,
+      .bar,
+      .label,
+      .roster,
+      .evidence,
+      .tabs,
+      .heading,
+      .explain,
+      .lead,
+      .seal {
+        display: flex;
+        align-items: center;
+      }
+      header {
+        gap: 14px;
+        padding: 13px 0;
+      }
+      .crest {
+        width: 58px;
+        flex: none;
+      }
+      h1 {
+        font-size: clamp(22px, 3.1vw, 39px);
+        letter-spacing: 0.015em;
+        line-height: 1;
+      }
+      .fine,
+      .subtitle,
+      .mode,
+      .history,
+      summary,
+      .submit,
+      .stamp {
+        text-transform: uppercase;
+        font:
+          700 11px/1.25 "Trebuchet MS",
+          sans-serif;
+        letter-spacing: 0.15em;
+      }
+      .subtitle {
+        margin-top: 6px;
+        color: var(--brass);
+      }
+      .clock {
+        margin-left: auto;
+        text-align: center;
+        color: var(--brass);
+        display: grid;
+        gap: 6px;
+      }
+      .track {
+        display: flex;
+        gap: 6px;
+      }
+      .track i {
+        width: 8px;
+        height: 8px;
+        transform: rotate(45deg);
+        border: 1px solid var(--brass);
+      }
+      .tick {
+        background: var(--brass);
+      }
+      .history,
+      .mode,
+      .help {
+        border: 1px solid #beab82;
+        color: var(--bone);
+        height: 39px;
+      }
+      .history,
+      .mode {
+        padding: 0 15px;
+        letter-spacing: 0.09em;
+      }
+      .help {
+        font:
+          normal 22px Georgia,
+          serif;
+        width: 39px;
+        background: transparent;
+      }
+      .history:hover,
+      .mode:hover {
+        background: #25414c;
+      }
+      .land {
+        height: clamp(148px, 24vh, 235px);
+        border-radius: 10px 10px 0 0;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border: 1px solid #6d806e;
+        border-bottom: 0;
+        background: linear-gradient(#122f4c 0%, #5c9793 45%, #e7bc87 88%);
+      }
+      .scene,
+      .moon,
+      .light {
+        position: absolute;
+        pointer-events: none;
+        z-index: -1;
+      }
+      .scene {
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .moon {
+        right: 12%;
+        width: clamp(80px, 9vw, 128px);
+        top: 8%;
+        aspect-ratio: 1;
+        background: #fff0c7;
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 14px #ebdbb116,
+          0 0 0 27px #ebdbb111,
+          0 0 90px #ffdda485;
+      }
+      .route {
+        position: absolute;
+        inset: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 18px;
+        text-shadow: 0 1px 4px #071828;
+        background: linear-gradient(#051724a6, transparent);
+        color: #fff2d9;
+      }
+      .route p {
+        font:
+          700 14px/1.3 "Trebuchet MS",
+          sans-serif;
+      }
+      .route .fine {
+        color: #fcdd97;
+      }
+      .train {
+        position: absolute;
+        left: 1%;
+        right: 1%;
+        bottom: 8%;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr)) 17%;
+        gap: 1%;
+        align-items: end;
+      }
+      .car {
+        position: relative;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        height: clamp(60px, 9vh, 88px);
+        border-radius: 9px 9px 3px 3px;
+        color: #fbe7c1;
+        background: linear-gradient(
+          #43656d 0%,
+          #142d3a 30%,
+          #142d3a 92%,
+          #aa8560 92%,
+          #aa8560 95%,
+          #112331 95%
+        );
+        border: 2px solid #071622;
+        box-shadow:
+          0 -3px 0 #77988e,
+          0 4px 0 #061626;
+      }
+      .car[aria-pressed="true"] {
+        background: linear-gradient(#d68259, #943d37 40%, #803332);
+        border-color: #ffe3a1;
+        box-shadow:
+          0 -3px 0 #ffcc7b,
+          0 4px 0 #061626,
+          0 0 16px #ffcf8a73;
+        color: white;
+      }
+      .car:enabled:hover,
+      .pick:enabled:hover {
+        transform: translateY(-2px);
+      }
+      .car .name {
+        font:
+          700 clamp(14px, 1.65vw, 22px)/1.05 Georgia,
+          serif;
+      }
+      .windows {
+        border-block: 1px solid #a78e63;
+        width: 88%;
+        display: flex;
+        justify-content: space-between;
+        gap: 5%;
+        padding: 4px 0;
+      }
+      .windows i {
+        height: clamp(10px, 2.1vh, 19px);
+        flex: 1;
+        background: linear-gradient(
+          115deg,
+          #ffc887 20%,
+          #ffdc9f 21% 55%,
+          #f5b37f 56%
+        );
+        border-radius: 3px 3px 0 0;
+        box-shadow: 0 0 5px #f7c27762;
+      }
+      .windows i:nth-child(2n) {
+        background: #90a298;
+      }
+      .car.lit .windows i {
+        background: #fff4a7;
+        box-shadow: 0 0 10px #fff182a8;
+      }
+      .car.out {
+        filter: grayscale(0.7) brightness(0.69);
+      }
+      .bogies {
+        position: absolute;
+        inset: auto 9% -14px;
+        display: flex;
+        justify-content: space-between;
+        z-index: -1;
+      }
+      .bogies:before,
+      .bogies:after {
+        content: "";
+        border: 3px solid #061421;
+        border-radius: 50%;
+        width: 12px;
+        height: 12px;
+        background: #53626b;
+        box-shadow: inset 0 0 0 2px #15202b;
+      }
+      .rail {
+        position: absolute;
+        bottom: 0;
+        height: calc(8% - 9px);
+        width: 100%;
+        border-top: 2px solid #957655;
+        background: repeating-linear-gradient(
+          90deg,
+          #051420 0 7px,
+          #1d3947 7px 11px
+        );
+      }
+      .engine {
+        width: 100%;
+        height: auto;
+        margin-bottom: -10px;
+        display: block;
+      }
+      .markers {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 3px;
+        width: 100%;
+      }
+      .pin {
+        color: #081623;
+        border-radius: 50%;
+        font: 800 12px/20px Arial;
+        text-align: center;
+        width: 20px;
+        height: 20px;
+        flex: none;
+        box-shadow: 0 0 0 2px #081623;
+      }
+      .beam {
+        position: absolute;
+        inset: auto -2% 100%;
+        height: 100px;
+        pointer-events: none;
+        clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
+        background: linear-gradient(transparent, #ffeb9c8c);
+      }
+      .lamp {
+        position: absolute;
+        top: -11px;
+        right: -3px;
+        background: #fddb81;
+        border: 2px solid #091926;
+        border-radius: 50%;
+        color: #183040;
+        width: 24px;
+        height: 24px;
+        line-height: 20px;
+        font-size: 18px;
+        z-index: 1;
+      }
+      .roster {
+        background: #0a1924;
+        border: 1px solid #47616a;
+        border-top: none;
+        border-radius: 0 0 10px 10px;
+        padding: 9px 12px;
+        gap: 16px;
+        justify-content: center;
+      }
+      .seat {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        min-width: 0;
+      }
+      .seat em,
+      .explain,
+      .muted {
+        color: #b3c8c7;
+        font-style: normal;
+      }
+      .seat em {
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .seat b {
+        color: var(--mint);
+      }
+      .desk {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(305px, 1fr);
+        gap: clamp(18px, 3vw, 42px);
+        margin: clamp(10px, 2vh, 22px) 0 0;
+        align-items: stretch;
+      }
+      .forms {
+        min-width: 0;
+      }
+      .lead {
+        min-height: 47px;
+        gap: 10px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 9px;
+      }
+      .lead strong,
+      .lead h2 {
+        font:
+          500 clamp(19px, 2vw, 25px)/1.16 Georgia,
+          serif;
+      }
+      .lead p {
+        font-size: 13px;
+        color: #c0d3ce;
+        margin-top: 3px;
+      }
+      .lead .mode {
+        flex: none;
+        margin-left: auto;
+      }
+      .danger {
+        color: #ffa492;
+        border-color: #dc8772;
+      }
+      .label {
+        margin: 10px 0 7px;
+        gap: 10px;
+        color: var(--brass);
+      }
+      .label:after {
+        content: "";
+        height: 1px;
+        background: var(--line);
+        flex: 1;
+      }
+      .lineup,
+      .notes {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .pick {
+        background: #15303e;
+        border: 1px solid #486067;
+        color: #f8e7ca;
+        position: relative;
+        min-width: 0;
+        display: grid;
+        justify-items: center;
+        gap: 3px;
+        padding: 4px 0 7px;
+        font:
+          500 clamp(15px, 1.4vw, 19px)/1.1 Georgia,
+          serif;
+      }
+      .pick svg {
+        height: clamp(45px, 8.5vh, 87px);
+        width: 94%;
+      }
+      .tool svg {
+        height: clamp(33px, 6vh, 56px);
+      }
+      .pick[aria-pressed="true"] {
+        border-color: #ffce85;
+        background: #30484b;
+        box-shadow: inset 0 0 0 1px #f5bd70;
+      }
+      .pick[aria-pressed="true"]:before {
+        content: "◆";
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        color: #fadd9d;
+        font-size: 12px;
+      }
+      .known .name,
+      .fact .word {
+        text-decoration: line-through;
+        text-decoration-color: #f98b7f;
+        text-decoration-thickness: 2px;
+      }
+      .seal {
+        gap: 6px;
+        margin-top: 15px;
+      }
+      .seal .words {
+        font:
+          500 clamp(15px, 1.6vw, 21px)/1.3 Georgia,
+          serif;
+        flex: 1;
+      }
+      .words .fine {
+        display: block;
+        color: var(--brass);
+        margin-bottom: 3px;
+      }
+      .submit {
+        min-height: 48px;
+        font-size: 13px;
+        padding: 9px 19px;
+        color: #102333;
+        background: linear-gradient(140deg, #ffe1a6, #e5af65);
+        box-shadow: 0 3px 0 #865231;
+      }
+      .submit.accuse {
+        background: #fa927e;
+      }
+      .explain {
+        font-size: 13px;
+        margin-top: 10px;
+        line-height: 1.35;
+      }
+      .notesheet {
+        color: #162d38;
+        background: linear-gradient(
+          100deg,
+          #d8bf91 0%,
+          #f4e4bf 4%,
+          #fbebc9 76%,
+          #e6cea2 100%
+        );
+        padding: 14px 19px;
+        border-radius: 3px;
+        box-shadow:
+          inset 0 0 0 4px #fff1c16e,
+          0 4px 0 -1px #ad8b5a,
+          0 8px 0 -2px #655135;
+        position: relative;
+        align-self: stretch;
+      }
+      .heading {
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .heading h2 {
+        font-size: clamp(20px, 2.1vw, 28px);
+        font-style: italic;
+      }
+      .stamp {
+        font: 700 10px/1.4 monospace;
+        letter-spacing: 0.1em;
+        color: #963e35;
+        border: 1px solid;
+        box-shadow:
+          0 0 0 2px #f3deb3,
+          0 0 0 3px #b86753;
+        padding: 2px 6px;
+        transform: rotate(-5deg);
+      }
+      .notes {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        border-top: 1px solid #9d8565;
+        padding-top: 9px;
+      }
+      .notes .fine {
+        color: #754d30;
+        font-size: 10px;
+        margin: 0 0 3px;
+      }
+      .note {
+        height: clamp(36px, 4.95vh, 50px);
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1px;
+        padding: 0 3px;
+        border-radius: 0;
+        border-bottom: 1px solid #997f594d;
+        font:
+          500 clamp(14px, 1.35vw, 17px)/1.1 Georgia,
+          serif;
+      }
+      .note:focus-visible {
+        outline-color: #095557;
+        outline-offset: -2px;
+      }
+      .note:enabled:hover {
+        background: #ba86442b;
+      }
+      .note i {
+        font: 700 17px Georgia;
+        color: #736346;
+      }
+      .note.fact .word {
+        text-decoration-color: #ac4e42;
+        color: #644747;
+      }
+      .note.fact i {
+        font: 700 10px monospace;
+        color: #8e342b;
+      }
+      .note b {
+        color: #02605c;
+      }
+      .notesheet p {
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      .notesheet .tip {
+        margin: 7px 0 10px;
+        color: #695239;
+        font-size: 12px;
+      }
+      .tape {
+        padding: 9px 11px;
+        background: #b1905421;
+        border-left: 3px solid #a7623c;
+        min-height: 68px;
+      }
+      .tape strong {
+        display: block;
+        font-family: Georgia, serif;
+        font-size: 16px;
+        color: #73372d;
+        margin: 0 0 4px;
+      }
+      .tape p {
+        margin-top: 2px;
+      }
+      dialog {
+        width: min(560px, 94vw);
+        max-height: 85%;
+        border-radius: 6px;
+        padding: 22px;
+        background: #f8eac8;
+      }
+      dialog h2.heavy {
+        font-size: 28px;
+      }
+      dialog p {
+        font-weight: 500;
+        font-size: 15px;
+      }
+      dialog .btn {
+        font-family: Georgia, serif;
+        letter-spacing: 0;
+        border-radius: 4px;
+      }
+      dialog button:focus-visible {
+        outline-color: #0c625e;
+      }
+      .report {
+        margin: 10px 0;
+        padding: 8px 0;
+        border-bottom: 1px solid #ad9363;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+      }
+      .report strong {
+        color: #883c30;
+      }
+      .report em {
+        display: block;
+        font-style: normal;
+        color: #09605b;
+      }
+      .report .fine {
+        display: block;
+        margin-bottom: 4px;
+        color: #66472e;
+      }
+      @media (max-width: 870px) {
+        .desk {
+          grid-template-columns: minmax(0, 1.3fr) minmax(284px, 1fr);
+          gap: 14px;
+        }
+        .notesheet {
+          padding: 12px;
+        }
+        .lineup,
+        .notes {
+          gap: 5px;
+        }
+        .seat em {
+          display: none;
+        }
+        .route p {
+          font-size: 13px;
+        }
+        .lead .mode,
+        .submit {
+          padding: 7px 11px;
+        }
+        .engine {
+          width: 110%;
+        }
+        .roster {
+          gap: 10px;
+        }
+      }
+      @media (max-width: 690px) {
+        .case {
+          padding: 0 10px 12px;
+        }
+        header {
+          padding: 10px 0;
+          gap: 7px;
+        }
+        .crest,
+        .track,
+        .engine,
+        .route .fine,
+        .explain strong {
+          display: none;
+        }
+        .subtitle {
+          letter-spacing: 0.12em;
+          font-size: 9px;
+          margin-top: 3px;
+        }
+        .fine {
+          font-size: 10px;
+        }
+        .clock .fine {
+          font-size: 10px;
+          letter-spacing: 0.08em;
+          max-width: 70px;
+        }
+        .history,
+        .help {
+          padding: 0 8px;
+          height: 36px;
+          font-size: 11px;
+        }
+        .help {
+          font-size: 18px;
+          width: 36px;
+        }
+        .land {
+          height: 125px;
+        }
+        .route {
+          padding: 8px 10px;
+        }
+        .route p {
+          font-size: 12px;
+          max-width: 78%;
+        }
+        .moon {
+          width: 59px;
+          right: 6%;
+          top: 7%;
+        }
+        .train {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 1.3%;
+          bottom: 10%;
+        }
+        .markers {
+          gap: 2px;
+        }
+        .lamp {
+          font-size: 14px;
+          height: 18px;
+          width: 18px;
+          line-height: 14px;
+          right: 1px;
+          top: 4px;
+        }
+        .lit .windows i:last-child {
+          visibility: hidden;
+        }
+        .windows {
+          gap: 7%;
+          padding: 2px 0;
+        }
+        .windows i {
+          height: 11px;
+        }
+        .windows i:nth-child(4),
+        .windows i:nth-child(5) {
+          display: none;
+        }
+        .car {
+          height: 52px;
+          border-radius: 6px 6px 2px 2px;
+        }
+        .car .name {
+          font-size: 14px;
+        }
+        .rail {
+          height: 4px;
+        }
+        .roster {
+          padding: 7px;
+          gap: 9px;
+        }
+        .seat {
+          gap: 4px;
+          font-size: 12px;
+        }
+        .pin {
+          font-size: 10px;
+          line-height: 15px;
+          width: 15px;
+          height: 15px;
+          box-shadow: 0 0 0 1px #091b28;
+        }
+        .desk {
+          margin-top: 6px;
+          grid-template-columns: 1fr;
+          gap: 8px;
+        }
+        .lead {
+          padding-bottom: 0;
+          border: none;
+          min-height: 36px;
+        }
+        .lead p {
+          font-size: 12px;
+        }
+        .lead strong,
+        .lead h2 {
+          font-size: 19px;
+        }
+        .mode {
+          height: 36px;
+        }
+        .lineup {
+          gap: 5px;
+        }
+        .pick {
+          padding: 3px 0 5px;
+          gap: 1px;
+          font-size: 15px;
+        }
+        .pick svg {
+          height: 48px;
+        }
+        .tool svg {
+          height: 34px;
+        }
+        .pick[aria-pressed="true"]:before {
+          font-size: 9px;
+          top: 3px;
+          right: 3px;
+        }
+        .label {
+          margin: 6px 0 4px;
+        }
+        .seal {
+          margin-top: 9px;
+        }
+        .seal .words {
+          font-size: 16px;
+        }
+        .submit {
+          font-size: 12px;
+          letter-spacing: 0.09em;
+          min-height: 40px;
+        }
+        .explain {
+          font-size: 12px;
+          margin-top: 7px;
+        }
+        .notesheet {
+          padding: 10px 13px 11px;
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+        .notes {
+          gap: 10px;
+          padding-top: 6px;
+        }
+        .heading {
+          margin-bottom: 5px;
+        }
+        .heading h2 {
+          font-size: 21px;
+        }
+        .note {
+          font-size: 16px;
+          height: 36px;
+        }
+        .note.fact i {
+          font-size: 10px;
+        }
+        .notesheet .tip {
+          margin: 5px 0 0;
+        }
+        .tape {
+          grid-row: 1;
+          min-height: auto;
+          margin-bottom: 8px;
+          padding: 6px 9px;
+        }
+        .tape strong {
+          font-size: 15px;
+          margin-bottom: 0;
+        }
+        .tape p {
+          font-size: 12px;
+        }
+        .stamp {
+          font-size: 9px;
+        }
+      }
+      @media (max-width: 365px) {
+        h1 {
+          font-size: 18px;
+        }
+        .subtitle {
+          font-size: 8px;
+        }
+        .route p,
+        .lead p {
+          font-size: 11px;
+        }
+        .car .name {
+          font-size: 13px;
+        }
+        .pick {
+          font-size: 14px;
+        }
+        .note {
+          font-size: 14px;
+        }
+        .note.fact i {
+          font-size: 9px;
+        }
+        .markers {
+          gap: 0;
+        }
+        .seal .words {
+          font-size: 14px;
+        }
+        .notes {
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="game"></main>
+    <script>
+      (function () {
+        "use strict";
+        var esc = Arcade.escape;
+        var ruby =
+          '<svg class="crest" viewBox="0 0 74 60" aria-hidden="true"><path fill="none" stroke="#d7a565" d="M0 14h74M4 20h66M10 26h54M24 46h26"/><path stroke="#ffdda1" fill="#ae2941" d="M13 21 24 9h26l11 12-24 26Z"/><path fill="#fc6866" d="m25 9 3 12 9-12 9 12 4-12-13 37Z"/><path fill="#ffb087" d="M14 21h14L24 9Zm23-12 9 12H28Z"/></svg>';
+
+        var portraits = {
+          Vale: [
+            "#daa86f",
+            "M8 64Q9 54 27 50L28 44Q20 42 19 28L22 18H45L47 29L52 36H47L45 45H37L39 50Q56 54 57 64Z M14 25L18 4 41 7 47 23 62 29 3 27Z",
+            "M19 17 45 19 47 23 18 21Zm7 32 10 12-8-2-4-8Zm19-12 3 3-11-2 5-2Z",
+          ],
+          Zola: [
+            "#e28d7d",
+            "M13 64Q14 55 25 51V45Q8 49 10 35L13 17Q18 1 36 5Q51 7 51 29L55 35 50 37 48 45H39V51Q54 55 55 64Z M30 16Q40 2 51 3L46 13Z",
+            "M12 23Q30 18 50 22V25Q31 21 12 26Zm15 9h4v7h-4Zm-2 18 8 5 7-5 1 2-8 7-9-7Z",
+          ],
+          Finch: [
+            "#89c7bc",
+            "M9 64Q10 53 23 51L27 44Q20 40 18 27Q16 17 28 10Q48 7 49 29L53 36 49 37 44 47 38 46 38 50Q56 53 56 64Z M18 27Q4 9 21 11Q19 0 32 7Q47 4 52 15L48 22Z",
+            "M35 28h13v7H36l-2-5H21v-2Zm-8 19 8 8 5-6 3 2-8 10-11-12Z",
+          ],
+          Niko: [
+            "#b3aecf",
+            "M6 64 12 54 26 48 25 43Q17 39 18 24H46L48 29 52 35 48 37 45 47 38 46 40 51 53 55 58 64Z M16 26 6 14 13 8 41 6 51 13 48 21 60 27Z",
+            "M14 19 49 16 48 21 16 23Zm6 31 7-3 11 17h-9Zm19-10 8-1-3 3Z",
+          ],
+          Uma: [
+            "#edb881",
+            "M11 64Q15 55 27 51V45Q17 44 14 33Q-1 26 10 16Q19 12 20 17Q27-2 45 11Q54 16 48 27L49 31 53 36 48 37 46 45H38V51Q52 54 56 64Z",
+            "M12 25Q15 13 30 10L20 18 32 17 16 25Zm17 5h2v8l-1 3-2-3Zm-5 22 16 2v3l-17-2Z",
+          ],
+        };
+        var tools = {
+          Lens: '<circle cx="27" cy="25" r="16" fill="#8dd2c82b"/><path d="M39 37 55 53" stroke-width="7"/><path d="M17 26Q17 16 27 15" stroke="#c7ede1"/>',
+          Magnet:
+            '<path d="M13 12v24a19 19 0 0 0 38 0V12H39v24a7 7 0 0 1-14 0V12Z" fill="#df6658"/><path d="M13 22h12M39 22h12" stroke="#fff2bd"/><path d="M15 14h8v6h-8zM41 14h8v6h-8z" fill="#eeeacc"/>',
+          Key: '<path d="M30 26 53 49 49 53l-4-4-5 5-5-5 5-5-4-4-5 5-4-4 5-5-7-7" fill="#c79554"/><circle cx="20" cy="19" r="12" fill="#dcb875"/><circle cx="17" cy="16" r="4" fill="#152e3c" stroke="none"/>',
+          Drill:
+            '<path d="M25 9h14l-3 7h-8ZM32 16v5L15 25v13l17 3v10l-2 2 2 6 2-6-2-2M26 45h12M12 28h6v7h-6z" fill="#ac6951"/><path d="M29 49h6"/>',
+          Wax: '<path d="M19 32 9 15 15 10 34 28M19 32l15-11 7 11-20 11Z" fill="#af7354"/><path d="M39 33l4 3 7-1 2 6 5 4-5 5v5l-7-1-6 4-4-4-6-2 2-6-2-5 6-2Z" stroke="#fa8c70" fill="#b54145"/><circle cx="42" cy="45" r="6" stroke="#ff9265"/>',
+        };
+        function illustration(name) {
+          var p = portraits[name];
+          return (
+            '<svg aria-hidden="true" viewBox="0 0 64 64">' +
+            (p
+              ? '<circle cx="32" cy="32" r="29" fill="' +
+                p[0] +
+                '"/><path d="' +
+                p[1] +
+                '" fill="#0a1b26"/><path fill="' +
+                p[0] +
+                '" d="' +
+                p[2] +
+                '"/>'
+              : '<g stroke="#edc47d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">' +
+                tools[name] +
+                "</g>") +
+            "</svg>"
+          );
+        }
+        function landscape() {
+          var svg =
+            '<div class="moon"></div><svg class="scene" preserveAspectRatio="none" viewBox="0 0 1000 200" aria-hidden="true">';
+          for (var i = 1; i < 56; i++)
+            svg +=
+              '<circle cx="' +
+              ((i * 347) % 998) +
+              '" cy="' +
+              ((i * 43) % 98) +
+              '" r="' +
+              (i % 3 === 1 ? 1.4 : 0.7) +
+              '" fill="#ffedb9"/>';
+          svg +=
+            '<path fill="#3d737e" d="M0 110 89 52 142 80 194 51 217 58 250 37 318 95 366 69 403 81 467 48 502 70 555 32 612 72 649 54 710 84 742 60 832 91 922 50 1000 85V200H0Z"/><path fill="#a2bfb5" d="M204 68 250 37 289 70 255 54 251 64 242 51Zm299 2 52-38 46 32-35-13 5 11-19-17-12 15 1-9Zm380 0 39-20 27 12-30-4-7 8v-6Z"/><path fill="#214a5b" d="M0 50 109 104 159 77 270 112 367 59 429 95 570 87 653 111 715 73 779 100 963 61 1000 40V200H0Z"/>';
+          for (var n = 0; n < 90; n++)
+            svg +=
+              '<path transform="translate(' +
+              n * 12 +
+              " " +
+              (82 + Math.round(20 * Math.sin(n / 8)) + ((n * 17) % 31)) +
+              ')" fill="#123041" d="M0 0 15 42H8L22 64H-22L-8 42H-13Z"/>';
+          return svg + '<path fill="#102638" d="M0 140h1000v60H0Z"/></svg>';
+        }
+        var scene = landscape();
+        var engine =
+          '<svg aria-hidden="true" class="engine" viewBox="0 0 200 105"><path fill="#071927" stroke="#778a7e" stroke-width="2" d="M0 88V29h50v19h11V37h18v11h36V28h-5V17h32v11h-5v20h14l17 29 10 10Z"/><path d="M8 36h33v24H8ZM60 56h90v4H60ZM60 65h95v3H60Z" fill="#ffcd83"/><path stroke="#0b1b25" stroke-width="4" d="M24 34v28"/><circle cx="32" cy="88" r="15" fill="#091923" stroke="#647474" stroke-width="4"/><circle cx="80" cy="88" r="15" fill="#091923" stroke="#647474" stroke-width="4"/><circle cx="128" cy="88" r="15" fill="#091923" stroke="#647474" stroke-width="4"/><path stroke="#c89160" stroke-width="4" d="M32 88h96"/><path fill="#ffdc7860" d="m165 60 41-18v38l-41-12Z"/><circle cx="165" cy="65" r="7" fill="#ffe9b1"/></svg>';
+        function pin(i) {
+          return (
+            '<span class="pin" style="background:' +
+            Arcade.colors[i] +
+            '">' +
+            (i + 1) +
+            "</span>"
+          );
+        }
+        function heading(v) {
+          var dots = "";
+          for (var i = 0; i < v.dawn; i++)
+            dots += '<i class="' + (i < v.round ? "tick" : "") + '"></i>';
+          return (
+            "<header>" +
+            ruby +
+            '<div><h1>Midnight Express</h1><p class="subtitle">The missing ruby</p></div><div class="clock"><span class="fine">Round ' +
+            v.round +
+            " / " +
+            v.dawn +
+            '</span><div class="track">' +
+            dots +
+            '</div></div><button id="log" class="history">Log</button>' +
+            Arcade.help +
+            "</header>"
+          );
+        }
+        var draft = {},
+          mode = 0,
+          notes = {},
+          sending = false,
+          error = "",
+          live,
+          api;
+        function facts(v, name) {
+          return v.hand.includes(name)
+            ? "hand"
+            : v.shown.includes(name)
+              ? "seen"
+              : "";
+        }
+        function pickAttrs(field, name, v) {
+          var selected = draft[field] === name;
+          var allowed =
+            live.options[mode]?.schema.fields[field].values.includes(name);
+          return (
+            'id="pick-' +
+            name +
+            '" data-field="' +
+            field +
+            '" data-value="' +
+            name +
+            '" aria-label="' +
+            field +
+            " " +
+            name +
+            (facts(v, name) ? ", ruled out" : "") +
+            (field === "car" && v.lit === name ? ", searchlight" : "") +
+            '" aria-pressed="' +
+            selected +
+            '" ' +
+            (allowed ? "" : "disabled ")
+          );
+        }
+        function board(v) {
+          var accusation = draft.type === "accuse" || v.phase === "final";
+          var map = v.cars
+            .map(function (car) {
+              var lit = v.lit === car && !accusation;
+              var pins = v.positions
+                .map(function (c, i) {
+                  return c === car ? pin(i) : "";
+                })
+                .join("");
+              var out =
+                live.actions.length &&
+                !live.options[mode].schema.fields.car.values.includes(car);
+              return (
+                "<button " +
+                pickAttrs("car", car, v) +
+                ' class="car' +
+                (lit ? " lit" : "") +
+                (out ? " out" : "") +
+                (facts(v, car) ? " known" : "") +
+                '">' +
+                (lit
+                  ? '<span class="beam"></span><span class="lamp" aria-hidden="true">✦</span>'
+                  : "") +
+                '<span class="markers">' +
+                pins +
+                '</span><span class="windows">' +
+                "<i></i>".repeat(6) +
+                '</span><span class="name">' +
+                car +
+                '</span><span class="bogies"></span></button>'
+              );
+            })
+            .join("");
+          var roster = v.players
+            .map(function (p, i) {
+              return (
+                '<span class="seat">' +
+                pin(i) +
+                '<span class="clip">' +
+                esc(p.name) +
+                (i === v.me ? " (you)" : "") +
+                "</span>" +
+                (v.sealed[i] ? '<b aria-label="Sealed">✓</b>' : "") +
+                "<em>" +
+                v.positions[i] +
+                "</em></span>"
+              );
+            })
+            .join("");
+          var hint = v.solution
+            ? "The case is closed."
+            : accusation
+              ? "Name the scene of the theft in any car."
+              : "✦ " + v.lit + " reveals how many details you got right.";
+          return (
+            '<section class="land" aria-label="Train map">' +
+            scene +
+            '<div class="route"><span class="fine">' +
+            (accusation ? "All cars" : "Searchlight") +
+            "</span><p>" +
+            hint +
+            '</p></div><div class="train">' +
+            map +
+            engine +
+            '</div><div class="rail"></div></section><div class="roster">' +
+            roster +
+            "</div>"
+          );
+        }
+        function lineup(v, field, names) {
+          return (
+            '<div class="label fine">' +
+            field +
+            '</div><div class="lineup">' +
+            names
+              .map(function (name) {
+                return (
+                  "<button " +
+                  pickAttrs(field, name, v) +
+                  ' class="pick ' +
+                  field +
+                  (facts(v, name) ? " known" : "") +
+                  '">' +
+                  illustration(name) +
+                  '<span class="name">' +
+                  name +
+                  "</span></button>"
+                );
+              })
+              .join("") +
+            "</div>"
+          );
+        }
+        function triple(order) {
+          return order.suspect + " · " + order.tool + " · " + order.car;
+        }
+        function forms(v) {
+          var accuse = draft.type === "accuse";
+          var title = "Build a theory";
+          var instruction = "Move up to two cars. Pick a suspect and a tool.";
+          var tip = v.missed[v.me]
+            ? "Your last accusation missed. Try again at dawn."
+            : accuse
+              ? "A miss blocks further accusations until round 8."
+              : "Test a theory for private counterevidence.";
+          if (v.round === 1)
+            tip = "Crossed-out cards are clear. Accuse from round 2.";
+          if (accuse) {
+            title = "File an accusation";
+            instruction = "Choose the thief, the tool and any car.";
+          }
+          if (v.phase === "final") {
+            title = "Dawn · Final call";
+            tip = "Last chance. Only an exact accusation wins.";
+          }
+          if (v.me < 0) {
+            title = "Watching the case";
+            instruction = "Each detective is preparing a sealed report.";
+            tip = "The log shows public theories after each round.";
+          }
+          if (v.myOrder) {
+            title = accuse ? "Accusation sealed" : "Theory sealed";
+            instruction = "Waiting for the other detectives.";
+            tip = "Check the log or pencil a hunch in your notebook.";
+          }
+          if (v.solution) {
+            var winners = v.reports.filter(function (r) {
+              return (
+                r.order.type === "accuse" &&
+                triple(r.order) === triple(v.solution)
+              );
+            });
+            title = winners.length ? "Case solved" : "The thief escaped";
+            instruction = winners.length
+              ? "Solved by " +
+                winners
+                  .map(function (r) {
+                    return esc(v.players[r.seat].name);
+                  })
+                  .join(", ")
+              : "No correct accusation before dawn.";
+            tip = "The final theories are in the log.";
+          }
+          var toggle =
+            live.actions.length === 2
+              ? '<button id="mode" class="mode ' +
+                (accuse ? "" : "danger") +
+                '">' +
+                (accuse ? "← Back" : "Accuse") +
+                "</button>"
+              : "";
+          var send = live.actions.length
+            ? api.press(
+                mode,
+                accuse ? "Seal accusation" : "Test theory",
+                "submit" + (accuse ? " accuse" : ""),
+              )
+            : "";
+          return (
+            '<section class="forms"><div class="lead"><div style="overflow-wrap:anywhere"><h2>' +
+            title +
+            "</h2><p>" +
+            instruction +
+            "</p></div>" +
+            toggle +
+            "</div>" +
+            lineup(v, "suspect", v.suspects) +
+            lineup(v, "tool", v.tools) +
+            '<div class="seal"><div class="words"><span class="fine">' +
+            (v.solution
+              ? "The missing evidence"
+              : v.me < 0
+                ? "Public desk"
+                : accuse
+                  ? "Accusation"
+                  : "Theory") +
+            "</span>" +
+            (draft.car ? triple(draft) : "Private until the bell") +
+            "</div>" +
+            send +
+            '</div><p aria-live="polite" class="explain' +
+            (error ? " danger" : "") +
+            '">' +
+            (error || tip) +
+            "</p></section>"
+          );
+        }
+
+        function reportText(r, v) {
+          if (r.order.type === "accuse")
+            return (
+              "Accusation " +
+              (v.solution && triple(v.solution) === triple(r.order)
+                ? "correct"
+                : "missed") +
+              "."
+            );
+          var answer = r.shown
+            ? esc(v.players[r.responder].name) +
+              " showed you <b>" +
+              r.shown +
+              "</b>."
+            : r.responder === null
+              ? "No one answered."
+              : esc(v.players[r.responder].name) + " answered.";
+          if (r.matches != null) answer += " ✦ " + r.matches + " of 3 correct.";
+          return answer;
+        }
+        function notebook(v) {
+          var entries = [v.suspects, v.tools, v.cars]
+            .map(function (group, i) {
+              return (
+                '<div><div class="fine">' +
+                ["Suspect", "Tool", "Car"][i] +
+                "</div>" +
+                group
+                  .map(function (name) {
+                    var fact = facts(v, name);
+                    var mark = ["·", "★", "×"][notes[name] || 0];
+                    var text =
+                      fact ||
+                      (notes[name] === 1
+                        ? "starred"
+                        : notes[name] === 2
+                          ? "crossed out"
+                          : "unmarked");
+                    return (
+                      '<button id="note-' +
+                      name +
+                      '" aria-label="' +
+                      name +
+                      ", " +
+                      text +
+                      '" class="note' +
+                      (fact ? " fact" : "") +
+                      '" data-note="' +
+                      name +
+                      '" ' +
+                      (fact || v.me < 0 ? "disabled" : "") +
+                      '><span class="word">' +
+                      name +
+                      "</span><i>" +
+                      (fact || (notes[name] ? "<b>" + mark + "</b>" : mark)) +
+                      "</i></button>"
+                    );
+                  })
+                  .join("") +
+                "</div>"
+              );
+            })
+            .join("");
+          var latest = v.reports.findLast(function (r) {
+            return v.me < 0 || r.seat === v.me;
+          });
+          var tape = latest
+            ? "<strong>R" +
+              latest.order.round +
+              " · " +
+              triple(latest.order) +
+              "</strong><p>" +
+              reportText(latest, v) +
+              "</p>"
+            : "<strong>Who took the ruby?</strong><p>Find the missing suspect, tool and car.</p>";
+          return (
+            '<aside class="notesheet"><div class="heading"><h2>' +
+            (v.me < 0 ? "Evidence list" : "My notebook") +
+            '</h2><span class="stamp">' +
+            (v.me < 0 ? "Public" : "Private") +
+            "</span></div>" +
+            '<div class="notes">' +
+            entries +
+            '</div><p class="tip">' +
+            (v.me < 0
+              ? "Only investigators see their own evidence."
+              : "Hand and seen cards are out. Tap a name for ★, × or clear.") +
+            "</p>" +
+            '<div class="tape" aria-live="polite" style="overflow-wrap:anywhere">' +
+            tape +
+            "</div></aside>"
+          );
+        }
+        function log(v) {
+          var entries = v.reports
+            .slice()
+            .reverse()
+            .map(function (r) {
+              return (
+                '<div class="report"><span class="fine">Round ' +
+                r.order.round +
+                " · " +
+                (r.order.type === "accuse" ? "Accusation" : "Theory") +
+                "</span><strong>" +
+                esc(v.players[r.seat].name) +
+                "</strong> · " +
+                triple(r.order) +
+                "<em>" +
+                reportText(r, v) +
+                "</em></div>"
+              );
+            })
+            .join("");
+          api.modal(
+            "Investigation log",
+            entries ||
+              "<p>The first reports arrive when all detectives seal their theories.</p>",
+          );
+        }
+        function draw() {
+          var v = live.v;
+          var focus = api.root.contains(document.activeElement)
+            ? document.activeElement.id
+            : "";
+          if (document.activeElement.hasAttribute("data-help")) focus = "help";
+          if (document.activeElement.hasAttribute("data-action-idx"))
+            focus = "send";
+          api.root.innerHTML =
+            '<article class="case">' +
+            heading(v) +
+            board(v) +
+            '<div class="desk">' +
+            forms(v) +
+            notebook(v) +
+            "</div></article>";
+          if (focus) {
+            var target =
+              focus === "help"
+                ? api.root.querySelector(".help")
+                : focus === "send"
+                  ? api.root.querySelector(".submit")
+                  : document.getElementById(focus);
+            if (target) target.focus({ preventScroll: true });
+          }
+        }
+        function resetDraft() {
+          mode = 0;
+          var v = live.v;
+          draft = Object.assign(
+            {},
+            v.solution || v.myOrder || live.actions[0] || {},
+          );
+          sending = false;
+          error = "";
+        }
+        function changeMode() {
+          mode = 1 - mode;
+          var next = live.actions[mode];
+          draft.type = next.type;
+          if (!live.options[mode].schema.fields.car.values.includes(draft.car))
+            draft.car = next.car;
+          playgent.sound("ui.tick");
+          draw();
+        }
+        var help =
+          "<p>Someone took the ruby. Each of you holds evidence that rules out suspects, tools and cars. The three missing cards tell the story.</p>" +
+          "<p><b>Investigate.</b> Stay put or move up to two cars. Pick a suspect and a tool, then test your theory. Everyone commits in secret. The next detective in seat order who holds a matching card shows you one, favoring new evidence.</p>" +
+          "<p><b>Read the log.</b> Everyone sees the theories and who answered. Only you see the card shown to you. If nobody answered, every detail outside your hand is right.</p>" +
+          "<p><b>Searchlight ✦</b> Investigate the lit car for a private count of correct details. Try two known innocent cards to isolate a third. Keep hunches in the notebook. Pencil marks last for this visit.</p>" +
+          "<p><b>Accuse.</b> From round 2, name any car without moving. A miss stops you accusing again until round 8, when everyone must accuse. The first correct accusers share the win. No correct accusation means a draw.</p>" +
+          "<p>Each round lasts up to 90 seconds. Timeout seals the original suggested triple. Use Tab and Enter or Space to play. Escape leaves accusation mode. Shortcuts in displayed order are 1–5 for cars, Q W E R T for suspects and A S D F G for tools.</p>";
+        Arcade.mount({
+          slug: "midnight-express",
+          title: "The missing ruby",
+          help: help,
+          render: function (m, controls) {
+            var prior = live;
+            live = m;
+            api = controls;
+            var v = m.v;
+            var changed =
+              !prior ||
+              prior.ctx.myId !== m.ctx.myId ||
+              v.me !== prior.v.me ||
+              v.serial < prior.v.serial ||
+              prior.v.hand.join() !== v.hand.join();
+            if (changed) {
+              notes = {};
+              var dialog = document.querySelector("dialog");
+              if (dialog) {
+                dialog.close();
+                dialog.replaceChildren();
+              }
+            }
+            if (
+              changed ||
+              prior.v.round !== v.round ||
+              prior.v.phase !== v.phase ||
+              prior.actions.length !== m.actions.length ||
+              v.myOrder ||
+              v.solution
+            )
+              resetDraft();
+            draw();
+            if (m.step && v.phase !== "over") {
+              if (v.round !== m.prev.round) {
+                playgent.sound("info.reveal");
+                api.pop(".tape");
+                api.animate(
+                  api.root.querySelector(".train"),
+                  [{ transform: "translateX(-13px)" }, { transform: "none" }],
+                  220,
+                );
+              } else if (v.myOrder && !m.prev.myOrder) {
+                playgent.sound("card.place.firm");
+                api.pop(".lead");
+              }
+            }
+          },
+          click: function (el) {
+            if (el.id === "log") {
+              playgent.sound("card.fan.light");
+              log(live.v);
+            } else if (el.dataset.note) {
+              var key = el.dataset.note;
+              notes[key] = ((notes[key] || 0) + 1) % 3;
+              playgent.sound("ui.tick");
+              draw();
+            } else if (!sending) {
+              if (el.id === "mode") changeMode();
+              else if (el.dataset.field) {
+                draft[el.dataset.field] = el.dataset.value;
+                error = "";
+                playgent.sound(
+                  el.dataset.field === "car" ? "board.piece.moves" : "ui.tap",
+                );
+                draw();
+              } else if (el.hasAttribute("data-action-idx")) {
+                sending = true;
+                playgent.sound("ui.confirm");
+                api.submit(mode, {
+                  suspect: draft.suspect,
+                  tool: draft.tool,
+                  car: draft.car,
+                });
+              }
+            }
+            return true;
+          },
+        });
+        if (playgent.onActionRejected)
+          playgent.onActionRejected(function () {
+            if (!sending) return;
+            sending = false;
+            error = "That report was rejected. Check your choices and retry.";
+            draw();
+            playgent.sound("ui.error");
+          });
+        document.addEventListener("keydown", function (event) {
+          if (
+            !live ||
+            !live.actions.length ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.repeat ||
+            document.querySelector("dialog[open]") ||
+            sending
+          )
+            return;
+          if (event.key === "Escape" && mode === 1) {
+            changeMode();
+            return;
+          }
+          var k = "12345qwertasdfg".indexOf(event.key.toLowerCase());
+          if (k < 0 || event.key.length !== 1) return;
+          event.preventDefault();
+          var name = live.v.cars.concat(live.v.suspects, live.v.tools)[k];
+          document.getElementById("pick-" + name).click();
+        });
+      })();
+    </script>
+  </body>
+</html>

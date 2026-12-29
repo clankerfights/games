@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#241342;--lemon:#ffe976;--bg:#321a65;--large:clamp(61px,min(24.5vw,18vh),158px);--small:clamp(49px,min(13vh,14vw),116px)}
+#game{background:radial-gradient(ellipse at 50% 38%,#956bf6 0%,#5238a6 46%,#261454 98%)}
+.frame{position:relative;display:flex;min-height:100%;flex-direction:column;align-items:center;overflow:hidden}
+.sun{position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from -5deg at 50% 44%,#fff1 0deg 8deg,transparent 8deg 19deg);mask-image:radial-gradient(ellipse at 50% 44%,black,transparent 82%)}
+.specks{position:absolute;inset:0;background:radial-gradient(#1a0d5330 1.5px,transparent 2px) 0 0/11px 11px;mask-image:linear-gradient(90deg,black,transparent 39%,transparent 62%,black)}
+header,.seats,.table,.tray,.news{z-index:1}
+header{display:flex;align-items:center;justify-content:space-between;width:min(94vw,1080px);padding:clamp(8px,1.6vh,18px) 0;gap:10px}
+.logo{font-size:clamp(21px,4.6vmin,39px);font-style:italic;line-height:1;rotate:-4deg;-webkit-text-stroke:.2em #251041;paint-order:stroke fill;text-shadow:0 .11em #251041}
+.logo i{color:var(--lemon)}
+.direction{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:clamp(11px,2vmin,15px);color:#e6e0ff}
+.direction b{font-size:24px}
+.seats{width:min(94%,980px);display:flex;justify-content:center;gap:clamp(5px,1vw,13px);flex-wrap:wrap}
+.seat{height:clamp(40px,7vh,58px);display:flex;align-items:center;width:min(45%,180px);min-width:0;padding:3px 10px 3px 5px;background:#291751da;border:2px solid #b8a1ff63;border-radius:19px;box-shadow:0 3px #21123e88;gap:6px}
+.seat.turn{color:#251444;background:var(--lemon);border-color:#fff6ca;box-shadow:0 4px #e69848}
+.seat .clip{font-size:clamp(13px,2vmin,17px)}
+.av{height:clamp(26px,5vmin,42px);width:auto}
+.count{display:flex;align-items:center;gap:4px;margin-left:auto;font-size:17px}
+.count:before{content:"";display:block;width:10px;height:14px;border:2px solid currentColor;border-radius:3px;rotate:12deg}
+.one .count{color:#290d3d;background:#ff99af;border-radius:9px;padding:1px 5px}
+.table{position:relative;display:flex;flex:1;align-items:center;justify-content:center;width:100%;gap:min(3vw,33px);padding:clamp(18px,4vh,44px) 0}
+.pair,.stack{display:flex;position:relative;isolation:isolate;align-items:center;flex-direction:column;gap:14px}
+.pair{width:calc(2.42 * var(--large))}
+.stack{width:calc(.91 * var(--large))}
+.duo{display:flex;gap:calc(.2 * var(--large));align-items:center}
+.table .tag{font-size:clamp(10px,1.55vmin,14px);color:#fff;text-shadow:0 2px #33105c}
+.duo .card:first-child{rotate:-5deg}
+.duo .card:last-child{rotate:5deg}
+.duo:after{content:"❮";position:absolute;left:50%;translate:-50%;font-size:calc(var(--large)*.22);color:#fff3c4;text-shadow:0 2px #280d5b}
+.starlight{position:absolute;width:100%;height:100%;pointer-events:none}
+.star{position:absolute;color:var(--lemon);text-shadow:0 3px #692167;font-size:clamp(24px,5vmin,56px);animation:blink 2.6s ease-in-out infinite alternate}
+@keyframes blink{to{scale:.68;rotate:22deg}}
+.card{position:relative;display:block;width:var(--large);aspect-ratio:10/14;border-radius:14%/10%;box-shadow:0 4px #b0a2cf,0 7px #250f43,0 10px 16px #18083455;transition:transform .16s ease-out,filter .16s}
+.card svg{display:block;width:100%;height:100%;overflow:visible}
+.back{width:calc(.78 * var(--large));margin:calc(.154 * var(--large)) 0;box-shadow:0 4px #9584c9,0 7px #2a105c,0 10px #ddd2fd,0 13px #2a105c,0 17px 8px #22084859}
+.stack button{outline:4px solid var(--lemon);outline-offset:2px}
+.stack button:focus-visible{outline-color:white}
+.news{padding:7px 16px;max-width:93%;color:#fff;font-size:clamp(13px,2.1vmin,18px);border-radius:20px;background:#220c514d;margin:0 0 clamp(12px,2vh,24px)}
+button.news{min-height:36px}
+button.news:before{content:"↶";margin-right:7px;color:var(--lemon)}
+.tray{width:100%;position:relative;padding:0 12px clamp(9px,2vh,20px);background:linear-gradient(180deg,#352160,#1e133b);box-shadow:inset 0 3px #b291ff70,0 -6px 24px #22104142;border-radius:34px 34px 0 0;text-align:center}
+.call{display:inline-block;max-width:90%;margin-top:-5px;font-size:clamp(17px,3.4vmin,29px);color:var(--ink);background:#ecddff;padding:5px 23px;border-radius:9px 9px 21px 21px;box-shadow:0 4px #9580d5}
+.live .call,.finished .call{background:var(--lemon);box-shadow:0 4px #e09541}
+.tip{margin:9px 0 0;font-size:clamp(13px,2vmin,17px);color:#e7ddff}
+.hand{width:min(100%,1060px);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;margin:0 auto;gap:clamp(7px,1.2vw,17px);row-gap:22px;padding:clamp(26px,4vh,40px) 0 15px}
+.hand .card{width:var(--small)}
+.hand .faded{filter:saturate(.75) brightness(.78)}
+.hand button.card{translate:0 -6px;box-shadow:0 4px #b09bec,0 7px #240b47,0 0 0 3px #fffadd,0 0 25px #fff7a644}
+.hand button:hover,.hand button:focus-visible,.stack button:hover{transform:translateY(-5px) scale(1.045);z-index:2}
+.hand button:focus-visible,.stack button:focus-visible{outline:3px solid #6bffea;outline-offset:5px}
+.badge{position:absolute;top:0;left:50%;translate:-50% -65%;background:#fff9e1;color:#251041;padding:2px 6px;font-weight:1000;border-radius:12px;font-size:clamp(10px,1.65vmin,14px);white-space:nowrap;box-shadow:0 2px #372344}
+.rush{background:#ffe563;rotate:-5deg}
+.keys{font-size:13px;color:#cebfff}
+.cancel{background:#ecddff;color:var(--ink);padding:7px 16px;min-height:38px}
+.watch{line-height:1.6;padding:15px;color:#e5dafa}
+.finished{padding:15px 0 23px}
+.finished .call{border-radius:15px}
+@media(min-width:650px){.seat{flex:1;max-width:184px}}
+@media(max-width:649px){
+  :root{--small:clamp(51px,min(22vw,12.1vh),106px)}
+  .seats.many .seat{width:31.5%;padding:3px 6px;gap:4px;border-radius:14px}
+  .many .av{width:23px}
+  .many .count{font-size:14px}
+  .many .count:before{width:7px;height:11px}
+  .keys{display:none}
+  .hand{max-width:calc(3 * var(--small) + 24px);column-gap:11px}
+  .hand.more{max-width:100%;--small:min(17vw,9.8vh)}
+  .tray{border-radius:22px 22px 0 0}
+  .star{font-size:17px}
+}
+@media(max-height:620px),(max-height:780px) and (max-width:649px){
+  header{padding:4px 0}.table{padding:12px 0}.seats .seat{height:38px}
+  .news{margin-bottom:9px;padding:4px 11px}.keys{display:none}.pair,.stack{gap:9px}
+  .hand{padding:23px 0 8px}.tray{padding-bottom:6px}.call{font-size:16px}.tip{margin-top:6px}
+}
+@media(max-height:780px) and (max-width:649px){
+  :root{--large:min(24.5vw,12.9vh);--small:min(22vw,10vh)}
+  .table{padding:6px 0 9px}.news{margin-bottom:7px}
+}
+@media(max-height:460px) and (min-width:490px){
+  :root{--large:min(11vw,19vh);--small:clamp(39px,13.1vh,61px)}
+  .frame{display:grid;grid-template-columns:42% 58%;grid-template-rows:auto auto 1fr auto;justify-items:center}
+  header,.seats{grid-column:1/-1}
+  .seats{flex-wrap:nowrap;width:97%;padding-bottom:8px}
+  .seats .seat{height:34px;flex:1;max-width:160px;border-radius:12px}
+  .many .av{display:none}
+  .table{gap:1vw;padding:7px 0}
+  .news{margin-bottom:6px}
+  .tray{grid-column:2;grid-row:3/5;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px 2px}
+  .tip{font-size:12px}
+  .hand{max-width:calc(var(--small) * 3 + 24px);row-gap:18px}
+  .hand.more{max-width:100%;--small:clamp(39px,13.1vh,61px)}
+  .cancel{margin-top:7px}
+}
+@media(max-width:360px){.many .av{display:none}.direction{font-size:10px}.logo{font-size:19px}}
+</style>
+</head>
+<body>
+<main id="game"></main>
+<script>
+(function(){
+  var esc=Arcade.escape;
+  var shades={
+    Red:["#ff8790","#ee214f","#a00c4c"],
+    Gold:["#ffe86d","#ffa51c","#a44516"],
+    Mint:["#8effbc","#11be85","#08654f"],
+    Blue:["#71e8ff","#2387f3","#17428e"],
+    Grape:["#ec9dff","#a34fea","#51238d"],
+    Prism:["#7352be","#2d1c63","#261345"]
+  };
+  var fruit={
+    Red:'<path fill="#ff4666" d="M15 49C7 5 94 6 85 49Q77 85 50 90Q23 85 15 49Z"/><path fill="#7cde49" d="M53 22Q44 5 22 10L36 25 25 35 50 29 70 36 65 23 82 12Q65 5 53 22Z"/>',
+    Gold:'<path fill="#ffda3f" d="M25 33Q48 9 73 21Q88 20 83 35C99 63 60 95 30 83Q12 89 15 73Q6 56 25 33Z"/><path fill="#55e68a" d="M70 18Q43 23 39 3Q64 -4 70 18Z"/>',
+    Mint:'<path fill="#78ed9c" d="M33 33Q37 15 51 17Q65 16 69 38C110 96 -9 110 18 56Z"/><path fill="#19b267" d="M50 16Q63 -6 82 6Q75 29 50 16Z"/>',
+    Blue:'<circle cx="50" cy="52" r="37" fill="#459aff"/><path fill="#464bbf" d="M29 19L44 21 53 8 59 20 74 20 62 29 65 40 50 33 37 39 39 28Z"/>',
+    Grape:'<path fill="#c679ff" d="M22 48C0 28 32 8 50 24C70 8 99 28 78 48Q97 70 68 75Q51 110 32 75Q4 70 22 48Z"/><path fill="#8ef86a" d="M47 20Q59 -8 83 6Q74 32 47 20Z"/>',
+    Prism:'<path fill="#fff0a8" d="M50 4L63 33 96 37 71 59 78 92 50 76 22 92 29 59 4 37 37 33Z"/>'
+  };
+  var faces={
+    Flip:'<path d="M21 42Q33 12 70 30L77 21 80 48 53 46 60 37Q40 25 30 46ZM79 58Q67 88 30 70L23 79 20 52 47 54 40 63Q60 75 70 54Z"/>',
+    Zap:'<path d="M49 17H77L55 43H75L29 88 42 56H25Z"/>',
+    Prism:'<path d="M17 40L33 21H67L83 40 50 78Z"/><path d="M17 40H83M33 21L50 78 67 21" fill="none" stroke-width="3"/>'
+  };
+  function mascot(color){
+    return '<g transform="translate(48 1) rotate(9 24 23) scale(.46)" stroke="#291344" stroke-width="5" stroke-linejoin="round">'+fruit[color]+
+      '<g stroke="none" fill="#291344"><ellipse cx="34" cy="53" rx="5" ry="7"/><ellipse cx="66" cy="53" rx="5" ry="7"/><path d="M41 59Q50 64 59 59Q50 77 41 59Z"/><path d="M26 38L31 33" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".75"/></g><path d="M25 62h4m42 0h4" stroke="#ff92aa" stroke-width="6" stroke-linecap="round"/></g>';
+  }
+  function art(card){
+    var pair=card.split(" "), color=pair[0], face=pair[1]||"Prism", p=shades[color];
+    var number=!faces[face];
+    var mark=number?'<text x="50" y="79" font-size="82" font-style="italic">'+face+'</text>':faces[face];
+    var band=color==="Prism"?'<g transform="rotate(-26 50 70)"><path fill="#ff507e" d="M3 45H97V55H3Z"/><path fill="#ffd968" d="M3 55H97V65H3Z"/><path fill="#3debaf" d="M3 65H97V75H3Z"/><path fill="#40beff" d="M3 75H97V85H3Z"/><path fill="#cc98ff" d="M3 85H97V95H3Z"/></g>':"";
+    return '<svg aria-hidden="true" viewBox="0 0 100 140" text-anchor="middle" font-family="Arial Black,system-ui" font-weight="1000">'+
+      '<rect width="100" height="140" rx="14" fill="#fffcf1"/><rect x="5" y="5" width="90" height="130" rx="10" fill="'+p[1]+'"/>'+
+      '<path fill="'+p[0]+'" d="M5 86V16Q5 5 16 5H84Q95 5 95 16V40Q80 23 54 55Q27 93 5 86Z"/>'+
+      '<path fill="'+p[2]+'" opacity=".33" d="M5 113Q19 94 55 101T95 81V124Q95 135 84 135H16Q5 135 5 124Z"/>'+band+
+      '<path fill="#fff9dc" d="M16 27Q24 27 25 16Q27 27 34 27Q27 29 25 38Q24 29 16 27 M73 100Q80 100 81 92Q82 100 89 100Q82 101 81 108Q80 101 73 100"/>'+
+      mascot(color)+'<g transform="translate(0 25)" fill="#fffef0" stroke="'+p[2]+'" stroke-width="'+(number?8:5)+'" paint-order="stroke fill" stroke-linejoin="round">'+mark+'</g>'+
+      '<rect x="13" y="112" width="74" height="19" rx="9" fill="#fffbe9"/>'+
+      '<text x="50" y="127" fill="#251443" font-size="15" letter-spacing=".45">'+(number||face==="Prism"?color:face).toUpperCase()+'</text></svg>';
+  }
+  function deck(m,api){
+    var draw=m.actions.findIndex(function(d){return d.type==="draw"});
+    var body='<svg viewBox="0 0 100 140" aria-hidden="true"><rect width="100" height="140" rx="14" fill="#fff7e3"/><rect x="5" y="5" width="90" height="130" rx="10" fill="#332058"/>'+
+      '<path d="M5 76L95 24V35L5 87Z" fill="#ff6592"/><path d="M5 87L95 35V46L5 98Z" fill="#ffda60"/><path d="M5 98L95 46V57L5 109Z" fill="#43ecb4"/><path d="M5 109L95 57V68L5 120Z" fill="#5ac5ff"/>'+
+      '<path d="M31 25L40 25M35 20V30M72 110H82M77 105V115" stroke="#fff4aa" stroke-width="3" stroke-linecap="round"/>'+
+      '<g transform="translate(0 20)" fill="#fffaef" stroke="#1d0c45" stroke-width="4" stroke-linejoin="round">'+faces.Zap+'</g></svg>';
+    var pile=draw<0?'<div class="card back">'+body+'</div>':api.press(draw,"Draw one and pass","card back",body);
+    return '<div class="stack">'+pile+'<div class="tag">'+(draw<0?"Deck":"Draw")+' · '+m.v.remaining+'</div></div>';
+  }
+  function table(m,api){
+    var pair=m.v.track.map(function(card){
+      return '<div class="card" role="img" aria-label="'+esc(card)+'">'+art(card)+'</div>';
+    }).join("");
+    return '<section class="table" aria-label="Track">'+deck(m,api)+
+      '<div class="pair"><div class="duo">'+pair+'</div><div class="tag">Old &nbsp; ❮ &nbsp; New</div></div></section>';
+  }
+  function seats(m,winners){
+    var v=m.v;
+    return '<div class="seats '+(v.players.length>2?"many":"")+'">'+v.players.map(function(p,i){
+      var count=v.counts[i], turn=winners.length?winners.includes(p.id):p.id===m.ctx.currentPlayerId;
+      return '<div id="seat-'+i+'" class="seat '+(turn?"turn ":"")+(count===1?"one":"")+'" title="'+esc(p.name)+'">'+Arcade.face(i)+
+        '<span class="clip">'+(i===v.me?"You":esc(p.name))+'</span><b class="count" aria-label="'+count+' cards">'+count+'</b></div>';
+    }).join("")+'</div>';
+  }
+  function publicEvent(v,e){
+    var who=e.seat===v.me?"You":v.players[e.seat].name;
+    if(e.type==="draw")return who+" drew one";
+    var extra=e.zapped!==undefined?" • +1 to "+(e.zapped===v.me?"you":v.players[e.zapped].name):"";
+    if(e.card.endsWith("Flip")) extra=v.players.length===2?" • again":" • reversed";
+    return who+" played "+e.card+extra+(e.type==="rush"?" • Rush!":"");
+  }
+  var palette=false,pending=null,prismId=null;
+  function option(m,api,card,pos){
+    var prism=card==="Prism";
+    var idx=m.actions.findIndex(function(a){return prism?a.type==="wild":a.card===card});
+    if(idx<0)return '<div class="card '+(m.actions.length?"faded":"")+'" role="img" aria-label="'+esc(card)+'">'+art(card)+'</div>';
+    var rush=m.actions[idx].type==="rush";
+    var hint=prism?"Choose a new color":card.endsWith("Zap")?"Next seat draws one":card.endsWith("Flip")?(m.v.players.length===2?"Take another turn":"Reverse direction"):"";
+    var label=card+(rush?" • Rush":"")+(hint?" • "+hint:"");
+    return '<button type="button" class="card" id="pick-'+pos+'" title="'+esc(label)+'" '+(prism?'data-prism ':'')+api.attrs(idx,label)+'>'+
+      art(card)+'<span class="badge '+(rush?"rush":"")+'">'+(rush?"RUSH!":prism?"Wild":"✓")+'</span></button>';
+  }
+  function tray(m,api,winners){
+    var v=m.v, final=v.phase==="over", active=m.actions.length>0;
+    var actor=v.players.find(function(p){return p.id===m.ctx.currentPlayerId});
+    var status=actor?actor.name+"’s turn":"Waiting for a play";
+    var tip="Match either card by color, number or symbol.";
+    var body="",last=v.recent.at(-1);
+    if(final){
+      var names=v.players.filter(function(p){return winners.includes(p.id)}).map(function(p){return p.name});
+      status=names.length>1?"Shared victory!":winners.includes(m.ctx.myId)?"You win!":names.length?names[0]+" wins!":"Round complete";
+      tip=names.length>1?names.join(" · "):v.remaining?"First to an empty hand!":"Deck empty • fewest cards wins";
+    }else if(v.me<0){
+      tip="Watching • First to an empty hand wins";
+      body='<div class="watch">'+v.recent.slice(0,-1).map(function(e){return '<div class="clip">'+esc(publicEvent(v,e))+'</div>'}).join("")+'</div>';
+    }else if(palette){
+      status="Choose a color";
+      tip="Prism changes the newest color. No Rush.";
+      body='<div class="hand more">'+m.actions.map(function(d,i){
+        if(d.type!=="wild")return "";
+        return api.press(i,"Choose "+d.color,"card",art(d.color+" Prism"));
+      }).join("")+'</div><button type="button" class="cancel" id="cancel">Back to hand</button>';
+    }else{
+      if(active){
+        status="Your turn";
+        if(last&&last.seat===v.me)status=last.type==="rush"?"Rush! Go again":"Flip! Go again";
+        if(m.actions[0].type==="draw"){
+          status="Draw one";
+          tip="No match. Pick up a card from the deck to pass.";
+        }else if(m.actions.some(function(d){return d.type==="rush"})){
+          tip="Play a Rush card to match both and go again.";
+        }
+      }
+      body='<div class="hand '+(v.hand.length>6?"more":"")+'" aria-label="Your hand">'+v.hand.map(function(c,i){return option(m,api,c,i)}).join("")+'</div>';
+      if(active)body+='<div class="keys">← → &nbsp; Choose &nbsp; · &nbsp; Enter &nbsp; Play &nbsp; · &nbsp; ? &nbsp; Rules</div>';
+    }
+    return '<section class="tray '+(active?"live":final?"finished":"")+'"><div aria-live="polite"><div class="call heavy clip">'+esc(status)+'</div><div class="tip">'+esc(tip)+'</div></div>'+body+'</section>';
+  }
+  function setPending(root){
+    root.querySelectorAll("[data-action-idx], #cancel").forEach(function(b){b.disabled=!!pending});
+    root.setAttribute("aria-busy",String(!!pending));
+  }
+  playgent.onActionRejected?.(function(){
+    if(!pending)return;
+    var root=document.getElementById("game"),idx=pending;
+    pending=null;
+    setPending(root);
+    root.querySelector('[data-action-idx="'+idx+'"]')?.focus();
+  });
+  function keys(e){
+    if(e.defaultPrevented||e.ctrlKey||e.altKey||e.metaKey||document.querySelector("dialog[open]"))return;
+    if(e.repeat&&(e.key==="Enter"||e.key===" ")){e.preventDefault();return}
+    var root=document.getElementById("game");
+    if(e.key==="?"){root.querySelector("[data-help]")?.click();return}
+    if(e.key==="Escape"&&palette){root.querySelector("#cancel")?.click();return}
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+    var choices=Array.from(root.querySelectorAll("[data-action-idx]:enabled, #cancel:enabled"));
+    if(!choices.length)return;
+    e.preventDefault();
+    var i=choices.indexOf(document.activeElement);
+    var next=e.key==="Home"?0:e.key==="End"?choices.length-1:i<0?0:i+(e.key==="ArrowLeft"?-1:1);
+    choices[(next+choices.length)%choices.length].focus();
+  }
+  document.addEventListener("keydown",keys);
+  function click(el,m,api){
+    if(el.id==="history"){
+      api.modal("Recent plays",m.v.recent.map(function(e){
+        return '<p>'+esc(publicEvent(m.v,e))+'</p>';
+      }).join(""));
+      playgent.sound("ui.click");
+      return true;
+    }
+    if(pending)return true;
+    if(el.hasAttribute("data-prism")||el.id==="cancel"){
+      palette=!palette;
+      if(palette)prismId=el.id;
+      api.root.querySelector(".tray").outerHTML=tray(m,api,[]);
+      api.root.querySelector(palette?".hand button":"#"+prismId)?.focus();
+      playgent.sound(palette?"card.fan.light":"ui.back");
+      api.pop(".hand button");
+      return true;
+    }
+    pending=el.dataset.actionIdx;
+    setPending(api.root);
+    return false;
+  }
+  function feedback(m,api){
+    var root=api.root,v=m.v,e=v.recent.at(-1);
+    if(!m.step){
+      if(!m.same)api.pop(".hand .card");
+      return;
+    }
+    var incoming=root.querySelector(".duo .card:last-child");
+    if(e.card){
+      var from=root.querySelector("#seat-"+e.seat).getBoundingClientRect();
+      var to=incoming.getBoundingClientRect();
+      api.fly(incoming,e.seat===v.me?0:from.x-to.x,e.seat===v.me?innerHeight-to.bottom:from.y-to.y);
+      api.fly(root.querySelector(".duo .card"),to.width*1.2,0);
+    }
+    if(v.phase==="over"){
+      api.pop(".call");
+      if(v.me<0||root.querySelector("#seat-"+v.me+".turn"))api.burst(root.querySelector(".call"),"FINISH!");
+      return;
+    }
+    if(e.type==="draw"||e.zapped!==undefined){
+      var target=e.zapped===undefined?e.seat:e.zapped;
+      var node=root.querySelector("#seat-"+target);
+      api.pop("#seat-"+target+" .count");
+      if(e.zapped!==undefined)api.burst(node,"+1");
+      if(target===v.me)api.fly(root.querySelector(".hand .card:last-child"),-90,-140);
+      else api.pop(".back");
+    }
+    if(e.type==="rush"){
+      api.burst(incoming,"RUSH!");
+      playgent.sound("positive.sparkle");
+    }else if(e.type==="draw")playgent.sound("card.pack.draw");
+    else if(e.type==="wild")playgent.sound("info.reveal");
+    else if(e.zapped!==undefined)playgent.sound("action.impact");
+    else if(e.card.endsWith("Flip"))playgent.sound("card.fan.wide");
+    else playgent.sound("card.place.crisp");
+  }
+  function render(m,api){
+    var root=api.root,v=m.v;
+    var focused=m.same&&root.contains(document.activeElement)?document.activeElement:null;
+    var restore=focused?.id?"#"+focused.id:focused?.hasAttribute("data-help")?"[data-help]":focused?.dataset.actionIdx?'[data-action-idx="'+focused.dataset.actionIdx+'"]':null;
+    if(!m.same||!m.actions.length){palette=false;pending=null}
+    var winners=m.ctx.gameOver?.winners||m.ctx.gameOver?.playerIds||[];
+    var last=v.recent.at(-1);
+    var news=last?'<button class="news clip" id="history" aria-live="polite" title="Recent plays">'+esc(publicEvent(v,last))+'</button>':'<div class="news clip">Empty your hand first!</div>';
+    var sparkles=[[8,30],[16,67],[79,23],[90,54],[25,34],[70,66]].map(function(p,i){
+      return '<span class="star" style="left:'+p[0]+'%;top:'+p[1]+'%;animation-delay:-'+i*.4+'s">'+(i%2?"✦":"✧")+'</span>';
+    }).join("");
+    root.innerHTML='<div class="frame"><div class="sun"></div><div class="specks"></div><div class="starlight" aria-hidden="true">'+sparkles+'</div>'+
+      '<header><div class="logo heavy">COLOR <i>RUSH!</i></div><div class="direction"><b>'+(v.direction===1?"↻":"↺")+'</b>'+(v.direction===1?"Clockwise":"Counterclockwise")+'</div>'+Arcade.help+'</header>'+
+      seats(m,winners)+table(m,api)+news+tray(m,api,winners)+'</div>';
+    setPending(root);
+    if(restore)root.querySelector(restore)?.focus({preventScroll:true});
+    feedback(m,api);
+  }
+  Arcade.mount({
+    slug:"color-rush",title:"Color Rush",motion:Motion,
+    help:"<p><b>Empty your hand first!</b> Match either face-up card by color, number or symbol. The old card falls away, the newer one slides left and your play lands on the right.</p>"+
+      "<p><b>Rush!</b> Match both with one card to go again. A Red 2 matches a Red 4 and a Blue 2 together. Keep the chain going!</p>"+
+      "<p><b>Flip</b> reverses play. In a duel you go again. Extra turns never stack.<br><b>Zap</b> gives the next player one card, even on a Rush.<br><b>Prism</b> is wild. Choose a color different from the newest card. It matches by color only and never earns Rush.</p>"+
+      "<p><b>Stuck?</b> Draw one and pass. When the deck runs out, fewest cards wins. Ties share victory. After 60 seconds the first choice plays automatically.</p>"+
+      "<p>Tap a raised card or the highlighted deck. Use Tab or ← → to choose, Enter or Space to play, Escape to leave the color picker and ? for help.</p>",
+    click:click,render:render
+  });
+}());
+</script>
+</body>
+</html>

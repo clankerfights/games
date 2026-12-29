@@ -1,0 +1,12 @@
+{
+  "slug": "starfront",
+  "name": "Starfront",
+  "description": "Race rival fleets to link the golden relays. Flank a planet, roll for control and rally ships across your network.",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "version": "1.0.0",
+  "tags": ["strategy", "territory", "dice"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nBank the most signal. At the end of your turn gain 1 per relay and 1 for the Nova core, plus 1 total if any two of your relays connect through your worlds.\nVIEW\nme is your zero-based seat. seats rows = [name,signal,income,supply,worlds,ships]. map rows = id name kind owner/ships > adjacent ids. - means neutral. Dock pairs (0,1), (3,4), (6,7), (9,10 if present) each add one to base supply 3. recent starts each line with seat. battle has the last attack and defense dice in that order.\nPHASES AND ACTIONS\nDeploy your full supply to one world. Make up to two strikes or stand_down. Strike a nonfriendly neighbor with all but one ship. Every last world stays protected until its owner gets a first turn. Both fleets roll d6 + ships fighting (max +5 each). Attacker gets +1 flank if another friendly world borders the target. Higher wins, ties defend. Losing fleet is destroyed. Winner holds the target, losing half the opposing ships rounded up, keeping at least one. Captured fleets can attack again. Fortify one world by pulling 1 ship from EACH other connected friendly world with 2+ ships, or hold. This banks signal. Empty phases skip. Timeout deploys first or declines optional moves.\nOUTCOME\nLast surviving fleet wins immediately. Otherwise finish the round when a survivor reaches 8 signal or after round 6. Highest signal among survivors wins, then most worlds, then shared win."
+}

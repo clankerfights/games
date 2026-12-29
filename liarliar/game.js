@@ -1,9 +1,10 @@
 var GameLogic = (function () {
   // Each deck supplies plausible house bluffs without exposing the solution.
-  /** @type {Array<[string, string[], Array<[string, string]>]>} */
+  /** @type {Array<[string, string, string[], Array<[string, string]>]>} */
   var decks = [
     [
       "Wild things",
+      "an animal",
       [
         "wombat",
         "platypus",
@@ -21,25 +22,32 @@ var GameLogic = (function () {
         "opossum",
       ],
       [
-        ["What Australian animal is famous for cube-shaped poop?", "wombat"],
         [
-          "Which sea creature can taste with the suckers on its arms?",
-          "octopus",
+          "The ___ leaves a little pile of cubes every time it poops.",
+          "wombat",
         ],
-        ["Which long-legged bird feeds its chicks a kind of milk?", "flamingo"],
+        ["The ___ can taste dinner with the suckers on its arms.", "octopus"],
         [
-          "Which Arctic whale has a spiral tusk that looks like a unicorn horn?",
+          "One pink bird feeds its chicks a kind of milk. It’s the ___.",
+          "flamingo",
+        ],
+        [
+          "The ___ has a spiral tooth so long it passes for a unicorn horn.",
           "narwhal",
         ],
         [
-          "Which duck-billed mammal lays eggs and has venomous ankle spurs?",
+          "The male ___ has a bill like a duck and a venomous spur on each ankle.",
           "platypus",
         ],
-        ["Which tiny fish has a dad who gives birth from a pouch?", "seahorse"],
+        [
+          "In the ___ family, Dad carries the babies in a pouch and gives birth.",
+          "seahorse",
+        ],
       ],
     ],
     [
       "Out of this world",
+      "a world in our solar system",
       [
         "Venus",
         "Mercury",
@@ -57,22 +65,23 @@ var GameLogic = (function () {
         "Ganymede",
       ],
       [
-        ["On which planet is one full rotation longer than its year?", "Venus"],
-        ["On which planet did a rover photograph a blue sunset?", "Mars"],
-        ["Which planet spins nearly on its side?", "Uranus"],
         [
-          "Which planet has a giant hexagonal storm at its north pole?",
-          "Saturn",
+          "On ___, a full turn on its axis takes longer than a trip around the Sun.",
+          "Venus",
         ],
-        ["Which planet has a storm called the Great Red Spot?", "Jupiter"],
+        ["A rover sent home a photo of a blue sunset from ___.", "Mars"],
         [
-          "Which planet takes just 88 Earth days to go around the Sun?",
-          "Mercury",
+          "Of the eight planets, ___ is the one that spins almost on its side.",
+          "Uranus",
         ],
+        ["At the north pole of ___, clouds trace a giant hexagon.", "Saturn"],
+        ["The Great Red Spot on ___ is actually a raging storm.", "Jupiter"],
+        ["On ___, you’d celebrate a birthday every 88 Earth days.", "Mercury"],
       ],
     ],
     [
       "Snack attack",
+      "a food",
       [
         "banana",
         "pineapple",
@@ -93,30 +102,31 @@ var GameLogic = (function () {
       ],
       [
         [
-          "Which yellow fruit is a berry and grows in bunches called hands?",
+          "A single ___ is a finger. A cluster of these yellow fruits is a hand.",
           "banana",
         ],
         [
-          "What nut in a popular sandwich spread is actually a legume?",
+          "The ___ is a legume with a nutty name and a starring role in PB&J.",
           "peanut",
         ],
-        ["Which fruit goes by the nickname “alligator pear”?", "avocado"],
+        ["The ___ also goes by the nickname “alligator pear.”", "avocado"],
         [
-          "What tropical fruit is built from many little fruits fused together under a spiky crown?",
+          "Under that spiky crown, a ___ is a crowd of tiny fruits fused together.",
           "pineapple",
         ],
         [
-          "What vegetable’s seedlings flew on a NASA space shuttle in 1995?",
+          "In 1995 NASA sent ___ seedlings into orbit aboard a space shuttle.",
           "potato",
         ],
         [
-          "What fruit is traditionally hidden inside a toffee coating on a stick in autumn?",
+          "A traditional British toffee ___ is a whole fruit on a stick.",
           "apple",
         ],
       ],
     ],
     [
       "Passport please",
+      "a country",
       [
         "Sweden",
         "Iceland",
@@ -138,17 +148,181 @@ var GameLogic = (function () {
       ],
       [
         [
-          "Which country is nicknamed the Hexagon for its shape on a map of Europe?",
+          "On a map of Europe, ___ looks enough like a hexagon to earn that nickname.",
           "France",
         ],
-        ["Which country is home to more kangaroos than people?", "Australia"],
-        ["Which country had 22 sheep per person in 1982?", "New Zealand"],
-        ["Which country keeps a strategic reserve of maple syrup?", "Canada"],
+        ["Wild kangaroos outnumber people in ___.", "Australia"],
+        ["In 1982, ___ had 22 sheep for every person.", "New Zealand"],
         [
-          "Which country hosts a wife-carrying race with a prize paid in beer?",
+          "Some countries stockpile oil. In ___ there’s a strategic maple syrup reserve.",
+          "Canada",
+        ],
+        [
+          "A race in Sonkajärvi, ___, pays out the weight of a wife in beer.",
           "Finland",
         ],
-        ["In which country could you hike up to Machu Picchu?", "Peru"],
+        ["A hike along the Inca Trail in ___ can end at Machu Picchu.", "Peru"],
+      ],
+    ],
+    [
+      "There’s a word for it",
+      "a single word",
+      [
+        "aglet",
+        "tittle",
+        "glabella",
+        "philtrum",
+        "octothorpe",
+        "petrichor",
+        "vinculum",
+        "lunula",
+        "ferrule",
+        "diastema",
+        "finial",
+        "grommet",
+      ],
+      [
+        [
+          "The little cap that keeps a shoelace from fraying is called the ___.",
+          "aglet",
+        ],
+        ["A typesetter can call the dot above a lowercase i a ___.", "tittle"],
+        [
+          "That patch of forehead between your eyebrows has a name. It’s the ___.",
+          "glabella",
+        ],
+        ["The groove between your nose and upper lip is your ___.", "philtrum"],
+        [
+          "At Bell Labs, the # key on a telephone got the unusual name ___.",
+          "octothorpe",
+        ],
+        [
+          "The earthy smell when rain hits dry ground is called ___.",
+          "petrichor",
+        ],
+      ],
+    ],
+    [
+      "Party animals",
+      "a plural animal name",
+      [
+        "ferrets",
+        "lemurs",
+        "jellyfish",
+        "flamingos",
+        "ravens",
+        "hippos",
+        "sloths",
+        "beavers",
+        "hyenas",
+        "bats",
+        "alpacas",
+        "starfish",
+        "badgers",
+        "pigeons",
+      ],
+      [
+        ["No suits required. A group of ___ is called a business.", "ferrets"],
+        ["A gathering of ___ can be called a conspiracy.", "lemurs"],
+        ["Ocean trivia! A group of ___ can be called a smack.", "jellyfish"],
+        [
+          "A crowd of ___ has the collective name “a flamboyance.”",
+          "flamingos",
+        ],
+        ["A group of ___ can be called an unkindness.", "ravens"],
+        [
+          "There’s a name for a whole bunch of ___ together in a river. A bloat.",
+          "hippos",
+        ],
+      ],
+    ],
+    [
+      "Record breakers",
+      "a plural noun",
+      [
+        "tennis balls",
+        "sticky notes",
+        "spoons",
+        "T-shirts",
+        "socks",
+        "toothpicks",
+        "marshmallows",
+        "clothespins",
+        "rubber bands",
+        "sugar cubes",
+        "pencils",
+        "bottle caps",
+        "coins",
+        "drinking straws",
+      ],
+      [
+        [
+          "Finley the dog made the record books by fitting six ___ in his mouth.",
+          "tennis balls",
+        ],
+        [
+          "In one minute, Taylor Maurer stuck 60 ___ to her face.",
+          "sticky notes",
+        ],
+        ["In 2013, Dalibor Jablanovic balanced 31 ___ on his face.", "spoons"],
+        [
+          "In 2019, Canadian Ted Hastings wore 260 ___ all at once.",
+          "T-shirts",
+        ],
+        [
+          "In Poland, Kamil Kulik managed to wear 184 ___ on one foot.",
+          "socks",
+        ],
+        [
+          "In 2018, Joel Strasser managed to fit 3,500 ___ in his beard.",
+          "toothpicks",
+        ],
+      ],
+    ],
+    [
+      "Exit here",
+      "a US place name",
+      [
+        "Chicken",
+        "Sandwich",
+        "Pie Town",
+        "Soda Springs",
+        "Normal",
+        "Boring",
+        "Sleepy Hollow",
+        "Eagle Point",
+        "Two Forks",
+        "Dry Creek",
+        "Hiccup",
+        "Lost Lake",
+        "Pancake",
+        "Biscuit Hill",
+      ],
+      [
+        [
+          "Legend says Alaska miners couldn’t spell “ptarmigan” so they named the place ___.",
+          "Chicken",
+        ],
+        [
+          "Cape Cod’s oldest town sounds like lunch. Welcome to ___, Massachusetts.",
+          "Sandwich",
+        ],
+        [
+          "Local lore credits a baker selling desserts for the name of ___, New Mexico.",
+          "Pie Town",
+        ],
+        [
+          "Idaho’s famous captive geyser is in the fizzy-sounding city of ___.",
+          "Soda Springs",
+        ],
+        [
+          "Illinois State University is in ___, Illinois. Nothing unusual about that.",
+          "Normal",
+        ],
+        [
+          "Dull, Scotland, found its perfect match across the Atlantic in ___, Oregon.",
+          "Boring",
+        ],
       ],
     ],
   ];
@@ -162,27 +336,21 @@ var GameLogic = (function () {
   }
   function setup(ctx) {
     var n = ctx.players.length;
-    var pool = decks.flatMap(function (deck) {
-      return deck[2].map(function (q) {
+    var rounds = ctx.random
+      .shuffle(decks)
+      .slice(0, 5)
+      .map(function (deck) {
+        var q = ctx.random.pick(deck[3]);
         return {
           category: deck[0],
+          style: deck[1],
           question: q[0],
           truth: q[1],
-          decoys: deck[1].filter(function (x) {
-            return x !== q[1];
-          }),
-        };
-      });
-    });
-    var rounds = ctx.random
-      .shuffle(pool)
-      .slice(0, 5)
-      .map(function (q) {
-        return {
-          category: q.category,
-          question: q.question,
-          truth: q.truth,
-          decoys: ctx.random.shuffle(q.decoys),
+          decoys: ctx.random.shuffle(
+            deck[2].filter(function (x) {
+              return norm(x) !== norm(q[1]);
+            }),
+          ),
           order: ctx.random.shuffle(
             Array.from({ length: n + 2 }, function (_, i) {
               return i;
@@ -198,6 +366,9 @@ var GameLogic = (function () {
       round: 1,
       serial: 0,
       scores: Array(n).fill(0),
+      tallies: ctx.players.map(function () {
+        return { correct: 0, fooled: 0 };
+      }),
     };
     reset(s);
     return s;
@@ -249,9 +420,13 @@ var GameLogic = (function () {
       var item = s.choices.find(function (c) {
         return c.id === v;
       });
-      if (item.truth) s.gain[i] += 500;
+      if (item.truth) {
+        s.gain[i] += 500;
+        if (s.tallies) s.tallies[i].correct++;
+      }
       item.authors.forEach(function (a) {
         s.gain[a] += 250;
+        if (s.tallies) s.tallies[a].fooled++;
       });
     });
     s.scores = s.scores.map(function (x, i) {
@@ -347,6 +522,7 @@ var GameLogic = (function () {
       round: s.round,
       total: s.rounds.length,
       category: q.category,
+      style: q.style || "a short answer",
       question: q.question,
       scores: s.scores,
       gain: s.gain,
@@ -376,6 +552,18 @@ var GameLogic = (function () {
         };
       }),
     };
+    if (show && i >= 0) {
+      var bluff = view.answers.find(function (a) {
+        return a.authors.includes(i);
+      });
+      view.recap = {
+        correct: view.answers.some(function (a) {
+          return a.id === view.pick && a.truth;
+        }),
+        fooled: bluff.voters.length,
+      };
+    }
+    if (s.phase === "over" && s.tallies) view.tallies = s.tallies;
     return { view: view, agentView: agentPresentation(view) };
   }
   // Derive the poll solely from the filtered presentation. In particular,
@@ -387,6 +575,7 @@ var GameLogic = (function () {
       total: view.total,
       phase: view.phase,
       category: view.category,
+      style: view.style,
       question: view.question,
       me: view.me,
       mine: view.mine,
@@ -396,20 +585,14 @@ var GameLogic = (function () {
         var row = { seat: i, name: p.name, score: view.scores[i] };
         if (view.phase !== "over") row.locked = view.submitted[i];
         if (reveal) row.gain = view.gain[i];
+        if (view.tallies) {
+          row.correct = view.tallies[i].correct;
+          row.fooled = view.tallies[i].fooled;
+        }
         return row;
       }),
     };
-    if (reveal && view.me >= 0) {
-      var bluff = view.answers.find(function (a) {
-        return a.authors.includes(view.me);
-      });
-      poll.recap = {
-        correct: view.answers.some(function (a) {
-          return a.id === view.pick && a.truth;
-        }),
-        fooled: bluff.voters.length,
-      };
-    }
+    if (view.recap) poll.recap = view.recap;
     return poll;
   }
   function opportunities(s, id) {

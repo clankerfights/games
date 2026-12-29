@@ -68,6 +68,8 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
 .console p{font-size:clamp(12px,1.76vh,16px);margin:5px 0;color:#496184}
 .console .buttons{display:flex;gap:10px;margin:12px auto 0;align-items:center;justify-content:center}
 .console .btn{flex:1;font-size:18px;min-width:0;min-height:48px;padding:8px 12px}
+/* Offset two-button roll targets from the Auction and Buy centers that replace them. */
+.console .btn[data-action-type="roll"]:nth-last-child(2){flex-grow:1.5}
 .console .alt{--pop:#cff2fe;--base:#75bed2}
 .console .mint{--pop:#91f0c5;--base:#34b990}
 .console input{color:var(--ink);min-width:52px;width:27%;text-align:center;border:2px solid #5c9bc7;background:white;border-radius:12px;padding:8px;height:45px;font-size:16px}
@@ -549,7 +551,7 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
      '<div class="log">'+(v.log.length?esc(v.log[0]):"Cross Marina for $200 · Tap any space for details")+'</div></section>';
  }
  // The roll and the decision it reveals occupy the same strip on phones.
- // Gate the in-flight decision by serial, and the physical tap by location.
+ // Gate the in-flight decision by serial and same-spot double taps separately.
  var pending=null, rollTap=null, renderedControls=null;
  function updateBusy(root){
    var panel=root.querySelector(".console");
@@ -565,15 +567,17 @@ body{background:linear-gradient(#27cfe6,#21bbd6 52%,#087cc4)!important}
  function guardTap(event){
    var button=event.target.closest("button");
    if(!button||(!event.detail&&!event.pointerType))return;
-   if(rollTap&&event.timeStamp-rollTap.time<350&&
-      Math.hypot(event.clientX-rollTap.x,event.clientY-rollTap.y)<36){
-     rollTap.time=event.timeStamp;
+   var type=button.dataset.actionType;
+   var rolling=type==="roll"||type==="pay_fee";
+   // Touch clicks can both have detail 1. Mouse clicks have a native repeat count.
+   var touch=event.pointerType==="touch"||event.pointerType==="pen"||!!event.sourceCapabilities?.firesTouchEvents;
+   if(rollTap&&touch===rollTap.touch&&(touch||rolling||event.detail>1)&&
+      event.timeStamp-rollTap.time<350&&Math.hypot(event.clientX-rollTap.x,event.clientY-rollTap.y)<8){
      event.preventDefault();
      event.stopPropagation();
      return;
    }
-   var type=button.dataset.actionType;
-   rollTap=type==="roll"||type==="pay_fee"?{time:event.timeStamp,x:event.clientX,y:event.clientY}:null;
+   rollTap=rolling?{time:event.timeStamp,x:event.clientX,y:event.clientY,touch:touch}:null;
  }
  playgent.onActionRejected?.(function(){
    if(!pending)return;

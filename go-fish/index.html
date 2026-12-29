@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#06466f;--ink:#072e4c;--gold:#ffdf72;--mint:#7bffde;--foam:#faffef;--pop:#ffc949;--base:#cc6219}
+body{background:radial-gradient(ellipse at 46% -15%,#8bfff4 0%,#13ccc8 20%,transparent 68%),linear-gradient(#0b9cbb,#015582 53%,#071f46 92%)}
+.sea{pointer-events:none;position:fixed;inset:0;overflow:hidden}
+.sea>svg{position:absolute;width:100%;height:100%}
+.reef{position:absolute;bottom:27%;width:min(52vw,61vh);height:auto}
+.right{right:-3%;transform:scaleX(-1)}
+.left{left:-3%}
+.bead{position:absolute;border:1px solid #c4ffff6e;border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff 4%,#ffffff14 14%,transparent 55%,#baffff6b);animation:drift 10s ease-in-out alternate infinite}
+@keyframes drift{to{translate:10px -32px}}
+#game{display:flex;flex-direction:column;align-items:center;padding:clamp(10px,2vh,22px) clamp(8px,2.2vw,32px);gap:clamp(8px,1.4vh,20px);text-align:center}
+header{width:100%;display:flex;align-items:center;gap:10px}
+h1{display:flex;margin:0 auto 0 0;color:var(--foam);font:italic 1000 clamp(30px,5vmin,56px)/1 "Arial Black",system-ui;letter-spacing:-.09em;paint-order:stroke fill;-webkit-text-stroke:.16em #083957;text-shadow:0 .12em #083957;transform:rotate(-4deg);padding:0 .1em .16em 0}
+h1 span{color:#ffdb4c;margin-right:.15em}
+#log,.help{border:2px solid #caf8ffd9;background:#063859cb;box-shadow:0 3px #06244866}
+#log{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:22px;font-size:14px}
+#log svg{width:18px}
+#seats{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.3vw,17px);width:100%;flex-wrap:wrap}
+.seat{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:left;gap:1px 9px;width:min(235px,calc((100% - 10vw)/var(--seats)));padding:10px 14px;color:var(--foam);background:linear-gradient(148deg,#0a5771,#06375afa);border:2px solid #9df5e591;border-radius:24px;box-shadow:inset 0 3px #ffffff20,0 4px 0 #04294799,0 8px 20px #08324d40}
+.seat>svg{width:clamp(35px,4.3vw,67px);grid-row:span 2;align-self:center;filter:drop-shadow(0 3px 0 #001c3666)}
+.seat strong{font-size:clamp(15px,1.38vw,20px)}
+.seat .stats{display:flex;align-items:center;gap:5px;font-size:15px;color:#e1ffff}
+.stats svg{width:16px;height:19px}
+.stats svg:nth-of-type(2){margin-left:6px}
+.seat small{font-size:13px;color:var(--mint);grid-column:1/-1;text-align:center;margin-top:3px}
+.seat b{color:var(--gold)}
+.seat.active,.seat[aria-pressed="true"],button.seat:hover{border-color:var(--gold);box-shadow:0 0 0 2px #9965218a,0 0 26px #ffec8680;background:#134367}
+.seat[aria-pressed="true"]::after{content:"✓";position:absolute;right:-5px;top:-5px;padding:2px 6px;border-radius:100%;background:var(--gold);color:var(--ink)}
+button.seat{border-color:var(--mint)}
+#pond{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(24px,4.4vw,76px);max-width:100%;padding:1vh 0 2vh}
+#stack{--w:clamp(58px,14vh,119px);width:var(--w);height:calc(var(--w)*1.39);position:relative;flex:none;margin-left:3vw}
+#stack i{display:grid;place-items:center;position:absolute;inset:0;border-radius:12%;border:calc(var(--w)*.048) solid #fbfff3;background:radial-gradient(ellipse,#3f9ddf,#0852aa 80%);box-shadow:inset 0 0 0 3px #02e9ff6b,0 3px #7eafc2,0 6px 13px #002e5399;rotate:8deg}
+#stack i:nth-of-type(2){rotate:-13deg;translate:-15% 0}
+#stack i:nth-of-type(3){rotate:-3deg;translate:-3% -6%}
+#stack svg{width:91%}
+#stack b{position:absolute;bottom:-9%;left:45%;translate:-50% 0;white-space:nowrap;background:#063255;border:2px solid #74d9e3;padding:.28em .68em;border-radius:19px;font-size:clamp(13px,2.3vh,20px);box-shadow:0 4px #00213e88}
+#stack.empty i{border:3px dashed #cafffcaa;background:#06487155;box-shadow:none}
+#stack.empty svg{opacity:.35}
+#report{position:relative;display:flex;align-items:center;gap:1.8vw;max-width:75vw}
+#guide{width:clamp(124px,19vw,275px);filter:drop-shadow(0 11px 8px #00294855);animation:float 3s ease-in-out infinite alternate;flex:none}
+@keyframes float{to{translate:0 -7px;rotate:-2deg}}
+.bubble{position:relative;background:linear-gradient(#fffffa,#fff3cd);color:var(--ink);border-radius:32px;box-shadow:inset 0 -4px #eedca7,0 6px #0736557d;width:clamp(255px,26vw,380px);padding:clamp(13px,2.8vh,26px) 15px;overflow-wrap:anywhere}
+.bubble::before{content:"";position:absolute;right:-13px;top:47%;border-top:7px solid transparent;border-bottom:15px solid transparent;border-left:18px solid #fff8dd;transform:rotate(9deg)}
+.bubble strong{display:block;color:#08385c;font-size:clamp(22px,2.35vw,35px);line-height:1.07}
+.bubble p{font-size:clamp(14px,1.4vw,20px);line-height:1.35;margin:7px 0 0}
+.bubble em{color:#a7441b;font-style:normal}
+#hand{width:min(1240px,100%);padding:clamp(10px,2vh,21px) clamp(9px,1.7vw,24px);border-radius:32px;background:linear-gradient(180deg,#092d55eb,#061f3dea);border-top:2px solid #87edec75;box-shadow:0 -4px 36px #01224233}
+#prompt{color:var(--gold);font-size:clamp(19px,3.3vh,34px);line-height:1.05;overflow-wrap:anywhere}
+#hint{font-size:clamp(13px,2vh,18px);color:#bdeefa;margin:6px 0 0;line-height:1.25}
+#cards{display:flex;justify-content:center;gap:clamp(6px,1vw,14px);align-items:center;margin:clamp(12px,2.3vh,24px) auto;flex-wrap:wrap;--gap:clamp(6px,1vw,14px)}
+.card{display:block;position:relative;background:linear-gradient(135deg,white 20%,#fff7e2 96%);box-shadow:inset 0 -3px #e4dbc7,0 3px #a4bfd1,0 9px 11px #0005;border-radius:12%;color:var(--ink);container-type:inline-size;width:min(130px,14.2vh,calc((100% + var(--gap))/var(--ranks) - var(--gap)));aspect-ratio:.74;transition:translate .14s,box-shadow .14s}
+.card.multi{box-shadow:inset 0 -3px #e4dbc7,0 2px #819da8,0 5px #fffde9,0 8px #819da8,0 13px 11px #0004}
+button.card:hover,button.card[aria-pressed=true],button.card:focus-visible{translate:0 -7px;box-shadow:0 0 0 4px var(--gold),0 7px 0 #c97e36,0 10px 26px #ffcf4e80;filter:none}
+button.card[aria-pressed=true]{background:#fff1ac}
+button:focus-visible{outline:3px solid white;outline-offset:5px}
+.card .rank{position:absolute;font:1000 32cqw/.95 "Trebuchet MS",sans-serif;letter-spacing:-.05em;left:8%;top:5%}
+.card .suits{position:absolute;left:0;width:100%;bottom:6%;font:900 26cqw/1 Georgia}
+.suits i{font-style:normal;margin-inline:1cqw}
+.red{color:#dc354e}
+.card .count{position:absolute;right:6%;top:6%;font-size:17cqw;line-height:1.4;padding:0 4%;color:#fff;border-radius:8cqw;background:#0e526e}
+.card svg{position:absolute;width:90%;top:23%;left:5%}
+#score{display:flex;align-items:center;justify-content:center;gap:8px;font-size:clamp(14px,2vh,19px);color:#c3ecff}
+#score svg{width:18px;height:20px}
+#score b{color:var(--gold)}
+#score i{font-style:normal;padding:.06em .35em;border-radius:4px;background:var(--gold);color:#103354}
+#score span{display:flex;gap:4px;min-width:0;flex-wrap:wrap;justify-content:center}
+#score button{min-height:36px;padding:3px 14px;color:var(--gold);border:1px solid #ffffff44}
+dialog{width:min(460px,94vw)}
+dialog ol{font-weight:600;font-size:14px;padding-left:1.4em}
+dialog li{padding-block:3px}
+dialog .player{font-size:14px;padding:6px 0;border-bottom:1px solid #08254125;overflow-wrap:anywhere}
+dialog .player strong{color:#9e3617}
+@media(max-width:940px){
+  .seat{padding:8px;gap:1px 4px;border-radius:19px}
+  .seat .stats{font-size:13px;gap:3px}
+  #guide{width:16vw}
+  .bubble{width:34vw}
+}
+@media(max-width:760px){
+  #guide{width:clamp(90px,18vh,173px)}
+  #pond{gap:6vw;padding-top:0}
+  #report{flex-direction:column-reverse;gap:0}
+  .bubble{width:min(54vw,270px);padding:13px 10px;border-radius:21px}
+  .bubble::before{top:-13px;right:40%;transform:rotate(-82deg)}
+  .bubble strong{font-size:20px}
+  .bubble p{font-size:14px;margin-top:4px}
+  #stack{--w:clamp(55px,21vw,100px)}
+  .seat{width:min(180px,calc(100%/min(var(--seats),3) - 6px));padding:7px 6px}
+  .seat small{font-size:12px}
+  #hand{border-radius:22px}
+  #cards{--gap:7px;gap:11px var(--gap)}
+  .card{width:min(11.3vh,calc((100% + var(--gap))/min(var(--ranks),6) - var(--gap)))}
+  #score{font-size:14px;gap:5px}
+}
+@media(max-width:500px){
+  header{gap:6px}
+  .seat{grid-template-columns:auto minmax(0,1fr);padding:6px 7px}
+  .seat>svg{width:42px}
+  #seats.crowded .seat>svg{width:29px;grid-row:span 1}
+  #seats.crowded .stats{grid-column:1/-1;justify-content:center}
+  #seats.crowded .seat strong{font-size:14px}
+  .stats svg{width:14px;height:17px}
+  #score i{font-size:12px}
+  .card{width:min(12.7vh,calc((100% + var(--gap))/min(var(--ranks),var(--cols)) - var(--gap)))}
+  #prompt{font-size:clamp(19px,5.8vw,27px)}
+}
+@media(max-height:695px){
+  #game{gap:7px;padding-block:7px}
+  #hand{padding-block:10px}
+  #pond{padding:5px 0 12px}
+  #guide{width:clamp(76px,16vh,120px)}
+  #stack{--w:min(14vh,70px)}
+  .bubble{padding:10px 12px}
+  .bubble strong{font-size:19px}
+  .bubble p{font-size:14px}
+  #hint{font-size:13px}
+  #score{font-size:14px}
+  #cards{margin:11px auto}
+  .card{max-width:92px}
+}
+@media(max-height:555px){
+  header{position:absolute;top:6px;right:6px;width:auto;z-index:2}
+  h1,#guide,.bubble::before{display:none}
+  #seats{width:calc(100% - 134px);align-self:flex-start}
+  .seat{padding:4px 7px;width:min(190px,calc((100% - 8vw)/var(--seats)));border-radius:13px}
+  .seat>svg,.seat small{display:none}
+  .seat strong,.seat .stats{grid-column:1/-1;font-size:12px}
+  .stats svg{width:12px}
+  #stack{--w:45px}
+  #stack b{font-size:11px}
+  .bubble{width:53vw;border-radius:17px}
+  #report{flex-direction:row}
+  #pond{padding:1px 0 7px}
+  #hand{padding:7px 12px;border-radius:15px}
+  .card{width:min(16vh,calc((100% + var(--gap))/var(--ranks) - var(--gap)))}
+  #prompt{font-size:18px}
+  #hint{margin-top:3px}
+  #cards{margin-block:10px}
+}
+@media(max-width:760px) and (min-height:556px){
+  #cards.wide{--gap:5px}
+  #cards.wide .card{width:min(8.3vh,calc((100% + var(--gap))/7 - var(--gap)))}
+}
+@media(max-width:760px) and (max-height:780px){
+  #game:has(#cards.many) #guide,#game:has(#cards.many) .bubble::before{display:none}
+  #game:has(#cards.many) #stack{--w:min(10vh,65px)}
+  #game:has(#cards.many) .bubble{width:61vw}
+  #cards.many .card{max-width:clamp(40px,calc(19vh - 58px),85px)}
+}
+@media(max-width:760px) and (max-height:615px){
+  #guide,.bubble::before{display:none}
+  #stack{--w:54px}
+  #hand{padding-block:7px}
+  #cards .card{max-width:52px}
+}
+</style>
+</head>
+<body>
+<div class="sea" aria-hidden="true">
+  <svg viewBox="0 0 1200 800" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="sun" x2="0" y2=".8"><stop stop-color="#e7ffe7" stop-opacity=".45"/><stop offset="1" stop-color="#91fdfb" stop-opacity="0"/></linearGradient>
+      <path id="shoal" d="M0 8Q16-7 36 6L45 0 43 8 45 17 36 11Q14 24 0 8"/>
+      <g id="school"><use href="#shoal"/><use href="#shoal" x="54" y="-24"/><use href="#shoal" x="61" y="21"/><use href="#shoal" x="114" y="-3"/><use href="#shoal" x="162" y="32"/></g>
+    </defs>
+    <path fill="url(#sun)" d="M390 0 -110 622 501 0M528 0 242 667 572 0M642 0 719 683 757 0M809 0 1176 667 874 0M899 0 1260 560 940 0"/>
+    <g fill="#caffff" opacity=".21">
+      <path d="M0 36Q218 4 275 27T504 19Q342 79 199 43T0 62M679 14Q822 26 965 9T1200 8V30Q1100 21 971 34T679 14"/>
+      <path d="M821 59Q858 48 944 58T1113 47Q1069 78 968 71T821 59M296 87Q392 62 488 73T772 50Q638 108 527 91T296 87"/>
+    </g>
+    <g opacity=".21" fill="#003355"><use href="#school" transform="translate(91 196) rotate(-12)"/><use href="#school" transform="translate(1139 284) scale(-.87 .87) rotate(12)"/></g>
+    <path fill="#0a476d" opacity=".64" d="M0 269Q106 298 201 453T525 547Q771 578 920 487T1200 330V800H0Z"/>
+    <path fill="#073e63" d="M0 428Q140 453 269 569T696 602Q981 532 1200 455V800H0Z"/>
+  </svg>
+</div>
+<main id="game"></main>
+<script>
+(function () {
+  "use strict";
+  const esc = Arcade.escape;
+  const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+  const suits = {S:"♠",H:"♥",C:"♣",D:"♦"};
+  const suitNames = {S:"spades",H:"hearts",C:"clubs",D:"diamonds"};
+  const cardIcon = '<svg viewBox="0 0 20 23" aria-hidden="true"><rect x="1" y="3" width="13" height="18" rx="2" fill="#5ab7e8" transform="rotate(-9 8 12)"/><rect x="6" y="2" width="13" height="18" rx="2" fill="#edffff" transform="rotate(9 12 11)"/></svg>';
+  const bookIcon = '<svg viewBox="0 0 22 22" fill="#ffca49" aria-hidden="true"><path d="M11 5Q7 2 1 3V18Q5 17 11 20 16 17 21 18V3Q15 2 11 5"/><path stroke="#aa5d17" stroke-width="1.5" d="M11 5V20"/></svg>';
+  const backdrop = document.querySelector(".sea");
+  for (const side of ["left","right"]) {
+    const tone = side === "left" ? "#fe7669" : "#b694fa";
+    backdrop.insertAdjacentHTML("beforeend",`<div class="reef ${side}">
+      <svg viewBox="0 0 445 360">
+        <path fill="#0a5569" d="M23 283Q91 215 40 121T63 0Q48 47 81 95Q119 168 95 235Q134 170 115 89Q165 151 124 246Z"/>
+        <path stroke="${tone}" stroke-width="18" stroke-linecap="round" fill="none" d="M111 307Q173 198 134 129M152 231Q212 211 194 156M150 180Q171 169 167 146M142 261Q89 236 94 186M191 208Q222 209 225 188M110 232Q114 219 116 212"/>
+        <path fill="#042a51" d="M0 162q76-7 102 90 51-36 97 14 41-32 103 42 78-22 143 52H0Z"/>
+        <path fill="#08b9a9" d="M80 318Q38 261 73 183Q59 246 99 286Q68 209 122 201Q101 228 112 270Q139 230 173 253Q133 256 119 318"/>
+        <path fill="#038984" d="M115 338Q145 283 109 259Q120 278 109 302Q106 255 68 238Q62 272 92 310Q51 283 27 295Q45 334 115 338"/>
+        <path fill="#ffb951" d="M202 291l-5-27 17 20 24-11-11 24 18 18-26-2-13 23-5-26-25-7Z"/>
+      </svg></div>`);
+  }
+  for (let i=0;i<29;i++) {
+    const size = 5+(i*37)%21;
+    backdrop.insertAdjacentHTML("beforeend",`<span class="bead" style="left:${50+48*Math.cos(i*5.23)}%;top:${(i*31)%83}%;width:${size}px;height:${size}px;animation-delay:-${i}s"></span>`);
+  }
+
+  // The same fish marks a rank across every suit. Seat fish are separate from the hand.
+  const scales = [
+    ["#ffad22","#ff6739"],["#5adeca","#0087ab"],["#ffa0a4","#f2395c"],
+    ["#ffe06c","#ff9043"],["#89dfff","#4384e4"],["#c899ff","#834bcc"],
+    ["#abde45","#369b74"],["#ff9054","#da466a"],["#a7a3ff","#475bce"],
+    ["#52eaff","#0084b8"],["#f76394","#9f346c"],["#94e7b0","#258da7"],["#ffd333","#ff8932"]
+  ];
+  function fish(i,id="") {
+    const [body,fin] = scales[i];
+    const crest = i>9 ? '<path fill="#ffd03f" d="M30 26 22 8l14 6 6-12 8 11L63 6l-6 20Z"/><circle cx="42" cy="15" r="3.5" fill="#e64161"/>' :
+      '<path d="M32 24Q44 3 55 13Q70 8 75 27L70 37Z"/>';
+    const pattern = [
+      '<path d="M42 20q12 20 0 47l14 1q13-22 0-49zM70 23q8 21-1 42l10-7q8-16 0-29Z" fill="#fffee9" stroke-width="2.4"/>',
+      '<path d="M43 19q14 22 0 47l7 2q19-21 0-51M63 19q12 22 0 47l7-3q16-18 0-41" stroke="none"/>',
+      '<g fill="#fff8c7" stroke="none"><circle cx="51" cy="31" r="6"/><circle cx="66" cy="31" r="4"/><circle cx="77" cy="42" r="6"/><circle cx="65" cy="55" r="5"/><circle cx="47" cy="59" r="4"/></g>',
+      '<path d="M41 18l9 21 7-22M62 18l5 18 8-12M52 70l10-16 5 10" stroke="none" fill="#072d53"/>'
+    ][i%4];
+    const outline = [
+      "M91 43C72 4 17 10 7 42 3 69 65 87 91 43Z",
+      "M91 43Q49-9 11 36C-5 54 50 95 91 43Z",
+      "M88 42Q79 15 46 17C-9 19 -3 78 53 69Q74 67 88 42Z",
+      "M91 43Q53-9 17 33L5 44Q44 96 91 43Z"
+    ][i%4];
+    return `<svg ${id?'id="'+id+'"':""} viewBox="0 0 120 83" aria-hidden="true">
+      <g stroke="#082d4c" stroke-width="3.3" stroke-linejoin="round" stroke-linecap="round" fill="${fin}">
+        ${crest}
+        <path d="M44 61Q55 82 80 67L69 54ZM80 42Q96 20 116 20Q106 40 116 63Q96 65 80 42Z"/>
+        <path d="${outline}" fill="${body}"/>
+        ${pattern}
+        <path d="M20 55Q50 72 80 49Q61 80 20 55" fill="#fff9cb" opacity=".47" stroke="none"/>
+        <path d="M44 45Q70 28 67 46T44 45"/>
+        <path d="M54 45l7-1M99 39l6-5M99 45l6 4" stroke="#fff5a9" opacity=".65" stroke-width="2"/>
+        <circle cx="28" cy="37" r="11.5" fill="#fffdf2"/>
+        <circle cx="25.5" cy="37" r="6.4" fill="#082d4c" stroke="none"/>
+        <circle cx="27" cy="34" r="2.3" fill="white" stroke="none"/>
+        <path d="M12 50q8 11 17 2" fill="none"/>
+        <ellipse cx="36" cy="51" rx="5" ry="2.7" fill="#fa6675" stroke="none"/>
+      </g>
+    </svg>`;
+  }
+
+  const deckBack = `<svg viewBox="0 0 80 115" aria-hidden="true" fill="none" stroke="#a7f9f4" stroke-width="2.5">
+    <path d="M3 9Q11 1 21 9T40 9T59 9T77 9M3 20Q11 12 21 20T40 20T59 20T77 20M3 95Q11 87 21 95T40 95T59 95T77 95M3 106Q11 98 21 106T40 106T59 106T77 106"/>
+    <g stroke="#fff5c9" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="40" cy="39" r="6"/><path d="M40 45v35M27 53h26M16 60q1 14 24 20 23-6 24-20M13 72l3-12 9 8m30 0 9-8 3 12"/></g>
+  </svg>`;
+  const help = `<p><b>Collect the most books.</b> Each set of four cards of one rank becomes a book. There are 13 books in all.</p>
+    <p>Choose a rank you hold and a player to ask, in either order. With a single opponent, choosing a card asks immediately.</p>
+    <p><b>They have it?</b> Take every match and ask again. Otherwise go fish. Draw the requested rank to keep your turn. A miss passes left.</p>
+    <p>Empty hands draw one. When the pond is empty, skip empty hands and pass on a miss. Tied leaders share the win.</p>
+    <p><b>Log</b> shows recent requests, books and ranks revealed by requests. Watch the mint text on each player.</p>
+    <p>Tab to a choice. Move with ← → or Home and End. Enter or Space selects. Esc cancels a selection. After 60 seconds the first choice plays automatically.</p>`;
+
+  let selected = -1, opponent = -1, pending = null;
+  const targets = (m) => m.options[0]?.schema?.fields.target.values ?? (m.actions.length ? [m.actions[0].target] : []);
+  const plural = (n, word) => n+" "+word+(n===1?"":"s");
+  const who = (v,i) => v.me===i ? "You" : v.seats[i].name;
+  const short = (name) => name.length>16 ? name.slice(0,15)+"…" : name;
+  const describe = (v,e) => {
+    const got = e.taken ? "took "+e.taken : {match:"fished a match",miss:"went fishing",empty:"pond empty"}[e.fish];
+    return who(v,e.from)+" → "+who(v,e.target)+" · "+e.rank+"s · "+got+
+      (e.booked?" · booked "+e.booked+"s":"")+
+      (e.refills.length?" · refilled "+e.refills.map(i=>who(v,i)).join(", "):"");
+  };
+  function log(v) {
+    const players = v.seats.map((p,i) => `<div class="player">
+      <b>${esc(who(v,i))}</b> · ${plural(p.count,"card")}
+      <br><strong>${plural(p.books.length,"book")}</strong> ${p.books.join(" ")}
+      ${p.known.length?"<br>Known ranks · "+p.known.join(" "):""}
+    </div>`);
+    const lines = v.recent.map(e=>"<li>"+esc(describe(v,e))+"</li>").reverse();
+    return players.join("")+(lines.length?'<h3>Latest asks</h3><ol>'+lines.join("")+'</ol>':"<p>No one has asked yet.</p>");
+  }
+  function seat(m,i) {
+    const {v,ctx} = m;
+    const player = v.seats[i];
+    const canChoose = targets(m).length>1 && targets(m).includes(i);
+    const active = ctx.currentPlayerId===v.players[i].id;
+    const tag = canChoose ? "button" : "div";
+    const known = player.known.length ? "Has "+player.known.join(" ") : "";
+    const label = (canChoose?"Ask ":"")+player.name+", "+plural(player.count,"card")+", "+plural(player.books.length,"book")+(known?", "+known:"");
+    return `<${tag} id="seat-${i}" class="seat${active?" active":""}" data-seat="${i}" aria-label="${esc(label)}" title="${esc(label)}" ${canChoose?'aria-pressed="false"':""}>
+      ${fish(i+1)}
+      <strong class="clip">${esc(player.name)}</strong>
+      <span class="stats">${cardIcon}${player.count} ${bookIcon}<b>${player.books.length}</b></span>
+      ${known?'<small class="clip">'+known+'</small>':""}
+    </${tag}>`;
+  }
+  function card(m,api,rank) {
+    const cards = m.v.cards.filter(c=>c.slice(0,-1)===rank);
+    const marks = cards.map(c=>c.at(-1));
+    const symbols = marks.map(s=>`<i class="${"HD".includes(s)?"red":""}">${suits[s]}</i>`).join("");
+    const index = m.actions.findIndex(a=>a.rank===rank);
+    const tag = index<0 ? "div" : "button";
+    const label = (index<0?"":targets(m).length===1?"Ask for ":"Select ")+rank+" · "+marks.map(s=>suitNames[s]).join(", ");
+    return `<${tag} class="card ${cards.length>1?"multi":""}" id="rank-${rank}" title="${esc(label)}"
+      ${index<0?'role="img" aria-label="'+esc(label)+'"':api.attrs(index,label)+' aria-pressed="false"'}>
+      <span class="rank ${marks.every(s=>"HD".includes(s))?"red":""}">${rank}</span>
+      ${cards.length>1?'<span class="count">×'+cards.length+'</span>':""}
+      ${fish(ranks.indexOf(rank))}
+      <span class="suits">${symbols}</span>
+    </${tag}>`;
+  }
+  function report(v,ctx) {
+    if (v.phase==="over") {
+      const ids = ctx.gameOver?.winners || ctx.gameOver?.playerIds || [];
+      const winners = v.players.flatMap((p,i)=>ids.includes(p.id)?[short(who(v,i))]:[]);
+      const won = winners.length>1 ? "Shared win!" : winners[0]==="You" ? "You win!" : winners.length ? winners[0]+" wins!" : "All booked!";
+      return `<strong>${esc(won)}</strong><p>${winners.length>1?esc(winners.join(" & ")):"All 13 books collected."}</p>`;
+    }
+    const e = v.recent.at(-1);
+    if (!e) return "<strong>Four of a kind!</strong><p>Make a book with all four suits.<br>Most books wins.</p>";
+    const from = short(who(v,e.from)), target = v.me===e.target?"you":short(who(v,e.target));
+    const message = e.booked ? "Book of "+e.booked+"s!" : e.taken ? "Caught "+e.taken+"!" :
+      e.fish==="match" ? "Lucky draw!" : e.fish==="empty" ? "Pond empty!" : "Go fish!";
+    const explanation = from+" asked "+target+" for "+e.rank+"s.";
+    let extra = e.taken ? from+" took "+e.taken+"." : e.fish==="match" ? from+" drew a matching card." : "";
+    if (v.draw) extra = "You drew "+v.draw.slice(0,-1)+suits[v.draw.at(-1)]+".";
+    return `<strong>${message}</strong><p>${esc(explanation)} ${extra?"<em>"+esc(extra)+"</em>":""}</p>`;
+  }
+  function score(v) {
+    if (v.me<0 || v.phase==="over") return '<button id="results">View books &amp; log</button>';
+    const p = v.seats[v.me];
+    return `${cardIcon} ${plural(p.count,"card")} &nbsp; ${bookIcon} <b>${plural(p.books.length,"book")}</b>
+      ${p.books.length?"<span>"+p.books.map(rank=>"<i>"+rank+"</i>").join("")+"</span>":""}`;
+  }
+
+  function prompt(m,root) {
+    const {v,ctx} = m;
+    let headline = "Your turn", hint = "Choose a card and a player to ask.";
+    if (v.phase==="over") {
+      headline = "Final catch";
+      hint = v.seats.map((p,i)=>short(who(v,i))+" · "+p.books.length).join("   /   ");
+    } else if (!m.actions.length) {
+      const current = v.players.find(p=>p.id===ctx.currentPlayerId);
+      headline = current ? short(current.name)+" is asking…" : v.me<0?"Watching the table":"Waiting for your turn";
+      hint = v.me<0 ? "Hands stay private. Follow the asks in the log." :
+        !v.cards.length ? "Your books still count. Watch the remaining players." :
+        "Watch the asks to learn who holds each rank.";
+    } else if (pending) {
+      headline = "Asking for "+m.actions[pending.index].rank+"s…";
+      hint = "Waiting for a reply.";
+    } else if (selected>=0) {
+      headline = "Who has "+m.actions[selected].rank+"s?";
+      hint = "Pick a player above. Esc cancels.";
+    } else if (opponent>=0 || targets(m).length===1) {
+      const i = opponent>=0 ? opponent : targets(m)[0];
+      headline = "Ask "+short(who(v,i))+" for…";
+      hint = "Choose a card below to ask for that rank.";
+    }
+    root.querySelector("#prompt").textContent = headline;
+    root.querySelector("#hint").textContent = hint;
+    for (const el of root.querySelectorAll("button.seat,button.card")) {
+      el.disabled = !!pending;
+      const isSelected = el.classList.contains("card") ? Number(el.dataset.actionIdx)===selected : Number(el.dataset.seat)===opponent;
+      el.setAttribute("aria-pressed",String(isSelected));
+    }
+  }
+  function handleClick(el,m,api) {
+    if (el.id==="log" || el.id==="results") {
+      playgent.sound("ui.click");
+      api.modal("Catch log", log(m.v));
+      return true;
+    }
+    if (pending) return true;
+    const cardClick = el.classList.contains("card");
+    const id = Number(cardClick ? el.dataset.actionIdx : el.dataset.seat);
+    if (cardClick) selected = selected===id ? -1 : id;
+    else opponent = opponent===id ? -1 : id;
+    const target = targets(m).length===1 ? targets(m)[0] : opponent;
+    if (target>=0 && selected>=0) {
+      pending = {index:selected,element:el.id};
+      prompt(m,api.root);
+      playgent.sound("ui.confirm");
+      api.submit(selected,targets(m).length>1?{target}:undefined);
+      return true;
+    }
+    playgent.sound("ui.tap");
+    prompt(m,api.root);
+    if (el.matches(":focus-visible") && (selected>=0 || opponent>=0)) {
+      api.root.querySelector(cardClick?"button.seat":"button.card")?.focus();
+    }
+    return true;
+  }
+  function navigate(e) {
+    if(e.isComposing || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.repeat && ["Enter"," "].includes(e.key)) e.preventDefault();
+    if (e.key==="Escape" && !pending && (selected>=0 || opponent>=0)) {
+      document.querySelector('#game button[aria-pressed="true"]')?.click();
+      return;
+    }
+    if (!["Home","End","ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const vertical = ["ArrowUp","ArrowDown"].includes(e.key);
+    const seats = vertical ? e.key==="ArrowUp" : e.target.classList.contains("seat");
+    const list = Array.from(document.querySelectorAll(seats?"button.seat:enabled":"button.card:enabled"));
+    const current = list.indexOf(e.target);
+    const next = e.key==="Home" || current<0 ? 0 : e.key==="End" ? list.length-1 : current+(e.key==="ArrowLeft"?-1:1);
+    if (list.length) list[(next+list.length)%list.length].focus();
+  }
+  function feedback(m,api) {
+    const {v} = m;
+    if (!m.step || v.phase==="over") return;
+    const e = v.recent.at(-1);
+    api.pop(".bubble");
+    if (e.booked) {
+      playgent.sound("score.milestone");
+      api.burst(api.root.querySelector(v.me===e.from?"#score":"#seat-"+e.from));
+    } else if (e.taken) playgent.sound("card.slide.crisp");
+    else if (e.fish==="match") playgent.sound("positive.sparkle");
+    else if (e.fish==="empty") playgent.sound("ui.tick");
+    else playgent.sound("card.pack.draw");
+    const source = api.root.querySelector(e.taken?"#seat-"+e.target:"#stack");
+    const rank = v.draw?.slice(0,-1) ?? e.rank;
+    const dest = api.root.querySelector("#rank-"+rank);
+    if (source && dest && (v.draw || e.from===v.me && e.taken)) {
+      const a=source.getBoundingClientRect(), b=dest.getBoundingClientRect();
+      api.fly(dest.querySelector("svg"), a.left+a.width/2-b.left-b.width/2, a.top-b.top);
+    } else if (!e.taken && e.fish!=="empty") api.pop("#stack");
+    else api.pop("#seat-"+e.from);
+  }
+
+  playgent.onActionRejected?.(()=>{
+    if(!pending) return;
+    const root = document.getElementById("game");
+    const previous = pending.element;
+    pending = null;
+    selected = -1;
+    opponent = -1;
+    root.querySelectorAll("button:disabled").forEach(el=>{el.disabled=false;el.setAttribute("aria-pressed","false")});
+    root.querySelector("#prompt").textContent = "Ask again";
+    root.querySelector("#hint").textContent = "That request didn’t go through. Choose again.";
+    document.getElementById(previous)?.focus();
+    playgent.sound("ui.error");
+  });
+  document.getElementById("game").addEventListener("keydown",navigate);
+  Arcade.mount({
+    slug:"go-fish", title:"How to play Go Fish", help, motion:Motion,
+    click:handleClick,
+    render(m,api) {
+      const {v,ctx} = m;
+      const root = api.root;
+      const restore = m.same && root.contains(document.activeElement) ? document.activeElement.id : "";
+      if (!m.same || !m.actions.length) {
+        selected = -1;
+        opponent = -1;
+        pending = null;
+      }
+      const others = v.seats.map((_,i)=>i).filter(i=>i!==v.me);
+      const hand = ranks.filter(rank=>v.cards.some(c=>c.slice(0,-1)===rank));
+      const columns = hand.length<=5 ? hand.length : Math.ceil(hand.length/2);
+      root.innerHTML = `<header><h1><span>Go</span>Fish!</h1>
+        <button id="log" aria-label="Catch log">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 7a8 8 0 1 1 1 8M1 2v6h6m3-3v6l3 1"/></svg>Log
+        </button>${Arcade.help}
+      </header>
+      <section id="seats" aria-label="Players" class="${others.length>2?"crowded":""}" style="--seats:${others.length}">${others.map(i=>seat(m,i)).join("")}</section>
+      <section id="pond" aria-label="Pond">
+        <div id="stack" class="${v.pond?"":"empty"}">${v.pond?"<i></i><i></i>":""}<i>${deckBack}</i><b>${v.pond} left</b></div>
+        <div id="report"><div class="bubble" role="status">${report(v,ctx)}</div>${fish(0,"guide")}</div>
+      </section>
+      <section id="hand" aria-label="Your hand">
+        <div aria-live="polite"><div class="heavy" id="prompt"></div><div id="hint"></div></div>
+        <div id="cards" class="${hand.length>5?"many":""} ${hand.length>10?"wide":""}" style="--ranks:${hand.length};--cols:${columns}">${hand.map(rank=>card(m,api,rank)).join("")}</div>
+        <div id="score">${score(v)}</div>
+      </section>`;
+      prompt(m,root);
+      if (restore) document.getElementById(restore)?.focus({preventScroll:true});
+      feedback(m,api);
+    }
+  });
+})();
+</script>
+</body>
+</html>

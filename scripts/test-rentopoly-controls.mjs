@@ -51,10 +51,14 @@ test("Rentopoly poll supports buying, building and covering a bill", () => {
   assert.equal(game.project(sold, "p0").agentView.debt.shortfall, 93);
 });
 
-async function mount(t, viewport) {
+async function mount(t, viewport, hasTouch = false) {
   const browser = await chromium.launch();
   t.after(() => browser.close());
-  const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+  const page = await browser.newPage({
+    viewport,
+    hasTouch,
+    reducedMotion: "reduce",
+  });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   t.after(() => assert.deepEqual(errors, []));
@@ -217,9 +221,12 @@ test("Rentopoly prices a trade from the clicked deed, including an even swap", a
   ]);
 });
 
-test("Rentopoly guards a second tap on a new action but allows keyboard input", async (t) => {
-  const { page, push, sent } = await mount(t, { width: 390, height: 844 });
-  const s = setup();
+async function rollIntoShop(t, s, hasTouch = false) {
+  const { page, push, sent } = await mount(
+    t,
+    { width: 390, height: 844 },
+    hasTouch,
+  );
   await push(s);
   const shop = game.apply(s, "p0", { type: "roll" });
   await page.evaluate(
@@ -237,6 +244,41 @@ test("Rentopoly guards a second tap on a new action but allows keyboard input", 
       null,
     ],
   );
+  return { page, sent };
+}
+
+test("Rentopoly accepts a quick Auction click where Roll was beside Manage", async (t) => {
+  const s = setup();
+  s.spaces[1].owner = 0;
+  const { page, sent } = await rollIntoShop(t, s);
+  await page.getByRole("button", { name: "Roll dice" }).click();
+  await page.getByRole("button", { name: "Auction", exact: true }).click();
+  assert.deepEqual(await sent(), [{ type: "roll" }, { type: "pass" }]);
+});
+
+test("Rentopoly accepts a second independent mouse click on a new choice", async (t) => {
+  const { page, sent } = await rollIntoShop(t, setup());
+  const roll = await page
+    .getByRole("button", { name: "Roll dice" })
+    .boundingBox();
+  const x = roll.x + roll.width * 0.75;
+  const y = roll.y + roll.height / 2;
+  await page.mouse.click(x, y);
+  await page.mouse.click(x, y);
+  assert.deepEqual(await sent(), [{ type: "roll" }, { type: "buy" }]);
+});
+
+test("Rentopoly accepts an aimed touch near the previous roll without a cooldown", async (t) => {
+  const s = setup();
+  s.spaces[1].owner = 0;
+  const { page, sent } = await rollIntoShop(t, s, true);
+  await page.getByRole("button", { name: "Roll dice" }).tap();
+  await page.getByRole("button", { name: "Auction", exact: true }).tap();
+  assert.deepEqual(await sent(), [{ type: "roll" }, { type: "pass" }]);
+});
+
+test("Rentopoly guards a second tap on a new action but allows keyboard input", async (t) => {
+  const { page, sent } = await rollIntoShop(t, setup());
   const roll = await page
     .getByRole("button", { name: "Roll dice" })
     .boundingBox();

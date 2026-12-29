@@ -122,9 +122,9 @@ inherits the mortgages. Deeds returned to the bank become available again.
   470 ms. Reduced motion keeps the same decisions. The board works without WebGL.
 - Each submitted choice stays pending until a new decision or an explicit
   rejection arrives. A refresh of the same controls keeps focus and edits.
-  For 350 ms, a repeat tap within 36 CSS pixels of the roll can't activate
-  the control beneath it. Another location or a keyboard choice works
-  immediately after the roll resolves.
+  For 350 ms, the game ignores double-clicks, repeat touches and repeat
+  rolls within 8 CSS pixels of the original roll. A fresh mouse click on a
+  new action, an aimed tap elsewhere or a keyboard choice works immediately.
 
 ## Verification
 

@@ -1,0 +1,12 @@
+{
+  "slug": "midnight-express",
+  "name": "Midnight Express",
+  "description": "A ruby vanishes aboard the night train. Follow the searchlight, test a theory and catch the thief before dawn.",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "version": "1.0.0",
+  "tags": ["deduction", "mystery", "simultaneous"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["arcade"],
+  "rules": "GOAL\nFind the missing suspect, tool and car. One of each is sealed away. The 12 remaining cards are split equally. Anything in your hand or shown to you is ruled out.\nVIEW\nSeats start at 0. Cars are listed in train order. Reports list round, seat, action, suspect, tool, car and first responder seat (- for none). Your reports also include private evidence.\nPHASES AND ACTIONS\nEveryone secretly submits one triple per round. Investigate moves up to two cars (staying is fine) and tests that car. Clockwise from you, the first other detective with a matching card shows you one automatically, preferring unseen evidence. If nobody answers, each tested detail outside your hand is correct. Testing the lit car also tells you privately exactly how many of your three details are correct. The searchlight moves every round. Resolved triples and responder seats are public.\nAccuse from round 2 names any car, without moving. A miss blocks further accusations until round 8. At round 8 everyone must accuse. Timeout uses the first offered triple.\nOUTCOME\nThe first round with a correct accusation ends the case. All correct accusers that round win together. No correct accusation at dawn means a draw."
+}

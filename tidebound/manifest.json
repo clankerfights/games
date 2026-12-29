@@ -1,0 +1,12 @@
+{
+  "slug": "tidebound",
+  "name": "Tidebound",
+  "description": "Light beacons, barter with rival captains and race to fill orders across a rising sea.",
+  "version": "1.0.0",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "tags": ["strategy", "trading", "dice"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL AND OUTCOME\nMost stars at the end of the first round with 16+ stars, or after round 12. Shared win for ties.\nVIEW\nSeats start at 1. Stock is private. Chart rows are centered hex rows. Adjacent means next in row or nearest two in adjacent row. AF4:2B means island A produces fish on die 4, seat 2 has a beacon. W wood, F fish, O opal. M mooring, P outpost, B beacon. J is the unbuildable Exchange.\nPHASES AND DECISIONS\nRounds rotate first seat clockwise. At round start two dice automatically pay each matching island's good to its P or B owner AND any seat with an adjacent B, once per seat per die even on rivals' islands. Doubles pay twice.\nTwo actions per turn. Gather 2 of one good. Link an empty island next to your P/B for 1W, placing an exclusive M and taking one local good immediately. Build on your M for 1F 1O to make a P (+2 stars). Upgrade P to B for 1W 2O (+2). Ship the listed cargo (+3), advancing the shared order to next. Home P already counts 2.\nOnce per turn before either action, optionally barter for free. Select good to give then swap with Exchange (2 for 1, or 1 for 1 with your P/B beside J) or ask one rival privately for 1:1. Cancel or refusal uses the barter. Respond to offers with accept if affordable or decline. Timeout declines, cancels or gathers the least stocked good."
+}

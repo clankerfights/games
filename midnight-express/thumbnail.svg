@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="A crimson jewel and a night train under the full moon">
+  <path fill="#091b2d" d="M0 0h640v400H0z"/>
+  <circle fill="#f9df9f" cx="413" cy="168" r="131"/>
+  <path fill="#46878a" d="M0 144 109 78l96 95 125-76 86 77 86-64 53 44 85-72v214H0Z"/>
+  <path fill="#17475b" d="M0 121 70 159l44-15 87 74 74-39 90 21 94-55 64 36 117-53v140H0Z"/>
+  <path fill="#a4b8a6" d="m75 99 34-21 36 36-38-19-7 8-2-9Zm208 26 47-28 41 37-37-18-4 10-11-10Z"/>
+  <path fill="#f7d588" d="m180 51 3 10 10 3-10 3-3 10-3-10-10-3 10-3Zm386 24 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM52 48l2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/>
+  <path fill="#081c2d" d="M0 195h75l47-28h142v-21h32v21h49v-20h37l46 20h41l36 47 135 34v152H0Z"/>
+  <path fill="#efb773" d="M0 203h136v15H0zm147-24h67v28h-67zm79 0h34v28h-34zm54 1h111l18 11H280zm0 20h144l14 8H280Z"/>
+  <path stroke="#091b2d" stroke-width="6" d="M22 200v25m28-25v25m28-25v25m29-25v25m63-52v40m23-40v40m51-40v40"/>
+  <path fill="#ffe5a6" d="M462 191 640 156v86l-178-37Z"/>
+  <circle cx="462" cy="198" r="12" fill="#fffbe1"/>
+  <path stroke="#e8bb75" stroke-width="3" fill="none" d="M20 19h600v362H20zM34 36h82m413 0h78M34 364h76m421 0h76"/>
+  <path fill="#ae2347" stroke="#ffe0a1" stroke-width="4" d="m267 239 23-25h60l23 25-53 54Z"/>
+  <path fill="#ff5b59" d="m271 239 20-22 9 22Zm29 0 20-22 20 22-20 49Zm40 0 9-22 20 22Z"/>
+  <path fill="#ffb98d" d="m291 217 9 22 20-22Zm49 22 9-22h-29Z"/>
+  <g fill="#ffdfa0" text-anchor="middle" font-family="Georgia,serif">
+    <text x="320" y="331" font-size="43" letter-spacing="7">MIDNIGHT</text>
+    <text x="325" y="368" font-size="25" letter-spacing="13">EXPRESS</text>
+  </g>
+</svg>

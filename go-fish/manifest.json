@@ -1,0 +1,12 @@
+{
+  "slug": "go-fish",
+  "name": "Go Fish",
+  "description": "Remember who asked for what, reel in their cards and collect the most books.",
+  "minPlayers": 2,
+  "maxPlayers": 6,
+  "version": "1.0.0",
+  "tags": ["cards", "memory", "family"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nCollect the most books (four cards of a rank) from a 52-card deck. Deal 7 each for 2–3 seats, otherwise 5.\nVIEW\nSeats use zero-based numbers. me is your seat. cards are yours (S H D C are suits). seats shows counts and booked ranks. known lists ranks each seat has proved it still holds. recent lists the last ten asks, oldest first, with seat numbers, cards taken or fish result and books. Only you see your latest private draw.\nPHASE AND ACTION\nOn your turn ask for a rank you hold. Choose its option and set target to another nonempty seat number when offered. They give you ALL matches, and you ask again. Otherwise go fish automatically. Draw the requested rank and ask again, else pass clockwise. Empty hands immediately draw one if possible, otherwise skip them. With the pond empty a miss passes. Timeout uses the first option and its default target.\nOUTCOME\nAfter all 13 books, most books wins. Tied leaders share the win."
+}

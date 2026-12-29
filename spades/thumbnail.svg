@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#0b192e"/>
+  <path d="M0 360V0H640V360M320 180 0 12V0h35ZM320 180 125 0h34ZM320 180 239 0h29ZM320 180 372 0h29ZM320 180 481 0h34ZM320 180 605 0h35v12ZM320 180 640 91v21ZM320 180 640 200v21ZM320 180 640 309v21ZM320 180 0 309v21ZM320 180 0 200v21ZM320 180 0 91v21Z" fill-rule="evenodd" fill="#133751"/>
+  <g fill="none" stroke="#c29b57">
+    <path d="M16 48 48 16H592L624 48V312L592 344H48L16 312ZM25 51 51 25H589L615 51V309L589 335H51L25 309Z"/>
+    <path d="M72 181H568M92 166H548M92 196H548M131 151H509M131 211H509" stroke-width="4"/>
+    <circle cx="320" cy="180" r="151" stroke-width="2"/>
+    <circle cx="320" cy="180" r="143" stroke-dasharray="2 6" stroke-width="6"/>
+  </g>
+  <path d="M320 32C285 86 171 142 171 207C171 271 266 277 307 227L275 299H365L333 227C374 277 469 271 469 207C469 142 355 86 320 32Z" fill="#ffda85" stroke="#0b192e" stroke-width="9"/>
+  <path d="M320 60C281 111 189 151 189 207C189 254 260 265 320 193C380 265 451 254 451 207C451 151 359 111 320 60Z" fill="#0b192e"/>
+  <path d="m276 129 26 13 18-33 18 33 26-13-12 38H288Zm13 44h62v8H289Z" fill="#ffda85"/>
+  <path d="m104 71 5 17 17 5-17 5-5 17-5-17-17-5 17-5Zm432 0 5 17 17 5-17 5-5 17-5-17-17-5 17-5Z" fill="#72e6c9"/>
+  <text x="320" y="300" fill="#fff2cf" font-family="Georgia,serif" font-weight="bold" font-size="90" letter-spacing="5" text-anchor="middle" paint-order="stroke" stroke="#0b192e" stroke-width="14">SPADES</text>
+</svg>

@@ -1,7 +1,7 @@
 {
   "slug": "werewolf",
   "name": "Werewolf",
-  "description": "A wolf hides behind a familiar door. Trade accusations at dawn and vote before the pack takes the village.",
+  "description": "Spot the wolves and vote them out.",
   "version": "1.0.0",
   "minPlayers": 5,
   "maxPlayers": 10,

@@ -1,7 +1,7 @@
 {
   "slug": "tidebound",
   "name": "Tidebound",
-  "description": "Light beacons, barter with rival captains and race to fill orders across a rising sea.",
+  "description": "For fans of Catan. Trade goods to build island outposts.",
   "version": "1.0.0",
   "minPlayers": 2,
   "maxPlayers": 4,

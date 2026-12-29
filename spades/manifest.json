@@ -1,7 +1,7 @@
 {
   "slug": "spades",
   "name": "Spades",
-  "description": "Bid with your partner, cover a daring nil and break spades in a race to 500.",
+  "description": "Bid and win tricks with a partner.",
   "minPlayers": 4,
   "maxPlayers": 4,
   "version": "1.0.0",

@@ -1,7 +1,7 @@
 {
   "slug": "color-rush",
   "name": "Color Rush",
-  "description": "Match either fruit card, hit both for another turn, and zap your rivals before they go out.",
+  "description": "For fans of UNO. Match colors or numbers to empty your hand.",
   "minPlayers": 2,
   "maxPlayers": 6,
   "version": "1.0.0",

@@ -1,23 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" fill="none">
-  <rect width="400" height="250" fill="#ffc638"/>
-  <path d="M-5 52l22 8 6-32 28 10M347 232l-1-25 28-4-2-20M37 209l-22 15M30 192l-26 3M330 10l11 16" stroke="#f18e20" stroke-width="9" stroke-linecap="round"/>
-  <g transform="rotate(-6 200 125)" stroke="#202339" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
-    <rect x="54" y="36" width="283" height="190" rx="14" fill="#202339"/>
-    <rect x="48" y="28" width="283" height="190" rx="14" fill="#fffefa"/>
-    <path d="M109 21v19m35-19v19m35-19v19m35-19v19m35-19v19" stroke-width="9"/>
-    <path d="M132 89l-4-29 40 20q21-3 43 3l39-22-7 50q20 73-64 75-99-2-47-97Z" fill="#ff925c"/>
-    <path d="M164 128q15 3 10 14-12 1-10-14Z" fill="#202339"/>
-    <path d="M147 111v8m55-7v7m-29 19q-10 24-27 9m27-9q6 24 26 7m-69-7-42-6m43 16-44 8m133-15 43-5m-41 16 35 10"/>
-    <path d="M184 75l-3 17m-15-17 1 11m34-9-4 11" stroke-width="4"/>
-    <path d="M79 96l6-15 13-4-13-6-4-16-6 16-12 6 11 5Z" fill="#83d9ea" stroke-width="4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="A pencil drawing a cat beside a three-letter word starting with C">
+  <rect width="640" height="400" fill="#ffbd27"/>
+  <path fill="#ffda54" d="M0 0h285L0 258zm640 66v334H249z"/>
+  <path fill="#e47709" d="M0 342 85 400H0zm536 58 104-95v95z"/>
+  <g transform="rotate(-5 297 200)" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Stacked sketch pad -->
+    <rect x="58" y="52" width="512" height="329" rx="26" fill="#d9690d"/>
+    <rect x="53" y="42" width="512" height="322" rx="24" fill="#6edcc5" stroke="#182340" stroke-width="10"/>
+    <rect x="53" y="24" width="512" height="324" rx="24" fill="#fffcef" stroke="#182340" stroke-width="10"/>
+    <path fill="none" stroke="#b9dcdd" stroke-width="4" d="M116 94H554M116 150H554M116 206H554M116 262H554M116 318H554"/>
+    <path stroke="#ff9691" stroke-width="5" d="M113 30V342"/>
+    <g stroke="#182340" stroke-width="10">
+      <path d="M35 72h41m-41 54h41m-41 54h41m-41 54h41m-41 54h41" stroke-width="28"/>
+      <path d="M35 68h41m-41 54h41m-41 54h41m-41 54h41m-41 54h41" stroke="#faffff" stroke-width="10"/>
+    </g>
+    <!-- A hand-drawn clue -->
+    <g transform="translate(-25 3) scale(.97)">
+      <path fill="#ffad42" d="M189 166Q183 120 191 63L247 102Q279 89 317 102L369 59 376 170Q383 234 277 234Q172 230 189 166Z"/>
+      <path fill="#ff7d6e" d="m201 87 28 25-28 15zm160-2-31 29 31 13z"/>
+      <path fill="#fffcef" d="M191 191Q195 155 244 167Q268 171 282 181Q325 150 361 171Q380 192 352 217Q324 237 272 233Q201 226 191 191Z"/>
+      <g fill="none" stroke="#20243c" stroke-width="12">
+        <path d="M188 168Q180 124 190 59L245 100Q280 89 315 99Q344 70 370 59L376 173Q380 228 291 234Q181 237 188 168Z"/>
+        <path d="m258 97 5 15m40-16-4 15M280 97l1 23" stroke-width="8"/>
+        <path d="M231 147v9m97-9v9" stroke-width="17"/>
+        <path d="M259 190Q270 203 280 183Q291 202 303 188m-29-12h13l-7 7Z" stroke-width="8"/>
+        <path d="m203 176-46-10m45 27-50 5m208-20 43-13m-39 29 24 5" stroke-width="9"/>
+      </g>
+      <path d="M203 156h12m127 0h12" stroke="#fb6975" stroke-width="10"/>
+    </g>
+    <path d="M414 197q-41-21-41 23 1 37 40 20m23 3h34m25 0h34" fill="none" stroke="#20243c" stroke-width="14"/>
+    <!-- Drawing palette -->
+    <g stroke="#20243c" stroke-width="6">
+      <circle cx="164" cy="301" r="19" fill="#20243c"/>
+      <circle cx="222" cy="301" r="19" fill="#fa4c62"/>
+      <circle cx="280" cy="301" r="19" fill="#ff9f33"/>
+      <circle cx="338" cy="301" r="19" fill="#ffe254"/>
+      <circle cx="396" cy="301" r="19" fill="#46d79a"/>
+      <circle cx="454" cy="301" r="19" fill="#42b5f4"/>
+      <circle cx="512" cy="301" r="19" fill="#b170ed"/>
+    </g>
   </g>
-  <g transform="translate(296 165) rotate(36)" stroke="#202339" stroke-width="6" stroke-linejoin="round">
-    <rect x="-18" y="-116" width="36" height="146" rx="10" fill="#f67693"/>
-    <path d="M-18-80h36V28L0 68-18 28Z" fill="#fbe0b9"/>
-    <path d="M-18-80h36V28L8 21l-9 8-8-8-9 7Z" fill="#42cab1"/>
-    <path d="M-18-88h36v14h-36Z" fill="#fff"/>
-    <path d="M-6-69V15" stroke="#fff" stroke-width="4"/>
-    <path d="M-7 51H7L0 68Z" fill="#202339"/>
+  <!-- The pencil meets the last whisker -->
+  <g transform="translate(362 157) rotate(-22) scale(.9)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-10 13 76-29H264Q288-29 288-7v38q0 21-25 21H76Z" fill="#402243" opacity=".25"/>
+    <path fill="#ffe2b4" d="M0 0 81-43v86Z"/>
+    <path fill="#ff705c" d="M217-43h47q22 0 22 21v44q0 21-22 21h-47Z"/>
+    <path fill="#ffbe2f" d="M81-43h138v86H81L67 23l13-23-13-22Z"/>
+    <path fill="#ffe662" d="M81-43h138v21H67Z"/>
+    <path fill="#f07a21" d="M67 23h152v20H81Z"/>
+    <path fill="#33cdb3" stroke="#1a2543" stroke-width="8" d="M192-43h33v86h-33Z"/>
+    <path d="M195-30h26m22 2h18" stroke="#fff" stroke-width="9"/>
+    <path d="m0 0 36-19v38Z" fill="#1a2543"/>
+    <path fill="none" stroke="#1a2543" stroke-width="9" d="M0 0 81-43h183q22 0 22 21v44q0 21-22 21H81ZM81-43 67-22 80 0 67 23l14 20"/>
   </g>
-  <path d="M346 39Q353 3 379 20Q398 37 367 49L365 57M361 75v1" stroke="#202339" stroke-width="11" stroke-linecap="round"/>
+  <path d="m598 225 10 25 24 9-24 10-10 25-10-25-26-10 26-9Z" fill="#fffdec"/>
 </svg>

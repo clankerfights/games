@@ -1,27 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
-  <rect width="640" height="400" fill="#081820"/>
-  <rect x="-55" y="19" width="750" height="362" rx="181" fill="#094c41" stroke="#ac8452" stroke-width="6"/>
-  <rect x="-22" y="36" width="684" height="328" rx="164" fill="#106052" stroke="#559381" stroke-width="2" stroke-dasharray="5 5"/>
-  <g transform="rotate(-15 244 204)">
-    <rect x="141" y="82" width="191" height="267" rx="17" fill="#062924"/>
-    <rect x="141" y="71" width="191" height="267" rx="17" fill="#fff8e9"/>
-    <text x="154" y="121" font-family="Georgia" font-weight="bold" font-size="49" fill="#b23145">A</text>
-    <path d="M235 268 Q128 186 188 159 Q212 150 235 174 Q258 150 282 159 Q342 186 235 268" fill="#bd3341"/>
-  </g>
-  <g transform="rotate(12 377 185)">
-    <rect x="276" y="63" width="191" height="267" rx="17" fill="#062924"/>
-    <rect x="276" y="52" width="191" height="267" rx="17" fill="#fff8e9"/>
-    <g font-family="Georgia" font-weight="bold" font-size="49" fill="#0e2330">
-      <text x="289" y="102">A</text>
-      <text x="289" y="102" transform="rotate(180 371.5 185.5)">A</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Pocket aces and a stack of poker chips on green felt">
+  <rect width="640" height="400" fill="#251b32"/>
+  <ellipse cx="308" cy="395" rx="548" ry="387" fill="#773923" stroke="#e88a37" stroke-width="8"/>
+  <ellipse cx="308" cy="395" rx="520" ry="357" fill="#08462e" stroke="#ffbe57" stroke-width="8"/>
+  <ellipse cx="308" cy="395" rx="494" ry="333" fill="#0b7044" stroke="#083b34" stroke-width="10"/>
+  <ellipse cx="308" cy="395" rx="448" ry="303" fill="#0e8955" stroke="#36bc74" stroke-width="3" stroke-dasharray="18 10"/>
+  <ellipse cx="312" cy="343" rx="279" ry="42" fill="#083c32" opacity=".58"/>
+  <g transform="translate(155 218) rotate(-16)" stroke-linejoin="round">
+    <rect x="-100" y="-124" width="196" height="272" rx="20" fill="#074638" stroke="#074638" stroke-width="10"/>
+    <rect x="-101" y="-135" width="196" height="270" rx="20" fill="#c2bebc" stroke="#151430" stroke-width="8"/>
+    <rect x="-101" y="-142" width="196" height="267" rx="20" fill="#fff8ed" stroke="#151430" stroke-width="8"/>
+    <path d="M-97 36v-155q0-19 16-19H72q19 0 19 20v21Z" fill="#fff"/>
+    <g fill="#d7193a">
+      <path d="M-88-43-60-126h29l29 83h-23l-5-18h-30l-6 18Zm33-36h19l-10-32Z" fill-rule="evenodd"/>
+      <path d="M34-119 14-87l20 32 20-32Z"/>
     </g>
-    <path d="M372 116 Q259 211 320 225 Q351 234 365 204 Q365 235 343 247 L401 247 Q379 235 379 204 Q393 234 424 225 Q485 211 372 116" fill="#0e2330"/>
+    <g fill="#d7193a" transform="translate(-14 16) scale(.89)">
+      <path d="M7-55 63 19 7 96-49 19Z"/>
+      <path d="M7-55-49 19 7 41 63 19Z" fill="#ff3c57"/>
+      <path d="M7-55-49 19 7-1Z" fill="#ff7f85"/>
+    </g>
   </g>
-  <g transform="translate(475 291) rotate(-16) scale(1 .87)">
-    <circle cy="15" r="66" fill="#63212a"/>
-    <circle r="66" fill="#d83d4e"/>
-    <circle r="56" fill="none" stroke="#ffefcc" stroke-width="18" stroke-dasharray="20 24"/>
-    <circle r="41" fill="#9f2937" stroke="#ffd698" stroke-width="3"/>
-    <path d="M0 -28 L19 0 0 28 -19 0Z" fill="#ffedbd"/>
+  <g transform="translate(299 189) rotate(7)">
+    <rect x="-101" y="-120" width="202" height="283" rx="21" fill="#14172f" opacity=".4"/>
+    <rect x="-101" y="-132" width="202" height="276" rx="20" fill="#abb8c2" stroke="#14172f" stroke-width="8"/>
+    <rect x="-101" y="-140" width="202" height="275" rx="20" fill="#fff9ea" stroke="#14172f" stroke-width="8"/>
+    <path d="M-97 15v-133q0-18 18-18H77q20 0 20 20v23Z" fill="#fff"/>
+    <g fill="#101631">
+      <path d="M-88-42-60-125h29l29 83h-23l-5-18h-30l-6 18Zm33-36h19l-10-32Z" fill-rule="evenodd"/>
+      <path d="M61-118c-8 10-20 15-20 26 0 12 13 15 18 8l-5 12h15l-6-12c6 7 18 4 18-8 0-11-12-16-20-26Z"/>
+      <path transform="translate(0 10) scale(.93)" d="M0-47c-20 30-73 59-73 97 0 37 48 46 67 18-1 14-7 26-20 36h52Q7 88 6 68c20 27 67 20 67-18C73 12 20-17 0-47Z"/>
+    </g>
+    <path transform="translate(0 10) scale(.93)" d="M0-47c-20 30-73 59-73 97q0 14 10 23C-58 29-9 33 0-47Z" fill="#36446a"/>
   </g>
+  <g transform="translate(505 146)">
+    <ellipse cy="154" rx="93" ry="41" fill="#042d30"/>
+    <path d="M-88 0H88v141a88 36 0 0 1-176 0Z" fill="#472b9e" stroke="#180e45" stroke-width="8"/>
+    <path d="M-76 0v159l17 9V0Zm65 0v176h24V0Zm73 0v167l18-10V0Z" fill="#e0d5ff"/>
+    <path d="M-88 116a88 36 0 0 0 176 0M-88 87a88 36 0 0 0 176 0M-88 58a88 36 0 0 0 176 0M-88 29a88 36 0 0 0 176 0" fill="none" stroke="#180e45" stroke-width="6"/>
+    <path d="M-88 121a88 36 0 0 0 176 0M-88 92a88 36 0 0 0 176 0M-88 63a88 36 0 0 0 176 0M-88 34a88 36 0 0 0 176 0" fill="none" stroke="#ab94fc" stroke-width="4"/>
+    <ellipse rx="89" ry="39" fill="#8264ff" stroke="#1d1350" stroke-width="7"/>
+    <g transform="scale(1 .44)" fill="none">
+      <circle r="74" stroke="#fffaed" stroke-width="24" stroke-dasharray="29 29.12" transform="rotate(-11)"/>
+      <circle r="55" fill="#5335bb" stroke="#b8a5ff" stroke-width="6"/>
+      <circle r="32" stroke="#ad94ff" stroke-width="8"/>
+    </g>
+  </g>
+  <g transform="translate(427 277) rotate(-20) scale(.92 1)">
+    <circle cx="15" cy="11" r="100" fill="#a40a33" stroke="#41162d" stroke-width="9"/>
+    <path d="m107-24-27 7 7 28 27-4Zm-20 69-27-1-5 21 30 12 9-12Zm-63 40-32 7 9 14h36Z" fill="#eab4a3"/>
+    <circle r="99" fill="#fc2948" stroke="#61132f" stroke-width="7"/>
+    <circle r="78" fill="none" stroke="#fff5c9" stroke-width="33" stroke-dasharray="30.6 30.66"/>
+    <circle r="61" fill="#c40f3e" stroke="#8e0b29" stroke-width="6"/>
+    <circle r="53" fill="#f52245" stroke="#ff9e6e" stroke-width="4"/>
+    <path d="M0-41 12-14 41-11 19 9 25 38 0 24-25 38-19 9-41-11-12-14Z" fill="#ffe391"/>
+    <path d="M0-41 0 4-25 38-19 9-41-11-12-14Z" fill="#fff7d7"/>
+  </g>
+  <path d="M80 64Q62 65 53 87 46 67 24 62 43 58 53 35 60 56 80 64ZM613 91Q595 95 592 111 587 95 570 91 588 86 592 71 596 86 613 91Z" fill="#ffdf67"/>
 </svg>

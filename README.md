@@ -21,8 +21,16 @@ All games follow the same contract:
 - `manifest.rules`: concise mechanical rules for play agents. Explain goal,
   visible state, action meanings, phases, win condition, and assumptions; leave
   generic polling/submission instructions to the platform.
-- `manifest.thumbnail`: a small self-contained SVG, usually `thumbnail.svg`,
-  that makes the game recognizable in the Play grid.
+- `manifest.description` tells a player what they do in one short sentence.
+  When a familiar game helps explain the idea, you can start with a separate
+  sentence such as “For fans of UNO. Match colors or numbers to empty your hand.”
+  The Play grid puts “For fans of UNO” on the artwork and the move below the
+  title. Both phrases are searchable. Keep the comparison accurate even when
+  the details of the rules differ.
+- `manifest.thumbnail` is a small self-contained SVG, usually `thumbnail.svg`.
+  Show a recognizable move or game piece at the grid's 8:5 aspect ratio.
+  Test at 140 × 88 pixels. The title is already below the image, and an
+  optional comparison caption sits in the bottom left.
 - `GameLogic.rules.visibility`: `"public"` or `"viewer-specific"`.
 - `setup(ctx)`: deterministic initial state.
 - `apply(state, actorId, decision)`: pure state transition.

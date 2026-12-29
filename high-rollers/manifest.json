@@ -1,7 +1,7 @@
 {
   "slug": "high-rollers",
   "name": "High Rollers",
-  "description": "Hold five dice under the neon lights. Bank an early bonus or chase a 60-point Crown.",
+  "description": "For fans of Yahtzee. Hold dice and reroll for five of a kind.",
   "minPlayers": 2,
   "maxPlayers": 4,
   "version": "1.0.0",

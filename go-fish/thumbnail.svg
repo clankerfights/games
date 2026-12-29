@@ -1,38 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="#075c82">
-  <path d="M0 0h480v300H0z"/>
-  <path fill="#099fb1" d="M0 0h480v121Q391 81 202 171T0 204Z"/>
-  <path fill="#36d8ce" d="M0 0h480v15Q344 83 212 64T0 116Z"/>
-  <path fill="#e0fff9" opacity=".22" d="M221 0 40 272 297 0m8 0L168 300 349 0m4 0-33 155L373 0"/>
-  <path fill="#06385f" d="M0 184q50 6 75 42t128 25Q422 165 480 191v109H0"/>
-  <g stroke="#ff7271" stroke-width="10" stroke-linecap="round" fill="none">
-    <path d="M440 300q5-59-14-98m18 51q29-16 23-43m-29 57q-26-8-35-39m32-3q13-5 12-33"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <title>A fish asking for sevens to complete a set of four cards</title>
+  <path fill="#085fa0" d="M0 0h640v400H0z"/>
+  <path fill="#0290be" d="M0 0h640v216Q432 151 201 271T0 327z"/>
+  <path fill="#13bfc9" d="M0 0h640v64Q508 107 329 80T0 178z"/>
+  <path fill="#51edda" d="M0 0h640q-42 72-341 43Q92 23 0 74z"/>
+  <path fill="#a6ffed" fill-opacity=".24" d="M145 0h82L0 269v-84zm107 0h34L0 367zM469 0h84L302 319zM574 0h28L396 264z"/>
+  <path fill="#063b76" d="M0 371q112-75 260-26 238 72 380-38v93H0Z"/>
+  <path fill="#052951" d="M0 344q56-2 85 56H0zm640-32q-32 12-41 62-57-18-72 26h113z"/>
+  <g fill="#2cddb9">
+    <path d="M0 257q46 33 50 107 12-44 41-61-17 39-7 97H29Q37 340 0 311zm640 49q-39 10-59 61-6-26-25-39l-4 72h40q10-38 48-49z"/>
   </g>
-  <g stroke="#f8ffef" stroke-width="4" fill="#86ffea" fill-opacity=".28">
-    <circle cx="34" cy="76" r="14"/><circle cx="57" cy="40" r="7"/>
-    <circle cx="380" cy="52" r="10"/><circle cx="403" cy="26" r="6"/>
-    <circle cx="31" cy="187" r="6"/><circle cx="22" cy="218" r="10"/>
+  <g fill="#97fbe5" fill-opacity=".23" stroke="#b9fff9" stroke-width="5">
+    <circle cx="59" cy="65" r="22"/>
+    <circle cx="88" cy="30" r="8"/>
+    <circle cx="579" cy="123" r="12"/>
+    <circle cx="603" cy="76" r="23"/>
+    <circle cx="32" cy="224" r="10"/>
   </g>
-  <g fill="#fff9e6" stroke="#042f51" stroke-width="6" font-family="Arial Black, sans-serif" font-size="48" font-weight="900">
-    <g transform="translate(27 107) rotate(-16)">
-      <rect width="119" height="172" rx="14"/>
-      <text stroke="none" x="8" y="48" fill="#ef4356">A</text>
-      <path fill="#ef4356" stroke="none" d="M59 84c-42-44-68 10 0 46 68-36 42-90 0-46"/>
+  <!-- Three sevens of different suits -->
+  <g stroke="#092641" stroke-width="8" stroke-linejoin="round">
+    <g transform="translate(21 149) rotate(-16)">
+      <rect y="7" width="137" height="213" rx="20" fill="#6ca8cd"/>
+      <rect width="137" height="210" rx="19" fill="#fff9ea"/>
+      <path fill="#ec304b" stroke="none" d="M13 23h63v17L48 95H25l29-55H13zM37 123C9 95-7 136 37 162c44-26 28-67 0-39"/>
     </g>
-    <g transform="translate(111 36) rotate(9)">
-      <rect width="119" height="172" rx="14"/>
-      <text stroke="none" x="8" y="48" fill="#042f51">A</text>
-      <path fill="#042f51" stroke="none" d="M60 46C-2 98 25 126 58 106l-8 22h21l-8-22c33 20 60-8-3-60"/>
+    <g transform="translate(111 89) rotate(-4)">
+      <rect y="9" width="137" height="213" rx="20" fill="#6ca8cd"/>
+      <rect width="137" height="210" rx="19" fill="#fff9ea"/>
+      <path fill="#122949" stroke="none" d="M13 23h63v17L48 95H25l29-55H13zM38 110C-16 151 21 168 35 148l-7 18h20l-7-18c14 20 51 3-3-38"/>
+    </g>
+    <g transform="translate(206 116) rotate(13)">
+      <rect y="9" width="144" height="213" rx="20" fill="#6ca8cd"/>
+      <rect width="144" height="210" rx="19" fill="#fffdf4"/>
+      <path fill="#f33152" stroke="none" d="M18 22h66v18L54 98H31l30-58H18zM83 100l35 46-35 46-36-46z"/>
     </g>
   </g>
-  <g stroke="#062f4e" stroke-width="7" stroke-linejoin="round">
-    <path fill="#ff6a37" d="M273 104Q319 44 367 99l-14 40 26 77q-47 61-88 16zM388 161q21-59 60-61-24 49-1 99-36 4-59-38Z"/>
-    <path fill="#ffad1f" d="M415 159c-58-99-181-85-202-2-12 65 126 124 202 2Z"/>
-    <path d="M279 96q30 49 4 135l38 6q34-68-2-147zM365 108q12 54-12 119l28-19q19-41 5-83Z" fill="#fff8e5" stroke-width="5"/>
-    <path fill="#ff7733" d="M296 176q64-41 57 9-10 30-57-9Z"/>
-    <circle cx="255" cy="147" r="26" fill="#fff9ec"/>
-    <circle cx="249" cy="146" r="12" fill="#062f4e" stroke="none"/>
-    <circle cx="254" cy="139" r="5" fill="white" stroke="none"/>
-    <path fill="none" stroke-linecap="round" d="M217 180q24 24 43 1"/>
+  <!-- A question above the fish -->
+  <path fill="#f7ffff" stroke="#082944" stroke-width="9" stroke-linejoin="round" d="M372 146c-108-15-98-125 13-125 99 0 115 99 29 122l-39 22z"/>
+  <path fill="#102441" d="M324 53h62v15l-28 54h-21l29-52h-42zM395 69c0-26 45-26 47-2 1 21-21 20-21 33h-16c-2-17 20-24 18-33-1-6-10-5-12 4z"/>
+  <circle cx="413" cy="114" r="10" fill="#102441"/>
+  <!-- Orange fish -->
+  <g transform="translate(7 0)" stroke="#092641" stroke-width="8" stroke-linejoin="round">
+    <path fill="#fa5840" d="M433 202q24-72 94-53l-22 52m-73 108q48 65 90 11l-28-32m27-46q46-66 94-62-24 47-10 70l16 62q-60-2-100-70Z"/>
+    <path fill="#ff9325" d="M429 166q72-5 124 83-62 98-157 73-74-18-78-63-5-81 111-93Z"/>
+    <path fill="#ffce44" stroke="none" d="M327 238q19-62 103-67 52-3 93 48-101-42-196 19Z"/>
+    <path fill="#f05b30" stroke="none" d="M331 282q125 53 215-31-70 99-171 58-31-11-44-27Z"/>
+    <path fill="#fff1a2" stroke="none" d="M333 281q52 20 104 12-31 26-55 17-34-13-49-29Z"/>
+    <path fill="#fff9cc" stroke-width="6" d="M423 167q35 32-6 159l29-1q49-90 13-155zm72 21q31 43-1 119l26-20q16-45 1-72z"/>
+    <path fill="#ff6c31" d="M425 267q68-56 67-6-5 43-67 6Z"/>
+    <path fill="#fffef2" d="M349 220a35 35 0 1 1 70 0 35 35 0 1 1-70 0"/>
+    <circle cx="377" cy="216" r="21" stroke="none" fill="#092641"/>
+    <circle cx="383" cy="208" r="8" stroke="none" fill="white"/>
+    <path d="M323 264q27 35 57 1" fill="none" stroke-linecap="round"/>
   </g>
-  <path fill="#109c9c" d="M0 300v-69q27 0 35 56 17-61 56-62l-26 60q58-25 63 15zm480 0v-41q-24 0-28 28-20-26-40-18l20 31Z"/>
+  <path fill="#c4ffeb" d="m258 38 5 14 15 5-15 5-5 15-5-15-15-5 15-5zm61 284 6 20 19 6-19 6-6 19-6-19-19-6 19-6z"/>
 </svg>

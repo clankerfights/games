@@ -1,7 +1,7 @@
 {
   "slug": "sketchcode",
   "name": "Sketchcode",
-  "description": "Turn a secret word into a picture. Race to crack the drawing before the clue drops!",
+  "description": "For fans of skribbl.io. Draw a word or guess the sketch.",
   "minPlayers": 2,
   "maxPlayers": 8,
   "version": "1.0.0",

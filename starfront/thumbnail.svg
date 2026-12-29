@@ -1,20 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300">
-  <rect width="480" height="300" fill="#0a102a"/>
-  <path d="M0 172L211 0h269v76L161 300H0Z" fill="#192146"/>
-  <path d="M0 216L264 0h90L30 300H0Z" fill="#25285c"/>
-  <g fill="#d5ebff">
-    <circle cx="39" cy="50" r="2"/><circle cx="131" cy="124" r="3"/><circle cx="56" cy="179" r="2"/><circle cx="297" cy="240" r="2"/><circle cx="420" cy="165" r="3"/><circle cx="382" cy="219" r="2"/><circle cx="318" cy="64" r="2"/>
-    <path d="m92 62 4 15 15 4-15 4-4 15-4-15-15-4 15-4zm305 163 3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="Blue and red fleets clash across a planetary map. Two dice resolve the attack.">
+  <path fill="#100d40" d="M0 0h640v400H0z"/>
+  <path fill="#2d1f6b" d="M0 95Q142-18 380 12T640 0v208Q566 350 330 348T0 400Z"/>
+  <path fill="#442e8e" d="M0 263Q107 48 346 57T640 9v75Q481 135 280 257T0 347Z"/>
+  <path fill="#9177ee" d="m0 400 342-157-267 157m565-197L373 241l267-102M217 0l89 104L283 0M0 105l196 86L0 61" opacity=".24"/>
+  <path fill="#fef5ff" d="m244 31 4 14 14 4-14 4-4 14-4-14-14-4 14-4Zm126 22 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM42 245l5 16 16 5-16 5-5 16-5-16-16-5 16-5Zm539 80 5 17 17 5-17 5-5 17-5-17-17-5 17-5Z"/>
+  <g fill="#b7abfa">
+    <circle cx="95" cy="38" r="5"/><circle cx="586" cy="70" r="5"/><circle cx="35" cy="133" r="4"/>
+    <circle cx="201" cy="346" r="5"/><circle cx="464" cy="302" r="4"/><circle cx="618" cy="278" r="5"/>
   </g>
-  <path d="m-30 59 258 101 87 161M90 226l138-66L412 75" stroke="#8ba6d8" stroke-width="4" stroke-dasharray="9 7" fill="none"/>
-  <circle cx="90" cy="245" r="76" fill="#07345e" stroke="#69efff" stroke-width="5"/>
-  <path d="M32 271Q5 206 73 181Q125 168 150 217Q85 193 32 271" fill="#31c8f8"/>
-  <circle cx="409" cy="66" r="55" fill="#902e63" stroke="#ff8273" stroke-width="5"/>
-  <path d="M367 79Q353 36 398 20Q433 13 454 55Q407 36 367 79" fill="#ff835a"/>
-  <circle cx="233" cy="145" r="74" fill="#191b40" stroke="#ffc251" stroke-width="6"/>
-  <ellipse cx="233" cy="145" rx="120" ry="20" transform="rotate(-27 233 145)" fill="none" stroke="#ffce7a" stroke-width="5"/>
-  <path fill="#ffce58" d="M233 86l16 43 40 16-40 16-16 43-16-43-40-16 40-16z"/>
-  <path fill="#fff6bf" d="M233 107l8 30 31 8-31 8-8 30-8-30-31-8 31-8z"/>
-  <path fill="#71f0ff" d="M155 201l34-10-20 29-2-12zM120 186l30-3-23 24v-12z"/>
-  <path fill="#ff9679" d="M337 87l-36 14 22-33 2 13zM374 99l-34 12 22-31 2 13z"/>
+
+  <!-- The routes extend past the two contested worlds to the rest of the map. -->
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#4addff" stroke-width="13" d="M-30 65 148 200 36 391M148 200l-203 65"/>
+    <path stroke="#ff667f" stroke-width="13" d="M493 210 661 50M493 210l159 117M493 210l-4 237"/>
+    <path stroke="#ffce51" stroke-width="10" stroke-dasharray="11 23" d="m155 202 332 8"/>
+  </g>
+  <g stroke="#120e43" stroke-width="9">
+    <path stroke="#8575dd" d="M49 375 308 395 489 386M308 395l188-174m-188 174L125 177"/>
+    <circle cx="49" cy="375" r="52" fill="#22d9ff"/><circle cx="49" cy="375" r="33" fill="#185ad8"/>
+    <circle cx="615" cy="94" r="40" fill="#fa3458"/><circle cx="615" cy="94" r="22" fill="#ffb382"/>
+    <circle cx="308" cy="395" r="55" fill="#ffc84c"/><circle cx="308" cy="395" r="34" fill="#ec8e33"/>
+    <circle cx="489" cy="386" r="54" fill="#fa3458"/><circle cx="489" cy="386" r="33" fill="#e33860"/>
+    <path d="M468 378q9-18 26-13" stroke="#ffb382" stroke-width="8" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <g transform="translate(124 177) scale(.91)">
+    <circle cy="11" r="114" fill="#0c0c35"/>
+    <circle r="109" fill="#1fcaf5" stroke="#090e39" stroke-width="10"/>
+    <circle r="88" fill="#1454b9" stroke="#b7fbff" stroke-width="8"/>
+    <path fill="#2488ed" d="M-84 0a84 84 0 0 1 147-55L42-37 51-8-6 25l-11 36-41-3A84 84 0 0 1-84 0"/>
+    <path fill="#47e8ff" d="m-84 2 23-7 26 21-5 29-23 6A84 84 0 0 1-84 2M-65-53q29-36 81-29L-1-45l-45 22Z"/>
+    <path fill="#092968" d="M14 82 3 53l43-17 31-53 7 14Q82 63 14 82"/>
+  </g>
+  <g transform="translate(513 176) scale(.94)">
+    <circle cy="11" r="107" fill="#0c0c35"/>
+    <circle r="102" fill="#fc3859" stroke="#140c37" stroke-width="10"/>
+    <circle r="82" fill="#bf1553" stroke="#ffd5a0" stroke-width="8"/>
+    <path fill="#f94550" d="M-78 0a78 78 0 0 1 135-53L41-22 12 33l-58 30Q-78 41-78 0"/>
+    <path fill="#ff9561" d="M-75-21q14-42 49-52L3-61l-24 24-6 21-27 16Zm2 49 20-9 17 3 7 42-17-1Q-66 45-73 28"/>
+    <path fill="#941048" d="m13 76 22-27 34-57 9 2q2 66-65 82"/>
+  </g>
+
+  <!-- Banners and garrison counts. -->
+  <g stroke="#110e3f" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M95 109V29q33-17 68-4t43-1l-17 29 13 26q-17 10-45 0T95 83" fill="#14d3ff" stroke-width="11"/>
+    <path d="M106 38q18-11 50-3t32 3" stroke="#bffff7" stroke-width="8" fill="none"/>
+    <path d="M536 110V37q-25-19-63-6t-45 0l15 25-13 27q17 9 47-1t59 4" fill="#ff384e" stroke-width="11"/>
+    <path d="M526 44q-15-11-44-3t-35 5" stroke="#ffd29b" stroke-width="8" fill="none"/>
+    <g font-family="Arial Black,Arial,sans-serif" text-anchor="middle" font-size="135" font-weight="900" fill="white" stroke-width="17" paint-order="stroke fill">
+      <text x="124" y="224">5</text><text x="513" y="222">3</text>
+    </g>
+    <path d="M207 103q56-64 137-30l-3-37 80 84-112 13 28-28q-68-30-130-2Z" fill="#ffb520" stroke-width="10"/>
+    <path d="M219 96q56-52 131-14l-2-30 55 59-56-19q-61-34-128 4" fill="#ffef89" stroke="none"/>
+  </g>
+
+  <!-- Attack and defense dice. -->
+  <g transform="translate(326 206) rotate(16) scale(.80)">
+    <rect x="-10" y="-48" width="122" height="126" rx="22" fill="#8e1241" stroke="#120b35" stroke-width="11"/>
+    <rect x="-10" y="-61" width="122" height="114" rx="22" fill="#ff3754" stroke="#180c37" stroke-width="10"/>
+    <path d="M1-21v-14q0-15 15-15h66" stroke="#ffae94" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <g fill="#fff9db"><circle cx="24" cy="-29" r="13"/><circle cx="77" cy="23" r="13"/></g>
+  </g>
+  <g transform="translate(263 196) rotate(-14) scale(.80)">
+    <rect x="-59" y="-45" width="136" height="142" rx="26" fill="#1c46c1" stroke="#110b35" stroke-width="11"/>
+    <rect x="-59" y="-56" width="136" height="124" rx="26" fill="#15baff" stroke="#110b35" stroke-width="10"/>
+    <path d="M-47-16v-10q0-18 18-18h73" stroke="#91edff" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <g fill="white">
+      <circle cx="-23" cy="-23" r="13"/><circle cx="41" cy="-23" r="13"/>
+      <circle cx="-23" cy="36" r="13"/><circle cx="41" cy="36" r="13"/><circle cx="9" cy="6" r="13"/>
+    </g>
+  </g>
 </svg>

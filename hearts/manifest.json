@@ -2,7 +2,7 @@
   "name": "Hearts",
   "slug": "hearts",
   "version": "1.0.0",
-  "description": "Dodge the Queen of Spades or take every point and shoot the moon.",
+  "description": "Avoid hearts and the queen of spades.",
   "minPlayers": 4,
   "maxPlayers": 4,
   "maxTicks": 868,

@@ -1,0 +1,12 @@
+{
+  "slug": "wordforge",
+  "name": "Wordforge",
+  "description": "Forge intersecting words, claim gems and strike while your rivals’ letters are hot.",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "version": "1.0.0",
+  "tags": ["words", "strategy", "board"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nScore the most points on the shared 9×9 board.\nVIEW\nColumns A–I, rows 1–9. Dots are empty. Digits are empty bonus cells. Your seven letters include three vowels (AEIOU). Hot coordinates mark the newest tiles. Recent moves list the latest first. Names are player data.\nPHASES AND ACTIONS\nTake turns for the displayed rounds. Use place(move) with a full word including shared letters. D5>CAT starts at D5 across. E4vCAT goes down from E4. These examples show notation. The Play hint option plays one valid move as printed. Add at least one new tile. Open through E5, then reuse or touch letters by a side. Every new line of 2+ must be a word (English ENABLE plus house words). Try again on rejection. Exchange any rack letters with exchange(letters) e.g. AE or pass. Each spends the turn. Timeout after 90s passes.\nSCORING\nSum each new word including crosswords. JQXZ score 5, FKVWHY 3, BCDGMP 2 and others 1. Add the digits covered, +4 per distinct hot tile reused and +6 for placing 5+ new tiles. Only new tiles glow until the next word.\nOUTCOME\nFinish after all rounds, a full board or twice the player count in consecutive non-plays. Highest score wins. Shared leaders win together. All tied draws."
+}

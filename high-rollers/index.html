@@ -1,0 +1,392 @@
+<main id="game"></main>
+<style>
+  :root{--bg:#100b23;--ink:#1f1334;--gold:#ffda5a;--mint:#6bffda;--base:#ed812d;--pop:var(--gold)}
+  body{font-family:"Segoe UI",system-ui,sans-serif;background:radial-gradient(ellipse at 30% 50%,#41215a,#100b23 78%)}
+  #game{display:grid;place-items:center;padding:clamp(8px,2vmin,22px)}
+  .club{width:min(100%,1400px);height:min(100%,870px);min-height:508px;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(368px,1fr);border-radius:26px;overflow:hidden;box-shadow:0 15px 40px #04020d91,0 0 0 1px #a68cff4a;background:#201636}
+  .table{min-width:0;position:relative;display:flex;flex-direction:column;text-align:center;isolation:isolate;overflow:hidden;background:linear-gradient(#100c32 0%,#532088 21%,#fe5c80 41%,#ffbd65 49%,#26103b 49%);container-type:inline-size}
+  .scenery{position:absolute;top:0;height:52%;left:0;width:100%;z-index:-2}
+  .felt{position:absolute;z-index:-1;inset:41% -16% -6%;border-radius:56% 56% 0 0 / 21% 21% 0 0;background:radial-gradient(ellipse at top,#116865 0%,#093d48 52%,#071e37 100%);border:3px solid #f4b156;box-shadow:0 -4px 0 #652049,0 -7px 0 #fa5293,0 -11px 0 #251433,inset 0 5px 10px #041c32,inset 0 0 0 14px #11153166,inset 0 0 0 16px #ffda5847}
+  .felt::after{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,#fff1 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,#0002 0 1px,transparent 1px 4px);opacity:.35}
+  .sign{height:41%;position:relative;display:grid;place-items:center;padding-top:2%;flex:none}
+  .sign svg{height:89%;width:96%;position:absolute;filter:drop-shadow(0 7px 0 #1b0c39aa) drop-shadow(0 0 10px #ef40985e)}
+  .sign .round,.help{position:absolute;top:15px;z-index:1}
+  .round{left:16px;display:flex;align-items:center;gap:8px;background:#1a1036df;border:1px solid #9c7cca76;border-radius:20px;padding:8px 14px;font-weight:850;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#e3d9ff}
+  .round b{color:#fff;font-size:14px;letter-spacing:.5px}
+  .help{right:16px;background:#1a1036df;border:1px solid #9c7cca88}
+  .controls{height:59%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:3.5% 3.6% 2%}
+  .prompt{font-size:clamp(15px,2.9cqw,24px);letter-spacing:-.4px;max-width:100%;color:white;font-weight:900}
+  .prompt em{font-style:normal;color:var(--gold);margin-right:.35em}
+  .rack{display:flex;gap:3.3%;width:100%;max-width:67vh;align-items:center;justify-content:center;margin-top:1.5%}
+  .slot{width:17%;display:grid;justify-items:center;gap:clamp(10px,2.3cqw,19px);position:relative;border-radius:16% / 12%;perspective:600px}
+  .cube{width:100%;aspect-ratio:1;position:relative;transform-style:preserve-3d;container-type:inline-size;transition:translate .14s}
+  .pipface{position:absolute;inset:0;backface-visibility:hidden;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%;place-items:center;background:linear-gradient(140deg,#fff 15%,#fffae6 62%,#f7dfcf);border-radius:20%;box-shadow:inset 1px 3px 0 white,inset 0 -3px 1px #c694712f,0 .065em 0 #c5a4a4,0 .12em 0 #886981,0 .17em .12em #050a1b8c;font-size:100cqw;transform:var(--turn) translateZ(49cqw)}
+  .pipface i{display:block;width:81%;height:81%;border-radius:50%;background:linear-gradient(#130a29,#332044);box-shadow:inset 0 .025em .025em #070821,0 .015em 0 #fffc}
+  .pipface.solo i{width:112%;height:112%;background:#ef265b;box-shadow:inset 0 .03em .03em #ac123e,0 .02em 0 white}
+  .slot strong{font-size:clamp(10px,1.7cqw,14px);font-weight:900;line-height:1.5;color:#ddeef3;letter-spacing:.7px;border-radius:5px;padding:1px 2px;white-space:nowrap}
+  .slot[aria-pressed="true"] .cube{translate:0 -6%}
+  .slot[aria-pressed="true"] .pipface{background:linear-gradient(140deg,#fff0a7,#ffcf36 70%,#faa62a);box-shadow:inset 0 2px 0 #fff7b5,0 .065em 0 #e69527,0 .12em 0 #a34a1b,0 .12em .24em #ffcc4877}
+  .slot[aria-pressed="true"] strong{background:var(--gold);color:#271236}
+  button.slot:hover .cube{translate:0 -5%}
+  .rollbar{display:flex;justify-content:center;align-items:center;gap:15px;max-width:100%}
+  .roll.btn{font-size:clamp(18px,3.5cqw,28px);padding:8px clamp(20px,5cqw,40px);min-height:clamp(46px,7.5vh,62px);box-shadow:inset 0 3px #ffef9c,0 5px var(--base),0 10px #061d2ca3;gap:12px;letter-spacing:-.025em}
+  .roll svg{height:1.05em;width:1.05em}
+  .rolls{color:#ccfff4;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}
+  .rolls div{display:flex;gap:5px;justify-content:center;margin-bottom:5px}
+  .rolls i{width:24px;height:6px;background:#0a2336;border-radius:4px}
+  .rolls i.lit{background:var(--mint);box-shadow:0 0 7px #50ffcb60}
+  .receipt{max-width:100%;color:#c8e3e5;font-size:clamp(12px,2.1cqw,16px);line-height:1.4;font-weight:600;margin-top:6px}
+  .receipt b{color:var(--gold)}
+  .final{font-size:clamp(17px,3.3cqw,23px);color:var(--gold);max-width:100%}
+  .sheet{display:flex;flex-direction:column;min-width:0;background:linear-gradient(170deg,#322157,#17112f 75%);padding:clamp(11px,1.6vw,26px);gap:clamp(4px,.75vh,10px);border-left:1px solid #e5bcff29;container-type:inline-size}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h1{font-size:clamp(20px,5.7cqw,34px);font-weight:950;margin:0;text-transform:uppercase;letter-spacing:-.04em;font-style:italic;color:#ffefd1}
+  .bonus{font-size:clamp(11px,2.75cqw,15px);color:var(--gold);border-radius:7px;padding:6px 10px;background:#ffcd4617;border:1px solid #ffda5842;letter-spacing:.1px;white-space:nowrap}
+  .line{display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--seats),minmax(0,var(--col)));align-items:center;gap:4px;width:100%;padding:0 clamp(5px,1.75cqw,12px)}
+  .titles{padding-block:3px}
+  .caption{font-size:clamp(12px,3cqw,16px);color:#d2c6eb;line-height:1.25}
+  .seat{text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;color:#d2c6eb}
+  .seat.on{color:var(--mint)}
+  .seat b{font-size:clamp(11px,2.9cqw,16px);width:100%}
+  .seat strong{font-weight:900;font-size:clamp(19px,min(5.9cqw,3.7vh),33px);letter-spacing:-.04em}
+  .score{border:1px solid #ae98e625;background:#a993e30d;border-radius:12px;flex:1;min-height:38px}
+  button.score{background:#53407751;transition:background .12s,border .12s}
+  button.score.live{background:linear-gradient(100deg,#4769803d 35%,#36ebbc23);border-color:#76f3cc60}
+  button.score:hover{background:#71589c88;border-color:#dabffb}
+  button.score.live:hover{background:#396276;border-color:var(--mint)}
+  .rowname{display:flex;align-items:center;gap:clamp(5px,2cqw,15px);min-width:0;text-align:left}
+  .icon{width:clamp(22px,6.9cqw,44px);flex:none;filter:drop-shadow(0 2px 0 #120d30)}
+  .rowname b{font-size:clamp(14px,4.1cqw,22px);font-weight:800;letter-spacing:-.02em}
+  .rowname small{display:block;font-size:clamp(11px,2.8cqw,15px);font-weight:500;color:#d3c9e7;line-height:1.35}
+  .points{font-variant-numeric:tabular-nums;text-align:center;color:#e5dbff;font-size:clamp(14px,4cqw,21px);line-height:1.9;font-weight:850;border-radius:8px}
+  .blank{color:#8577a6}
+  .preview{background:#150f30a6;color:#b6a8d0}
+  .live .preview{color:var(--mint);background:#15353c}
+  button.live .preview{background:linear-gradient(#88ffe4,#36e6b0);color:#112937;box-shadow:inset 0 1px #dbffef,0 3px #148a80}
+  .scratch{background:#762b4e!important;border-color:#ff87a0!important}
+  .scratch .preview{background:#ff87a0;color:#261439}
+  .totalled{box-shadow:inset 0 0 0 1px #ffcd5a8c;background:#e4ae4817;color:var(--gold)}
+  #game[aria-busy=true] button:not(.help){cursor:wait;opacity:.8}
+  @media (max-width:955px) and (min-width:749px){
+    .club{grid-template-columns:1fr 1fr}
+    .rack{gap:3.6%}
+    .controls{padding-inline:2%}
+  }
+  @media (max-width:748px){
+    #game{padding:0}
+    .club{grid-template-columns:100%;grid-template-rows:41% 59%;max-width:600px;min-height:645px;border-radius:0}
+    .sign{height:36%}
+    .sign svg{height:94%}
+    .scenery{height:47%}
+    .table{background:linear-gradient(#100c32,#75259b 19%,#ff7780 41%,#361343 41%)}
+    .felt{top:35%}
+    .controls{height:64%;padding:2.5% 3% 1%}
+    .prompt{font-size:15px}
+    .rack{max-width:46vh;margin-top:1%}
+    .slot{gap:10px}
+    .slot strong{font-size:10px;line-height:1.3;letter-spacing:0}
+    .roll.btn{min-height:38px;padding:4px 20px;border-radius:12px}
+    .rolls{font-size:10px}
+    .receipt{font-size:11px}
+    .round{left:9px;top:10px;flex-direction:column;font-size:9px;gap:2px;border-radius:10px;padding:6px 8px}
+    .round b{font-size:12px}
+    .help{top:10px;right:9px}
+    .sheet{padding:8px 10px 10px;gap:4px;border:0}
+    .score{border-radius:9px}
+    .titles{padding-block:0}
+    .rowname b{font-size:clamp(14px,4cqw,17px)}
+    .rowname small{font-size:clamp(10px,2.9cqw,12px)}
+    .icon{width:clamp(21px,5.9cqw,30px)}
+    .seat strong{font-size:18px}
+    .seat b{font-size:11px}
+    .bonus{font-size:11px;padding:4px 7px}
+    h1{font-size:19px}
+    .points{font-size:15px}
+  }
+  @media(max-height:700px) and (max-width:748px){
+    .club{grid-template-rows:minmax(190px,1fr) max(374px,61%);min-height:564px}
+    .sign{height:29%}
+    .felt{top:29%}
+    .controls{height:71%;padding-top:1.8%}
+    .rack{max-width:43vh}
+    .receipt{margin-top:4px}
+    .sheet{gap:2px;padding-block:4px}
+    .score{min-height:36px}
+    .slot strong{font-size:9px}
+    .rack{max-width:max(244px,43vh)}
+    .controls{padding-bottom:0}
+    .slot{gap:7px}
+    .prompt{font-size:13px}
+    .roll.btn{min-height:36px;font-size:16px}
+    .receipt{font-size:10px}
+    .rowname b{font-size:13px}
+  }
+  @media(min-width:749px) and (max-height:555px){
+    #game{padding:0}
+    .club{min-height:386px;border-radius:0}
+    .sheet{padding:6px 10px;gap:3px}
+    .score{min-height:36px}
+    .titles{padding-block:0}
+    .seat strong{font-size:18px}
+    .seat b,.bonus{font-size:11px}
+    .bonus{padding:4px}
+    h1{font-size:19px}
+    .points,.rowname b{font-size:15px}
+    .rowname small{font-size:11px}
+    .icon{width:24px}
+    .controls{padding:2% 3% 1%}
+    .sign .round,.help{top:7px}
+    .round{left:9px;padding:5px 8px}
+    .roll.btn{min-height:40px;font-size:18px}
+    .prompt{font-size:14px}
+    .receipt{font-size:12px}
+    .slot{gap:8px}
+    .slot strong{font-size:9px}
+    .rack{max-width:max(260px,67vh)}
+  }
+  @media(max-width:748px) and (max-height:600px){
+    .sign{height:25%}
+    .felt{top:24%}
+    .controls{height:75%}
+    .rack{max-width:235px}
+  }
+  @container (max-width:340px){
+    .icon{display:none}
+    .caption{font-size:11px}
+    .line{gap:2px}
+  }
+</style>
+<script>
+(function () {
+  var esc = Arcade.escape;
+  var held = [], scratch = "", resetDraft, pending=false;
+  var icons = [
+    ["#8fb6ff","M5 6l11 9 11-9v7L16 22 5 13zm0 11 11 9 11-9v4L16 30 5 21z"],
+    ["#ff83b8","M5 26l11-9 11 9v-7L16 10 5 19zm0-11 11-9 11 9v-4L16 2 5 11z"],
+    ["#ffb956","M5 5h23v6Q18 17 17 29H8q2-11 11-17H5z"],
+    ["#bca2ff","M10 14a7 7 0 1 1 12 0 7 7 0 1 1-5 10l3 6h-8l3-6a7 7 0 1 1-5-10"],
+    ["#f56a92","M16 2 28 16 16 30 4 16zM16 8l-6 8 6 8z"],
+    ["#57d9ff","M3 16h7v13H3zm9-7h7v20h-7zm9-7h8v27h-8z"],
+    ["#65efc2","M4 5h10v22H4zm14 0h10v22H18zM7 9v4h4V9zm0 10v4h4v-4zm14-9v4h4v-4zm0 8v4h4v-4z"],
+    ["#ffd555","M2 7l8 7 6-11 6 11 8-7-4 16H6zm4 18h20v4H6z"]
+  ];
+  function emblem(i) {
+    return '<svg class="icon" aria-hidden="true" viewBox="0 0 32 32"><path fill-rule="evenodd" fill="'+icons[i][0]+'" d="'+icons[i][1]+'"/></svg>';
+  }
+  function skyline() {
+    var result = '<svg class="scenery" aria-hidden="true" viewBox="0 0 760 350" preserveAspectRatio="none">';
+    for (var j=0;j<74;j++) {
+      result += '<circle cx="'+(j*163%760)+'" cy="'+(j*j*13%225)+'" r="'+(j%3+.7)/1.8+'" fill="#ffebd4"/>';
+    }
+    result += '<path fill="#c34077" d="M0 236l92-70 51 49 42-22 151 76 185-90 118 43 94-67 27 18v177H0Z"/>';
+    for (var x=0;x<760;x+=37) {
+      var y = 129+(x*17%91)+Math.min(102,Math.min(760-x,x)*.44);
+      result += '<g transform="translate('+x+' '+y+')"><path d="M0 265V0h5v-8h8v-19h2v19h16v8h4v265" fill="#251443"/>';
+      for(var k=0;k<19;k++) if((k+x)%4!==0) result+='<rect x="'+(4+k%3*10)+'" y="'+(5+10*Math.floor(k/3))+'" width="7" height="4" fill="'+(x%2?'#ff6297':'#ffa55b')+'"/>';
+      result += '</g>';
+    }
+    var palm = '<path fill="#100e30" d="M-7 165Q22 63 0 0q-30 14-52 51Q-44 9-10 0q-45-2-64 18Q-56-14-12-10q-28-24-55-17Q-42-50-6-16q-8-38 7-48l5 46Q31-56 68-38 41-37 19-13q37-8 54 27Q45-6 15-3 44 9 40 42L8 3q25 75 4 162Z"/>';
+    return result+'<g transform="translate(74 174) rotate(11)">'+palm+'</g><g transform="translate(683 190) scale(-.92 .92) rotate(12)">'+palm+'</g></svg>';
+  }
+  var city=skyline();
+  var marquee = '<svg aria-label="High Rollers" role="img" viewBox="0 -14 600 292">'+
+    '<g transform="translate(300 141) rotate(-5)"><path d="M-262-20-124-102H124L262-20 222 88H-222Z" fill="#211036" stroke="#ff599f" stroke-width="8" stroke-linejoin="round"/>'+
+    '<path d="M-249-17-120-92H120L249-17 215 79H-215Z" fill="none" stroke="#ffe786" stroke-dasharray="1 15" stroke-linecap="round" stroke-width="6"/>'+
+    '<path fill="#ffd957" stroke="#40163d" stroke-width="4" d="M-33-140-14-124 0-150 14-124 33-140 25-103H-25Z"/>'+
+    '<g font-family="Arial Black,Arial,sans-serif" font-weight="900" font-style="italic" text-anchor="middle" stroke-linejoin="round" paint-order="stroke" stroke="#31123b">'+
+    '<text y="-16" font-size="86" fill="#ff398e" stroke-width="12">HIGH</text><text y="-22" font-size="86" fill="#fff6da" stroke="none">HIGH</text>'+
+    '<text y="64" font-size="99" fill="#ec327f" stroke-width="14" textLength="514" lengthAdjust="spacingAndGlyphs">ROLLERS</text>'+
+    '<text y="56" font-size="99" fill="#ffdc5d" stroke="none" textLength="514" lengthAdjust="spacingAndGlyphs">ROLLERS</text></g>'+
+    '<path fill="#73fff0" d="M-158-87l5 21 19 5-19 5-5 21-6-21-19-5 19-5ZM170-86l5 21 19 5-19 5-5 21-6-21-19-5 19-5Z"/></g></svg>';
+  var pips = ["","5","19","159","1379","13579","134679"];
+  var faces = ["rotateX(0deg)","rotateY(90deg)","rotateX(-90deg)","rotateX(90deg)","rotateY(-90deg)","rotateY(180deg)"];
+  function die(face, i, canHold) {
+    var pos = i + 1;
+    var selected = held.includes(pos);
+    var tag = canHold ? "button" : "div";
+    var label = 'Die '+pos+', showing '+face+(canHold ? ', hold' : selected ? ', held' : '');
+    var result = '<'+tag+' class="slot" aria-label="'+label+'" id="die-'+pos+'" '+(canHold?'data-die="'+pos+'"':'role="img"')+' aria-pressed="'+selected+'"><div class="cube" aria-hidden="true">';
+    // Rotate the side faces with the front so opposite faces always total seven.
+    var order = [[1,2,3],[2,6,3],[3,2,6],[4,2,1],[5,1,3],[6,5,3]][face-1];
+    order = order.concat(order.map(function(f){return 7-f}).reverse());
+    order.forEach(function (f, j) {
+      result += '<div class="pipface '+(f===1?'solo':'')+'" style="--turn:'+faces[j]+'">';
+      for(var spot of pips[f]){
+        var k=Number(spot)-1;
+        result+='<i style="grid-area:'+(1+Math.floor(k/3))+'/'+(1+k%3)+'"></i>';
+      }
+      result+='</div>';
+    });
+    return result+'</div><strong>'+(selected?'HELD':canHold?pos+' · HOLD':face)+'</strong></'+tag+'>';
+  }
+  function rack(m, api, turn, over) {
+    var roll = m.actions.findIndex(function(d){return d.type==="reroll"});
+    var canHold = roll >= 0;
+    var prompt = over ? "Final roll" : canHold ? '<em>Your turn</em> Hold dice or bank a row' :
+      m.actions.length ? '<em>Final roll</em> Bank a row' : turn ? esc(turn.name)+' is rolling' : 'Watching the table';
+    var controls = '<div class="prompt clip" aria-live="polite">'+prompt+'</div><div class="rack">'+
+      m.v.dice.map(function(face,i){return die(face,i,canHold)}).join('')+'</div>';
+    var left = 3-m.v.roll;
+    var action = "";
+    if(canHold) {
+      var count=5-held.length;
+      action = '<button class="btn roll" id="reroll" '+api.attrs(roll,"Reroll "+count+" dice")+(count?"":" disabled")+'>'+
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 0 1 16-4l2 3m-6 0h6V3M21 14A9 9 0 0 1 5 18l-2-3m6 0H3v6"/></svg>'+
+        (count?'Reroll '+count+(count===1?' die':' dice'):'All held')+'</button>';
+    } else if(over) {
+      var top = Math.max.apply(null,m.v.players.map(function(p){return p.total}));
+      var leaders = m.v.players.filter(function(p){return p.total===top});
+      action = '<div class="final clip">'+(leaders.length>1?"Tied at "+top:esc(leaders[0].name)+" wins with "+top)+'</div>';
+    } else {
+      action = '<div class="final">Roll '+m.v.roll+' of 3</div>';
+    }
+    if(canHold) action+='<div class="rolls"><div><i class="lit"></i><i class="'+(left===2?'lit':'')+'"></i></div>'+left+' left</div>';
+    var last=m.v.last;
+    return controls+'<div class="rollbar">'+action+'</div><div class="receipt clip">'+
+      (last?esc(last.name)+' banked <b>'+last.row+' +'+last.points+'</b>':'Highest score after 8 rounds wins')+'</div>';
+  }
+  function scorecard(m,api,turn,over) {
+    var v=m.v;
+    var seats=v.players.length;
+    var bonus=3*(3-v.roll);
+    var heading=over?'Final totals':bonus?'Early bonus +'+bonus+' included':'No bonus • last roll';
+    var caption=over?'Points by row':m.actions.length?'Pick a row to bank':turn?'Current payouts':'Banked scores';
+    var result = '<header><h1>Scorecard</h1><span class="bonus">'+heading+'</span></header>'+
+      '<div class="line titles"><span class="caption">'+caption+'</span>';
+    v.players.forEach(function(p,i){
+      var name = esc(p.name);
+      result+='<div class="seat '+(p===turn?'on':'')+'" title="'+name+'"><b class="clip">'+(i===v.me?'You':name)+'</b><strong>'+p.total+'</strong></div>';
+    });
+    result+='</div>';
+    v.rows.forEach(function(row,i){
+      var index=m.actions.findIndex(function(d){return d.type==='bank'&&d.row===row.name});
+      var points=v.payouts[i];
+      var confirm=scratch===row.name;
+      var body='<span class="rowname">'+emblem(i)+'<span><b>'+row.name+'</b><small>'+(confirm?'Tap again to burn row':row.rule)+'</small></span></span>';
+      v.players.forEach(function(p,seat) {
+        var banked=p.scores[row.name];
+        var preview=p===turn && banked===undefined;
+        var className=preview?'preview':banked===undefined?'blank':v.last&&v.last.row===row.name&&v.last.seat===seat?'totalled':'';
+        body+='<span class="points '+className+'">'+(preview?(confirm?'0?':'+'+points):banked===undefined?'–':banked)+'</span>';
+      });
+      var classes='line score'+(turn&&turn.scores[row.name]===undefined&&points?' live':'')+(confirm?' scratch':'');
+      if(index>=0) {
+        var label=(confirm?'Confirm zero for ':'Bank ')+row.name+', '+points+' points. '+row.rule;
+        result+='<button id="bank-'+i+'" class="'+classes+'" '+api.attrs(index,label)+'>'+body+'</button>';
+      } else result+='<div class="'+classes+'">'+body+'</div>';
+    });
+    return '<section class="sheet" style="--seats:'+seats+';--col:'+({2:'22%',3:'17%',4:'13%'})[seats]+'">'+result+'</section>';
+  }
+  function paint(m,api) {
+    var v=m.v;
+    var over=v.phase==="over";
+    var turn=over?null:v.players.find(function(p){return p.id===m.ctx.currentPlayerId}) || (m.actions.length ? v.players[v.me] : null);
+    var old=api.root.contains(document.activeElement)?document.activeElement.id:"";
+    api.root.innerHTML='<div class="club"><section class="table">'+city+'<div class="felt"></div><div class="sign">'+marquee+
+      '<div class="round">Round <b>'+v.round+' / 8</b></div>'+Arcade.help+'</div><div class="controls">'+rack(m,api,turn,over)+'</div></section>'+
+      scorecard(m,api,turn,over)+'</div>';
+    if(old){
+      var focus=document.getElementById(old);
+      if(!focus||focus.tagName!=="BUTTON") focus=api.root.querySelector("button.score");
+      if(focus) focus.focus({preventScroll:true});
+    }
+  }
+  function tumble(m,api){
+    if(api.reduced()) return;
+    api.root.querySelectorAll('.cube').forEach(function(dieEl,i){
+      if(m.v.held.includes(i+1)) return;
+      var spin=(i%2?1:-1)*360;
+      var lift=i%2?"-22%":"-10%";
+      var frames=[
+        {transform:'translateY(0) rotateX(-360deg) rotateY('+spin+'deg)'},
+        {transform:'translateY('+lift+') scale(.84) rotateX(-145deg) rotateY('+(spin*.45)+'deg)',offset:.46},
+        {transform:'translateY(1%) rotateX(11deg) rotateY(-8deg)',offset:.76},
+        {transform:'translateY(-6%) rotateX(-6deg) rotateY(4deg)',offset:.87},
+        {transform:'none'}
+      ];
+      api.track(dieEl.animate(frames,{duration:360+i*16,easing:'ease-out'}));
+    });
+  }
+  function busy(value) {
+    pending=value;
+    document.getElementById("game").setAttribute("aria-busy",String(value));
+  }
+  playgent.onActionRejected?.(function(){
+    if(!pending) return;
+    busy(false);
+    document.querySelector(".prompt").textContent="Try again • your dice are unchanged";
+    playgent.sound("ui.error");
+  });
+  document.addEventListener('keydown',function(event){
+    if(event.ctrlKey||event.altKey||event.metaKey||pending||document.querySelector('dialog[open]')) return;
+    if(event.repeat) {
+      if(event.key==="Enter"||event.key===" ") event.preventDefault();
+      return;
+    }
+    var key=event.key.toLowerCase();
+    var target=/^[1-5]$/.test(key)?document.querySelector('[data-die="'+key+'"]'):key==='r'?document.getElementById("reroll"):null;
+    if(key==='escape'&&resetDraft) resetDraft();
+    if(target&&!target.disabled){
+      event.preventDefault();
+      target.focus({preventScroll:true});
+      target.click();
+    }
+  });
+  Arcade.mount({
+    slug:"high-rollers",
+    title:"High Rollers",
+    help:"<p>Fill eight rows, one per turn. Highest total wins.</p><p>Each turn starts with five fresh dice. Tap dice to hold or release them. Reroll the rest up to twice. Holds persist until you release them.</p><p>Pick any open row to bank the displayed points. Nonzero previews include <b>+3 per unused reroll</b>. Pick a zero twice to burn that row. After 60 seconds the highest preview banks.</p><p>Sevens uses each die once. Trio needs at least three matching dice. Flush needs all odd or all even. Split needs a triple and a different pair.</p><p><b>Keys</b> · 1–5 hold dice, R rerolls, Esc clears. Tab to a row and press Enter to score.</p>",
+    click:function(el,m,api) {
+      if(pending) return true;
+      if(el.dataset.die){
+        var position=Number(el.dataset.die);
+        held=held.includes(position)?held.filter(function(p){return p!==position}):held.concat(position);
+        scratch="";
+        playgent.sound(held.includes(position)?"dice.grab":"dice.tick");
+        paint(m,api);
+        return true;
+      }
+      var index=Number(el.dataset.actionIdx);
+      var action=m.actions[index];
+      if(!action) return true;
+      if(action.type==="reroll") {
+        busy(true);
+        api.submit(index,{hold:Number(held.slice().sort().join(""))});
+      } else {
+        var i=m.v.rows.findIndex(function(row){return row.name===action.row});
+        if(m.v.payouts[i]===0 && scratch!==action.row){
+          scratch=action.row;
+          playgent.sound("warning.soft");
+          paint(m,api);
+        } else {
+          busy(true);
+          api.submit(index);
+        }
+      }
+      return true;
+    },
+    render:function(m,api){
+      resetDraft=function(){
+        if(!m.actions.length) return;
+        scratch="";
+        if(m.actions.some(function(d){return d.type==="reroll"})) held=[];
+        paint(m,api);
+      };
+      if(!m.same){
+        busy(false);
+        held=m.v.held.slice();
+        scratch="";
+      }
+      paint(m,api);
+      if(!m.step) return;
+      if(m.v.roll===1||m.v.phase==="over"){
+        var badge=api.root.querySelector('.totalled');
+        api.pop('.totalled');
+        if(m.v.last.points>=30) api.burst(badge);
+        if(m.v.phase!=="over") playgent.sound(m.v.last.points?"chip.stack.crisp":"ui.cancel");
+      }else playgent.sound(m.v.held.length===4?"die.roll.bounce":"dice.roll");
+      if(m.v.phase!=="over") tumble(m,api);
+    }
+  });
+})();
+</script>

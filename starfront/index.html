@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--fg:#ecf6ff;--muted:#a6b7d6;--gold:#ffd484;--cyan:#78f3fc;--border:#8193d434;--bg:#090e21}
+body{font:500 15px/1.38 "Segoe UI",system-ui,sans-serif;letter-spacing:.01em;color:var(--fg)}
+#game{--side:clamp(284px,25vw,370px);display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:64px 1fr auto auto;grid-template-areas:"head head" "map ranks" "map combat" "map order";background:linear-gradient(165deg,#121d36,#0b1228)}
+h1,h2,p{margin:0}
+h1,.label,.tiny,.call,.fleet b,.hud{font-family:"Trebuchet MS",system-ui,sans-serif;text-transform:uppercase;font-weight:800}
+header{grid-area:head;display:flex;align-items:center;padding:0 clamp(12px,2.4vw,44px);gap:20px;background:#0b1125;border-bottom:1px solid var(--border)}
+h1{font-size:clamp(18px,2vw,28px);font-style:italic;letter-spacing:.08em;line-height:1;display:flex;align-items:center;gap:10px}
+h1 svg{width:1.7em}
+h1 span{color:var(--cyan)}
+.round{font-size:13px;letter-spacing:.12em;margin-left:auto}
+.round span,.label{color:var(--muted)}
+.objective{color:var(--gold);border-right:1px solid var(--border);padding-right:20px}
+.help{height:38px;width:38px;color:#d5e7fa;border:1px solid #91add877;font-size:18px}
+.label{font-size:11px;letter-spacing:.16em}
+.tiny{font-size:10px;letter-spacing:.1em}
+.galaxy{grid-area:map;position:relative;min-height:490px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 23% 38%,#1136545a,transparent 35%),radial-gradient(ellipse at 74% 73%,#4b276f70,transparent 54%),#070b1d}
+.dust,.bloom,.lanes,.space{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bloom{opacity:.38;transform:rotate(-30deg) scale(1.6);background:radial-gradient(ellipse 46% 8% at 56% 54%,#6c63bc80,transparent),radial-gradient(ellipse 43% 22% at 56% 50%,#66369495,transparent),radial-gradient(ellipse 33% 9% at 23% 45%,#30a3d16e,transparent)}
+.space{opacity:.6}
+.map{position:absolute;inset:0px 2.5% 34px;container-type:size;--d:clamp(39px,min(11cqh,9.7cqw),96px)}
+.planet{width:var(--d);height:var(--d);position:absolute;translate:-50% -50%;border-radius:50%;display:grid;place-items:center;transform-origin:center;isolation:isolate;--tone:#a2b4d4;color:white}
+.orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(ellipse at 28% 18%,#ffffffa8,transparent 34%),var(--tint);border:1px solid #ffffff73;box-shadow:0 0 18px var(--glow),inset -5px -9px 21px #02051eee;overflow:hidden;z-index:-1}
+.orb svg{width:100%;height:100%;opacity:.58}
+.orb:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 24% 15%,transparent 35%,#06072998 72%,#070f35db 90%);border-radius:inherit;box-shadow:inset 1px 1px 3px #ffffffad}
+.planet:before,.planet:after{content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none}
+.planet:before{border:1px solid var(--tone);opacity:.45}
+.planet.owned:before{border-width:3px;opacity:1;box-shadow:0 0 12px color-mix(in srgb,var(--tone) 45%,transparent)}
+.relay .orbit,.core .orbit{position:absolute;width:153%;height:36%;border-radius:50%;border:2px solid var(--gold);opacity:.97;transform:rotate(-27deg);box-shadow:0 0 6px #ffad3a9c}
+.relay .orbit{clip-path:polygon(0 0,20% 0,20% 50%,80% 50%,80% 0,100% 0,100% 100%,0 100%)}
+.core .orb{background:#05031d;box-shadow:inset 0 0 12px #ea6ffa,0 0 6px #fff,0 0 24px #e57af2,0 0 62px #c458ff}
+.core .orbit{height:23%;transform:rotate(-14deg);border:3px solid #ffedc1;box-shadow:0 0 7px 2px #ff9b5d,inset 0 0 7px 2px #ff8359}
+.count{position:relative;font-size:clamp(21px,min(5.1cqh,4.4cqw),38px);font-weight:850;line-height:1;text-shadow:0 1px 5px #020824,0 1px 12px #000;-webkit-text-stroke:3px #0a0a2ca6;paint-order:stroke fill}
+.world{position:absolute;top:calc(100% + 5px);font-size:clamp(12px,1.7cqh,16px);font-weight:700;letter-spacing:.035em;line-height:1.2;padding:2px 6px;background:#080e25e6;color:var(--tone);border-radius:5px;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.world .ship{width:1em}
+.star{color:var(--gold);font-size:1.1em;line-height:1}
+.legal{cursor:pointer}
+.legal:after,.origin:after{inset:-10px;border:2px dashed #effcff;filter:drop-shadow(0 0 5px var(--tone))}
+.legal:hover,.legal:focus-visible,.origin{scale:1.06;z-index:3}
+.legal:hover:after,.legal:focus-visible:after,.origin:after{border:3px solid white}
+.legal:focus-visible{outline:3px solid #ffd56b;outline-offset:12px}
+.badge{position:absolute;z-index:1;top:-14%;left:73%;color:#071328;background:var(--cyan);border-radius:6px;box-shadow:0 0 0 2px #101733;font-weight:850;font-size:clamp(12px,2cqh,17px);padding:1px 5px;white-space:nowrap}
+.target .badge{background:var(--gold);left:50%;translate:-50%;top:-24%}
+.target:after{border-color:var(--gold)}
+.legend{position:absolute;bottom:12px;left:0;width:100%;display:flex;justify-content:center;align-items:center;gap:20px;font-size:13px;color:#bac8e3}
+.legend span{display:flex;align-items:center;gap:6px}
+.pair{display:inline-block;width:24px;border-block:2px solid #acbed9;height:6px}
+.aim{position:absolute;border:1px solid #809fc07a;width:22px;height:22px}
+.a{top:19px;left:19px;border-right:0;border-bottom:0}
+.b{bottom:19px;right:19px;border-top:0;border-left:0}
+.panel{padding:clamp(15px,2.5vh,28px);border-left:1px solid var(--border);min-width:0}
+.ranks{grid-area:ranks;display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(8px,1.8vh,25px);background:linear-gradient(#131f39,#10182f)}
+.meter{display:flex;gap:3px;grid-column:1/-1}
+.meter i{flex:1;background:#334262;border-radius:2px;height:5px}
+.meter i.banked{background:var(--tone)}
+.meter i.future{background:color-mix(in srgb,var(--tone) 35%,transparent)}
+.ranks aside{margin-top:auto;font-size:13px;color:#b0c1df}
+.ranks aside .label{display:block;color:var(--gold);margin-bottom:6px}
+.ranks h2{display:flex;justify-content:space-between}
+.fleet{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;color:var(--tone)}
+.ship{width:100%;vertical-align:middle;flex:none}
+.flag{border-radius:10px;background:color-mix(in srgb,var(--tone) 9%,transparent);padding:5px;border:1px solid color-mix(in srgb,var(--tone) 24%,transparent)}
+.fleet b{font-size:16px;letter-spacing:.02em;color:var(--tone);text-transform:none}
+.fleet small{font-size:12px;color:#c2cce1}
+.fleet .name{display:flex;align-items:center;gap:6px}
+.you{font-size:9px;letter-spacing:.06em;color:var(--tone);border:1px solid currentColor;padding:0 3px;border-radius:4px}
+.score{font-size:22px;font-weight:800;letter-spacing:-.04em;display:flex;gap:5px;align-items:center}
+.score small{color:var(--gold);font-size:13px;font-weight:600}
+.combat{grid-area:combat;border-block:1px solid var(--border);background:#0b1328}
+.combat .label{margin-bottom:8px}
+.log{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:650}
+.log .ship{color:var(--tone);width:20px}
+.combat p,.order p{font-size:14px;color:#b4c3df}
+.battle{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.result{font-size:15px;font-weight:700;color:var(--tone)}
+.duel{display:flex;align-items:center;gap:8px}
+.roll{display:flex;align-items:center;gap:5px;color:var(--tone);font-weight:700}
+.roll svg{width:28px;height:28px;flex:none}
+.roll small{font-size:14px}
+.order{grid-area:order;background:linear-gradient(140deg,#1d3154,#121c35);display:flex;flex-direction:column;gap:10px;padding-bottom:clamp(18px,4vh,40px)}
+.track{display:flex;align-items:center;justify-content:space-between;gap:7px;color:#94a6c9;margin-bottom:4px}
+.track .current{color:var(--cyan)}
+.track i{flex:1;background:#516381;height:1px}
+.order h2{font-size:clamp(20px,1.7vw,27px);letter-spacing:-.03em;line-height:1.2}
+.order strong{color:var(--cyan)}
+.call{border:1px solid #95fffd;background:var(--cyan);color:#082037;font-size:13px;letter-spacing:.04em;border-radius:8px;min-height:42px;padding:0 12px;flex-shrink:0}
+.call.alt{background:#223550;color:#d6e5ff;border-color:#647a99}
+.operations{display:flex;gap:8px;align-items:center}
+.operations .call:last-child{flex:1}
+.shortcuts{font-size:12px;color:#a6b7d2}
+dialog{--ink:#f1f6ff;background:#131f39;border:1px solid #5587a1;box-shadow:0 12px 65px #03071d;border-radius:20px;width:min(450px,92vw);font-size:15px}
+dialog p{font-weight:450;color:#c3d3ed}
+dialog b{color:var(--cyan)}
+dialog .btn{--ink:#072434;--pop:var(--cyan);--base:#2cb4ca;box-shadow:none;border-radius:8px}
+@media(max-height:875px) and (min-width:761px){
+  .ranks:has(.fleet:nth-child(5)) aside{display:none}
+}
+@media(max-height:767px) and (min-width:761px){
+ #game{grid-template-rows:52px 1fr auto auto}
+ .panel{padding:12px 16px}.order{gap:6px}.ranks{gap:10px}.shortcuts{display:none}
+ .flag{width:30px}.fleet{gap:4px}.score{font-size:19px}
+ .combat .label,.ranks aside,.meter{display:none}.order p{font-size:13px}
+ .galaxy{min-height:427px}
+}
+@media(max-width:760px){
+ #game{grid-template-columns:1fr;grid-template-rows:52px auto minmax(375px,1fr) auto auto;grid-template-areas:"head" "ranks" "map" "combat" "order"}
+ .galaxy{min-height:0}
+ header{gap:10px}
+ h1{font-size:17px;letter-spacing:.04em;gap:5px}
+ .round{font-size:11px;letter-spacing:.025em}
+ .objective{font-size:12px;border:0;padding:0}
+ .objective span{display:none}
+ .panel{padding:10px 14px;border-left:0}
+ .ranks{flex-direction:row;gap:8px;border-bottom:1px solid var(--border)}
+ .ranks h2,.shortcuts,.aim,.meter,.ranks aside{display:none}
+ .ranks .you{font-size:8px;padding:0 2px}
+ .fleet{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;gap:1px}
+ .fleet b{font-size:13px}
+ .fleet .name{min-width:0;max-width:100%;display:flex;align-items:center;gap:3px}
+ .name .ship{width:15px}
+ .fleet .detail,.flag{display:none}
+ .score{font-size:17px}.score small{font-size:12px}
+ .map{inset:2px 1% 30px;--d:clamp(36px,min(10.6cqh,11.4cqw),68px)}
+ .planet.owned:before{border-width:2px}
+ .legal:after,.origin:after{inset:-8px}
+ .count{font-size:clamp(19px,min(5.2cqh,6.4cqw),30px)}
+ .world{top:calc(100% + 3px);font-size:12px;padding:2px 3px;gap:1px}
+ .badge{font-size:12px;top:-18%;left:65%;padding:1px 4px}
+ .target .badge{top:-35%}
+ .legend{font-size:11px;gap:12px;bottom:6px}.legend span{gap:4px}
+ .combat{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap}
+ .combat .label{display:none}.combat p,.combat .log{font-size:12px}
+ .battle{flex:1}.result{font-size:13px}.roll svg{width:24px;height:24px}
+ .order{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 9px;padding-top:12px;padding-bottom:16px}
+ .track{grid-column:1/-1;max-width:340px}
+ .order h2{font-size:19px}.order p{font-size:13px;grid-column:1}
+ .operations{grid-column:2;grid-row:2/4;flex-direction:column;gap:4px}
+ .operations .call{font-size:11px;min-height:37px;padding:0 9px;width:100%}
+}
+@media(min-width:761px){.name .ship{display:none}}
+@media(max-width:760px) and (max-height:765px){
+ #game{grid-template-rows:44px auto minmax(348px,1fr) auto auto}
+ .panel{padding:6px 10px}.ranks{padding-block:5px}
+ .order{gap:3px 6px}
+ .order p{font-size:12px}.track{margin-bottom:1px}
+ .order h2{font-size:17px}
+ .operations .call{min-height:36px;font-size:10px}
+ .map{inset:0 1% 21px}
+ .target .badge{top:-35%;left:50%;font-size:11px}
+ .world{font-size:11px}
+ .legend{bottom:4px}
+ .legend,.combat p{font-size:10px}
+}
+@media(max-width:355px){h1{font-size:15px}.objective{display:none}.world{font-size:11px}.ranks .you{display:none}.ranks .name:has(.you){border-bottom:1px solid currentColor}}
+</style>
+</head>
+<body>
+<main id="game"></main>
+<script>
+(function(){
+  var esc=Arcade.escape;
+  var selected=-1;
+  var model, ui;
+  var palette=["#54eafa","#ff8774","#8ff4ae","#d399ff"];
+  var ships=[
+    "M16 1 31 29 16 22 1 29ZM16 9v10",
+    "M2 5 16 14 30 5 26 21 16 30 6 21Z",
+    "M16 1 30 16 16 31 2 16ZM16 8v16",
+    "M1 23 6 5 16 19 26 5 31 23 16 29Z"
+  ];
+  var orbits = {
+    13:[[10,69],[10,29],[29,49],[31,11],[69,11],[50,29],[90,29],[90,69],[71,49],[69,87],[31,87],[50,69],[50,49]],
+    10:[[24,12],[76,12],[50,28],[89,46],[74,86],[72,64],[26,86],[11,46],[28,64],[50,50]]
+  };
+  var art=[
+    ["#1994c8","#77ebff"],["#4661c7","#c3deff"],["#aa743d","#ffd87e"],
+    ["#6e69bb","#fbbcff"],["#3b99ab","#83f8d4"],["#ba7956","#ffb866"],
+    ["#c35842","#ffd3a2"],["#a43c6c","#ffab95"],["#b56a2e","#fadc70"],
+    ["#6e579a","#ba99ff"],["#367581","#73f7ee"],["#b49344","#ffe781"]
+  ];
+  var logo='<svg viewBox="0 0 55 40" fill="none" aria-hidden="true"><path fill="#53deef" d="M0 24 53 1 29 39 27 23Z"/><path fill="#ecfbff" d="M0 24 53 1 19 24Z"/><path fill="#2799cd" d="M19 24 53 1 25 29 12 36Z"/></svg>';
+  function tone(i){return palette[i]||"#c0cce2"}
+  function ship(i){
+    return i<0?"":'<svg aria-hidden="true" viewBox="0 0 32 32" class="ship"><path fill="currentColor" stroke="#0b1434" stroke-width="1.6" d="'+ships[i]+'"/></svg>';
+  }
+  function backdrop(){
+    var dots="";
+    for(var i=1;i<=620;i++){
+      var x=(Math.sin(i*713.41)*333.13%1+1)*50,y=(Math.cos(i*543.2)*832.77%1+1)*50;
+      var r=i%19===0?1.55:i%4===0?1:.6;
+      dots+='<circle cx="'+x+'%" cy="'+y+'%" r="'+r+'" opacity="'+(.25+(i%6)/10)+'"/>';
+    }
+    return '<div class="bloom"></div><svg class="space" fill="#cfefff" aria-hidden="true">'+dots+'</svg><i class="aim a"></i><i class="aim b"></i>';
+  }
+  var stars=backdrop();
+  function terrain(w){
+    if(w.kind==="core")return '<span class="orb"></span>';
+    var colors=art[w.id];
+    var texture=w.id%3===0?
+      '<path d="M0 18Q17 2 27 18T66 23L55 49 35 51 34 64 22 65 7 44ZM100 45 78 54 68 70 38 78 72 87 100 77Z" fill="'+colors[1]+'"/><path d="M-6 29q27 21 64-5t65 8M0 78q24-9 40 0t67-11" fill="none" stroke="white" stroke-width="6"/>':
+      '<path d="M-15 18 Q40 42 115 18V30 Q61 50-15 34ZM-15 52Q38 72 115 45 V66Q31 89-15 58Z" fill="'+colors[1]+'"/><path d="M-15 45Q33 65 115 39M-15 72Q38 95 115 62" stroke="white" stroke-width="3" fill="none"/><ellipse cx="27" cy="65" rx="13" ry="5" fill="#202b5877"/>';
+    return '<span class="orb" style="--tint:'+colors[0]+';--glow:'+colors[1]+'65"><svg viewBox="0 0 100 100" style="transform:rotate('+(w.id*41%75-32)+'deg)">'+texture+'</svg></span>';
+  }
+  function line(a,b,c,width,dash){
+    return '<line x1="'+a[0]+'%" y1="'+a[1]+'%" x2="'+b[0]+'%" y2="'+b[1]+'%" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+  }
+  function lanes(m,pos){
+    var worlds=m.v.worlds;
+    var paths="";
+    worlds.forEach(function(a){
+      a.links.forEach(function(id){
+        if(id<=a.id)return;
+        var b=worlds[id],pair=a.kind==="dock"&&b.id===a.id+1&&a.id%3===0;
+        var inRange=m.actions.some(function(d){return d.from===selected&&((selected===a.id&&d.to===id)||(selected===id&&d.to===a.id))});
+        var friendly=a.owner>=0&&a.owner===b.owner;
+        var c=inRange?"#ffd177":friendly?tone(a.owner):"#7f93b8";
+        paths+=line(pos[a.id],pos[id],c,pair?5:inRange?3:1.6,pair||friendly||inRange?"none":"6 5");
+        if(pair)paths+=line(pos[a.id],pos[id],"#0a1734",2,"none");
+      });
+    });
+    return '<svg class="lanes" aria-hidden="true">'+paths+'</svg>';
+  }
+  function planet(m,w,pos){
+    var v=m.v;
+    var i=m.actions.findIndex(function(d){return d.to===w.id&&(d.type!=="strike"||d.from===selected)});
+    var origin=m.actions.some(function(d){return d.from===w.id});
+    var enabled=i>=0||origin;
+    var label=w.name+", "+w.kind+", "+(w.owner<0?"neutral":v.players[w.owner].name)+", "+w.ships+" ships";
+    var badge="";
+    if(i>=0){
+      var offer=m.options[i].label;
+      var text=offer.match(/\d+%|\+\d+/);
+      badge=text?'<span class="badge">'+text[0]+(offer.endsWith(" flank")?" ↑":"")+'</span>':"";
+      label=offer+" · "+label;
+    }
+    if(origin)label=(w.id===selected?"Cancel ":"Launch from ")+label;
+    var classes=["planet",w.kind,w.owner>=0?"owned":"",enabled?"legal":"",selected===w.id?"origin":"",i>=0&&v.phase==="strike"?"target":""].join(" ");
+    var attrs=i>=0?ui.attrs(i,label):origin?' data-source="'+w.id+'" aria-label="'+esc(label)+'" aria-pressed="'+(selected===w.id)+'"':"";
+    var tag=enabled?"button":"div";
+    return '<'+tag+attrs+' class="'+classes+'" id="w'+w.id+'" title="'+esc(label)+'" style="left:'+pos[0]+'%;top:'+pos[1]+'%;--tone:'+tone(w.owner)+'">'+terrain(w)+
+      (w.kind==="dock"?"":'<span class="orbit"></span>')+
+      '<span class="count">'+w.ships+'</span><span class="world">'+ship(w.owner)+(w.kind==="dock"?"":'<span class="star">✦</span>')+w.name+'</span>'+badge+'</'+tag+'>';
+  }
+  function map(m){
+    var v=m.v,pos=orbits[v.worlds.length];
+    return '<section class="galaxy" aria-label="Star map">'+stars+'<div class="map">'+lanes(m,pos)+
+      v.worlds.map(function(w){return planet(m,w,pos[w.id])}).join("")+
+      '</div><div class="legend"><span><b class="star">✦</b> +1 signal</span><span><i class="pair"></i> +1 supply</span><span>2 linked relays +1</span></div></section>';
+  }
+  function ranks(v){
+    return '<section class="panel ranks"><h2 class="label">Fleets<span>Signal</span></h2>'+
+      v.players.map(function(p,i){
+        var name=esc(p.name);
+        var meter=Array.from({length:v.goal},function(_,k){return '<i class="'+(k<p.signal?'banked':k<p.signal+p.income?'future':'')+'"></i>'}).join("");
+        return '<div class="fleet" style="--tone:'+tone(i)+'" title="'+name+' · '+p.worlds+' worlds · '+p.ships+' ships · '+p.supply+' supply">'+
+          '<div class="flag">'+ship(i)+'</div><div class="namebox" style="min-width:0;max-width:100%"><div class="name">'+ship(i)+'<b class="clip">'+name+'</b>'+(i===v.me?'<span class="you">YOU</span>':'')+'</div>'+
+          '<small class="detail">'+(p.worlds?p.worlds+' worlds · '+p.ships+' ships':'Fleet lost')+'</small></div>'+
+          '<div class="score">'+p.signal+' <small>✦'+(p.income&&v.phase!=="over"?" +"+p.income:"")+'</small></div><div class="meter">'+meter+'</div></div>';
+      }).join("")+'<aside><span class="label">✦ Signal race</span>Link two gold relays for extra signal. Most signal wins after round '+v.rounds+' or the round a fleet banks '+v.goal+'.</aside></section>';
+  }
+  function die(roll,mod,owner){
+    var pips=["","4","08","048","0268","02468","023568"][roll];
+    var dots=pips.split("").map(function(i){return '<circle cx="'+(7+9*(i%3))+'" cy="'+(7+9*Math.floor(i/3))+'" r="2.8" fill="#0a1630"/>'}).join("");
+    return '<span class="roll" style="--tone:'+tone(owner)+'"><svg viewBox="0 0 32 32" aria-label="Rolled '+roll+'"><rect width="32" height="32" rx="6" fill="currentColor"/>'+dots+'</svg><small>+'+mod+'</small> '+(roll+mod)+'</span>';
+  }
+  function combat(v){
+    var b=v.battle;
+    var last=v.history.at(-1);
+    var report="Capture gold relays to bank signal.";
+    if(last){
+      var target=v.worlds[last.to];
+      var line=last.type==="strike"?v.worlds[last.from].name+(last.won?" took ":" repelled at ")+target.name:
+        last.type==="deploy"?target.name+" reinforced +"+last.count:
+        (target?target.name+" fortified +"+last.from.length:"Held position")+" · +"+last.gained+" signal";
+      report='<div class="log" style="--tone:'+tone(last.seat)+'">'+ship(last.seat)+line+'</div>';
+    }
+    var rolls=b?'<div class="battle"><span class="result" style="--tone:'+tone(b.won?b.attacker:b.defender)+'">'+v.worlds[b.to].name+' '+(b.won?'taken':'held')+'</span><div class="duel">'+die(b.dice[0],b.mod.attack,b.attacker)+' vs '+die(b.dice[1],b.mod.defense,b.defender)+'</div></div>':'';
+    return '<section class="panel combat"><h2 class="label">'+(b?"Last battle":"Field report")+'</h2>'+rolls+(last&&last.type==="strike"?
+      '<p>'+v.worlds[b.from].name+' −'+b.attackLoss+' ships · '+v.worlds[b.to].name+' −'+b.defenseLoss+(b.mod.flank?' · Flanked':'')+'</p>':report)+'</section>';
+  }
+  function order(m){
+    var v=m.v,p=v.players[v.me],phase=v.phase;
+    var title,info,buttons="",track="";
+    if(phase==="over"){
+      var winners=m.ctx.gameOver?.winners||m.ctx.gameOver?.playerIds||[];
+      var victors=v.players.filter(function(f){return winners.includes(f.id)});
+      title=victors.length===1?esc(victors[0].name)+" wins":victors.length>1?"Shared victory":"Campaign complete";
+      info=esc(m.ctx.gameOver?.summary||"Final signal totals are in.");
+    }else{
+      var phases={deploy:"Reinforce",strike:"Attack",fortify:"Fortify"};
+      track='<div class="track tiny">'+Object.keys(phases).map(function(step){return '<span class="'+(step===phase?'current':'')+'">'+phases[step]+'</span>'}).join("<i></i>")+'</div>';
+      var idle=m.actions.findIndex(function(d){return d.type==="stand_down"||d.type==="hold"});
+      if(!m.actions.length){
+        var actor=v.players.find(function(f){return f.id===m.ctx.currentPlayerId});
+        title=p&&p.worlds===0?"Fleet lost":actor?esc(actor.name)+" commanding":"Watching the fleet";
+        info=phase==="strike"?v.strikes+(v.strikes===1?" attack":" attacks")+" remaining. Defense wins ties.":phase==="fortify"?"Fleets regroup and bank signal.":"A fleet is placing reinforcements.";
+      }else if(phase==="deploy"){
+        title='Reinforce <strong>+'+p.supply+' ships</strong>';
+        info="Choose one of your highlighted worlds. Hold both ends of a double lane for extra supply.";
+      }else if(phase==="strike"){
+        title=selected<0?'Attack <strong>×'+v.strikes+'</strong>':v.worlds[selected].name+' · <strong>'+(v.worlds[selected].ships-1)+' attacking</strong>';
+        info=selected<0?"Select a fleet. All but one ship will attack. Ties favor defense.":"Choose a target by win chance. ↑ includes a +1 flank bonus.";
+        if(selected>=0)buttons='<button class="call alt" data-cancel>Back</button>';
+        buttons+=ui.press(idle,"Fortify →","call");
+      }else{
+        title='Fortify <strong>+'+p.income+' signal</strong>';
+        info="Choose a world to draw 1 ship from each of your connected worlds with spares, or hold.";
+        buttons=ui.press(idle,"Hold & bank","call");
+      }
+    }
+    return '<section class="panel order" aria-live="polite">'+track+'<h2 class="clip">'+title+'</h2><p>'+info+'</p>'+(buttons?'<div class="operations">'+buttons+'</div>':'')+(m.actions.length?'<div class="shortcuts">Arrows to navigate · Enter to choose</div>':'')+'</section>';
+  }
+  function draw(){
+    var m=model,v=m.v;
+    var focused=document.activeElement;
+    var old=focused.matches("button:focus-visible")?focused.id:null;
+    ui.root.innerHTML='<header><h1>'+logo+'<div>Star<span>front</span></div></h1><div class="round hud"><span>Round</span> '+v.round+' / '+v.rounds+'</div><div class="objective">✦ '+v.goal+' <span>signal</span></div>'+Arcade.help+'</header>'+map(m)+ranks(v)+combat(v)+order(m);
+    if(old!==null){
+      var next=old?document.getElementById(old):null;
+      if(!next?.matches("button"))next=ui.root.querySelector(".target,button.planet,.call");
+      next?.focus({preventScroll:true});
+    }
+  }
+  function pulse(m){
+    if(!m.step)return;
+    var last=m.v.history.at(-1);
+    var b=m.v.battle;
+    if(b&&b.serial===m.v.serial){
+      playgent.sound("dice.roll");
+      ui.pop(".duel svg");
+      var origin=document.getElementById("w"+b.from).getBoundingClientRect();
+      var end=document.getElementById("w"+b.to).getBoundingClientRect();
+      var fighter=document.createElement("div");
+      fighter.style.cssText="position:fixed;pointer-events:none;width:27px;z-index:5;left:"+(end.x+end.width/2-14)+"px;top:"+(end.y+end.height/2-14)+"px;color:"+tone(b.attacker);
+      fighter.innerHTML=ship(b.attacker);
+      if(!ui.reduced()){
+        ui.root.appendChild(fighter);
+        var angle=Math.atan2(end.y-origin.y,end.x-origin.x)*180/Math.PI+90;
+        ui.animate(fighter,[{transform:"translate("+(origin.x-end.x)+"px,"+(origin.y-end.y)+"px) rotate("+angle+"deg)"},{transform:"rotate("+angle+"deg) scale(1.5)",opacity:0}],380).onfinish=function(){fighter.remove()};
+      }
+      ui.animate(document.querySelector("#w"+b.to+" .orb"),[{filter:"brightness(3.8)",scale:1.4},{filter:"brightness(1)",scale:1}],310,150);
+    }else if(last.type==="deploy"||last.type==="fortify"){
+      playgent.sound(last.type==="deploy"?"resource.gain":"board.piece.moves");
+      ui.pop("#w"+last.to+" .count");
+    }else if(last.type==="hold")playgent.sound("score.tick");
+  }
+  function choose(id){
+    selected=id===selected?-1:id;
+    playgent.sound(selected<0?"ui.back":"ui.click");
+    draw();
+    var focus=selected>=0?ui.root.querySelector(".target"):ui.root.querySelector("button.planet");
+    focus?.focus({preventScroll:true});
+  }
+  document.addEventListener("keydown",function(e){
+    if(!model||e.altKey||e.metaKey||e.ctrlKey||document.querySelector("dialog[open]"))return;
+    if(e.key==="Escape"&&selected>=0){e.preventDefault();choose(-1);return}
+    var dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!dir)return;
+    var all=Array.from(ui.root.querySelectorAll("button.planet,.call"));
+    if(!all.length)return;
+    e.preventDefault();
+    var active=document.activeElement;
+    var best=all.includes(active)?null:all[0],distance=Infinity;
+    var start=active.getBoundingClientRect();
+    all.forEach(function(node){
+      var box=node.getBoundingClientRect();
+      var dx=box.left+box.width/2-start.left-start.width/2,dy=box.top+box.height/2-start.top-start.height/2;
+      var forward=dx*dir[0]+dy*dir[1],side=dx*dir[1]-dy*dir[0];
+      var weight=forward+Math.abs(side)*2;
+      if(all.includes(active)&&forward>3&&weight<distance){distance=weight;best=node}
+    });
+    best?.focus();
+  });
+  Arcade.mount({
+    slug:"starfront",title:"Command the frontier",motion:Motion,
+    help:'<p><b>Signal race.</b> Each turn ends with 1 signal per gold ring and 1 for Nova, the central core. Link any two ringed relays through your worlds for 1 extra signal in total. Keep the strongest network.</p>'+
+      '<p><b>Reinforce.</b> Place 3 ships plus 1 per double lane you own. Numbers show fleets. Gray names are neutral. Your worlds share the symbol beside your name.</p>'+
+      '<p><b>Attack twice.</b> Pick a fleet, then a neighboring target. All but one attack. Each side rolls a die and adds up to 5 fighting ships. Another friendly neighbor of the target adds 1 to your attack. The percentages include this bonus. Ties defend. Every last world stays protected until its owner gets a first turn.</p>'+
+      '<p><b>After battle.</b> The losing force is destroyed. The winner holds the target and loses half the opposing force rounded up, keeping at least one ship. You can attack again from captured worlds.</p>'+
+      '<p><b>Fortify.</b> A rally draws 1 from every other connected friendly world with 2+ ships. Hold to skip. Both choices bank signal.</p>'+
+      '<p><b>Victory.</b> Finish the round at 8 signal or play 6 rounds. Highest signal among survivors wins. More worlds break ties, then share victory. Wipe out every rival to win immediately.</p>'+
+      '<p>Use Tab or arrows, then Enter or Space. Escape cancels a launch. After 60 seconds the first deployment or a pass plays automatically.</p>',
+    click:function(el){
+      if(el.hasAttribute("data-cancel")){choose(-1);return true}
+      if(el.dataset.source!==undefined){choose(Number(el.dataset.source));return true}
+      return false;
+    },
+    render:function(m,api){
+      model=m;ui=api;
+      if(!m.same||!m.actions.some(function(d){return d.from===selected}))selected=-1;
+      draw();
+      pulse(m);
+    }
+  });
+})();
+</script>
+</body>
+</html>

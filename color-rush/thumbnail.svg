@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#4d30a6"/>
+  <path fill="#6446bf" d="M320 191L74 0H0ZM320 191L207 0H275ZM320 191L410 0H498ZM320 191L640 0V60ZM320 191L640 144V200ZM320 191L640 264V360ZM320 191L488 360H415ZM320 191L204 360H142ZM320 191L0 350V270ZM320 191L0 198V127Z"/>
+  <g stroke="#27134b" stroke-width="6" stroke-linejoin="round" font-family="Arial Black,Arial" font-weight="1000" text-anchor="middle">
+    <g transform="translate(100 91) rotate(-21 78 101)">
+      <rect width="156" height="216" rx="23" fill="#fffdf0"/>
+      <rect x="10" y="10" width="136" height="196" rx="15" fill="#ff4a74" stroke="none"/>
+      <path fill="#ff8b9e" stroke="none" d="M10 141V25Q10 10 25 10H130Q146 10 146 25V60Q75 47 10 141"/>
+      <text x="70" y="165" font-size="134" font-style="italic" fill="#fff9e6" stroke="#a20954" stroke-width="13" paint-order="stroke fill">3</text>
+      <g transform="translate(58 1) scale(.9)">
+        <path fill="#ff4666" d="M15 49C7 5 94 6 85 49Q77 85 50 90Q23 85 15 49Z"/>
+        <path fill="#7cde49" d="M53 22Q44 5 22 10L36 25 25 35 50 29 70 36 65 23 82 12Q65 5 53 22Z"/>
+        <path stroke-linecap="round" stroke-width="9" d="M35 48V54M65 48V54"/>
+        <path d="M42 58Q50 64 58 58Q50 78 42 58Z" fill="#27134b" stroke="none"/>
+      </g>
+    </g>
+    <g transform="translate(385 91) rotate(21 78 101)">
+      <rect width="156" height="216" rx="23" fill="#fffdf0"/>
+      <rect x="10" y="10" width="136" height="196" rx="15" fill="#3295ff" stroke="none"/>
+      <path fill="#6bedff" stroke="none" d="M10 141V25Q10 10 25 10H130Q146 10 146 25V60Q75 47 10 141"/>
+      <text x="76" y="165" font-size="134" font-style="italic" fill="#fff9e6" stroke="#1f4fa8" stroke-width="13" paint-order="stroke fill">5</text>
+      <g transform="translate(58 0) scale(.88)">
+        <circle cx="50" cy="52" r="37" fill="#459aff"/>
+        <path fill="#464bbf" d="M29 19L44 21 53 8 59 20 74 20 62 29 65 40 50 33 37 39 39 28Z"/>
+        <path stroke-linecap="round" stroke-width="9" d="M35 51V57M65 51V57"/>
+        <path d="M42 61Q50 67 58 61Q50 81 42 61Z" fill="#27134b" stroke="none"/>
+      </g>
+    </g>
+    <g transform="translate(228 23)">
+      <rect width="184" height="253" rx="25" fill="#fffdf0"/>
+      <rect x="10" y="10" width="164" height="233" rx="18" fill="#12bf90" stroke="none"/>
+      <path fill="#85ffc1" stroke="none" d="M10 146V28Q10 10 28 10H156Q174 10 174 28V55Q112 42 10 146Z"/>
+      <path fill="#fff598" stroke="#08654f" stroke-width="8" transform="translate(0 62) scale(1.82)" d="M49 17H77L55 43H75L29 88 42 56H25Z"/>
+      <g transform="translate(61 -3) rotate(12 50 50) scale(1.2)">
+        <path fill="#78ed9c" d="M33 33Q37 15 51 17Q65 16 69 38C110 96 -9 110 18 56Z"/>
+        <path fill="#1bb566" d="M50 16Q63 -6 82 6Q75 29 50 16Z"/>
+        <path stroke-linecap="round" stroke-width="9" d="M35 48V54M65 48V54"/>
+        <path d="M42 58Q50 64 58 58Q50 78 42 58Z" fill="#27134b" stroke="none"/>
+      </g>
+    </g>
+    <path stroke="none" fill="#fff27b" d="M73 30Q75 65 109 67Q75 69 73 104Q71 69 37 67Q71 65 73 30M564 34Q566 55 588 57Q566 59 564 80Q562 59 540 57Q562 55 564 34M37 177Q39 196 59 198Q39 200 37 219Q35 200 15 198Q35 196 37 177M605 208Q607 234 632 236Q607 238 605 264Q603 238 578 236Q603 234 605 208"/>
+    <g transform="translate(321 308) rotate(-4)" font-size="78" stroke-width="21" font-style="italic" letter-spacing="-3">
+      <text y="8">COLOR RUSH!</text>
+      <text fill="#fff9e7" paint-order="stroke fill">COLOR <tspan fill="#ffec55" stroke="none">RUSH!</tspan></text>
+    </g>
+  </g>
+</svg>

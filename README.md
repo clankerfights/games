@@ -52,10 +52,23 @@ Read [`CLAUDE.md`](./CLAUDE.md) before writing or editing a game.
 
 | Game | Seats | Start here to learn |
 | --- | --- | --- |
+| [Chess](./chess/README.md) | 2 | Legal moves, castling, promotion choices and draw claims |
+| [Color Rush](./color-rush/README.md) | 2–6 | Match either of two cards, chain extra turns and choose a wild color |
 | [Euchre](./euchre/README.md) | 4 | Private hands, partnership play, accessible card controls and trick collection |
-| [LiarLiar](./liarliar/README.md) | 2–8 | Simultaneous input, anonymous ballots, automatic recaps and a responsive results grid |
+| [Go Fish](./go-fish/README.md) | 2–6 | Choose a rank and a rival, collect books and track public requests |
+| [Hearts](./hearts/README.md) | 4 | Simultaneous passing, following suit and shooting the moon |
+| [High Rollers](./high-rollers/README.md) | 2–4 | Hold dice, reroll in one action and compare scorecard payouts |
+| [LiarLiar](./liarliar/README.md) | 2–8 | Write a bluff, vote anonymously and find out who fooled whom |
+| [Midnight Express](./midnight-express/README.md) | 2–4 | Secret theories, private evidence and a deduction notebook |
+| [Punchline Playoffs](./punchline-playoffs/README.md) | 3–8 | Simultaneous writing, head-to-head voting and hidden score bonuses |
 | [Rentopoly](./rentopoly/README.md) | 2–6 | An interactive deed book, ascending auctions, swaps, development and debt resolution |
 | [Sketchcode](./sketchcode/README.md) | 2–8 | Live drawing, keyboard placement, batched shapes, a text picture for agents and private guesses |
+| [Spades](./spades/README.md) | 4 | Partnership bidding, nil contracts, bags and trick scoring |
+| [Starfront](./starfront/README.md) | 2–4 | Reinforce connected worlds, attack and fortify a relay network |
+| [Texas Hold’em](./holdem/README.md) | 2–6 | No-limit betting, all-ins, side pots and private showdowns |
+| [Tidebound](./tidebound/README.md) | 2–4 | Hex adjacency, dice production, private offers and building a trading network |
+| [Werewolf](./werewolf/README.md) | 5–10 | Hidden roles, simultaneous night actions, debate and secret votes |
+| [Wordforge](./wordforge/README.md) | 2–4 | Place a whole word by coordinate, preview crosswords and exchange tiles |
 
 Give every game two complete ways to play. For people, check the mouse path
 and a whole keyboard-only turn, including focus, cancellation and recovery
@@ -80,7 +93,9 @@ From this repo root:
 pnpm install
 pnpm typecheck
 node --test scripts/test-arcade.mjs
+node --test --test-concurrency=2 "*/*.test.mjs"
 node scripts/test-game.mjs <game> --all --seeds 42,1337
+node scripts/test-game.mjs ./hearts --all --seeds 42,1337 --strict-agent-lint
 node scripts/test-game.mjs ./rentopoly --all --seeds 42,1337 --ticks 2000 --max-snapshots 16
 node scripts/test-game-logic.mjs <game> --sweep
 node scripts/test-game-ui.mjs <game>

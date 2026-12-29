@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">
+  <rect width="640" height="400" fill="#081820"/>
+  <rect x="-55" y="19" width="750" height="362" rx="181" fill="#094c41" stroke="#ac8452" stroke-width="6"/>
+  <rect x="-22" y="36" width="684" height="328" rx="164" fill="#106052" stroke="#559381" stroke-width="2" stroke-dasharray="5 5"/>
+  <g transform="rotate(-15 244 204)">
+    <rect x="141" y="82" width="191" height="267" rx="17" fill="#062924"/>
+    <rect x="141" y="71" width="191" height="267" rx="17" fill="#fff8e9"/>
+    <text x="154" y="121" font-family="Georgia" font-weight="bold" font-size="49" fill="#b23145">A</text>
+    <path d="M235 268 Q128 186 188 159 Q212 150 235 174 Q258 150 282 159 Q342 186 235 268" fill="#bd3341"/>
+  </g>
+  <g transform="rotate(12 377 185)">
+    <rect x="276" y="63" width="191" height="267" rx="17" fill="#062924"/>
+    <rect x="276" y="52" width="191" height="267" rx="17" fill="#fff8e9"/>
+    <g font-family="Georgia" font-weight="bold" font-size="49" fill="#0e2330">
+      <text x="289" y="102">A</text>
+      <text x="289" y="102" transform="rotate(180 371.5 185.5)">A</text>
+    </g>
+    <path d="M372 116 Q259 211 320 225 Q351 234 365 204 Q365 235 343 247 L401 247 Q379 235 379 204 Q393 234 424 225 Q485 211 372 116" fill="#0e2330"/>
+  </g>
+  <g transform="translate(475 291) rotate(-16) scale(1 .87)">
+    <circle cy="15" r="66" fill="#63212a"/>
+    <circle r="66" fill="#d83d4e"/>
+    <circle r="56" fill="none" stroke="#ffefcc" stroke-width="18" stroke-dasharray="20 24"/>
+    <circle r="41" fill="#9f2937" stroke="#ffd698" stroke-width="3"/>
+    <path d="M0 -28 L19 0 0 28 -19 0Z" fill="#ffedbd"/>
+  </g>
+</svg>

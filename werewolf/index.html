@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root {
+  --cream:#fff1d1; --gold:#ffd38a; --aqua:#83e0cb; --ice:#bfd6dd;
+  --paper:#0c1b2b; --ink:#071321; --line:#416070;
+  --serif:Georgia,'Times New Roman',serif; --sans:'Trebuchet MS',system-ui,sans-serif;
+  --pop:var(--gold); --base:#ac623d;
+}
+body{font:500 15px/1.3 var(--sans);background:#07131f;color:var(--cream)}
+button{border-radius:9px}
+button:focus-visible,input:focus-visible{outline:3px solid #fff8b7;outline-offset:3px;z-index:3}
+#game{
+  --top:#0b142d;--sky:#347487;--moon:#fff0c7;--ridge:#25465e;
+  --hill:#142c42;--tree:#0a1b2a;--mist:#a1eee2;
+  background:radial-gradient(ellipse 72% 60% at 50% 60%,#153241 0%,transparent 89%),#071420
+}
+#game[data-phase=debate],#game[data-phase=vote]{
+  --top:#242743;--sky:#ed9e6e;--moon:#ffdd94;--ridge:#8f5962;
+  --hill:#492f46;--tree:#241f32;--mist:#ffde8e;
+  background:radial-gradient(ellipse 70% 60% at 50% 54%,#432a37,transparent 85%),#151722
+}
+#game[data-phase=vote]{--sky:#c15e54;--moon:#ffb574}
+header,.tools,.identity,.entry,.watch,.role,.actions,.under,.scene-label,.bookline{display:flex;align-items:center}
+header{justify-content:space-between;position:absolute;top:0;left:0;right:0;padding:18px 3vw;z-index:1;pointer-events:none}
+header>*{pointer-events:auto}
+.identity{gap:10px;font:700 clamp(15px,1.9vw,24px) var(--serif);letter-spacing:.13em;text-transform:uppercase}
+.identity svg{width:40px;height:42px}
+.tools{gap:10px}
+.tools button,.secondary{color:var(--cream);background:#0d1d30dc;border:1px solid #8bb2ba73;border-radius:8px;font-weight:600;font-size:14px;min-height:40px;padding:8px 14px}
+.tools .help{padding:0;font:700 23px var(--serif);width:40px;border-radius:100%}
+.tools button:hover,.secondary:hover{border-color:var(--cream)}
+.bookline{gap:7px}
+.bookline svg{width:18px;height:18px}
+main{min-height:100%;display:flex;flex-direction:column;align-items:center;position:relative}
+.scene{height:clamp(205px,34vh,420px);position:absolute;inset:0 0 auto;overflow:hidden;pointer-events:none;mask-image:linear-gradient(#000 59%,transparent 96%)}
+.scene>svg{width:100%;height:100%;display:block}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 36%,#0918286e 58%,#081722bd 80%,transparent),linear-gradient(transparent 45%,#0b1928 98%);mask-image:linear-gradient(#000 75%,transparent)}
+.orb{position:absolute;width:clamp(64px,11vh,128px);aspect-ratio:1;left:50%;top:16%;transform:translateX(-50%);color:var(--moon);filter:drop-shadow(0 0 22px #ffeec988)}
+.orb svg{width:100%;height:100%}
+@keyframes glint{0%,100%{opacity:.3}50%{opacity:1}}
+.star{animation:glint 3s ease-in-out infinite}
+@keyframes smoke{0%,100%{opacity:.28;translate:0 0}50%{opacity:.5;translate:2px -4px}}
+.smoke{animation:smoke 4s ease-in-out infinite}
+@keyframes blades{to{transform:rotate(360deg)}}
+.mill{transform-origin:55px 49px;animation:blades 32s linear infinite}
+.headline{position:relative;margin-top:clamp(106px,18vh,200px);text-align:center;width:min(96%,950px);text-shadow:0 2px 8px #07111e}
+.scene-label{gap:11px;justify-content:center;color:var(--gold);text-transform:uppercase;font:bold 13px var(--sans);letter-spacing:.2em}
+.scene-label:before,.scene-label:after{content:"";width:58px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.scene-label:after{transform:scaleX(-1)}
+h1{margin:5px 0 6px;font:500 clamp(31px,min(4vw,6.2vh),66px)/1.05 var(--serif);letter-spacing:-.025em}
+.subtitle{font-size:clamp(14px,1.9vh,19px);color:#e2efeb;font-weight:500;max-width:95%;margin:auto;text-wrap:balance}
+.field{width:min(1120px,94%);flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 0 18px;gap:clamp(12px,2.3vh,27px);position:relative}
+.watch{justify-content:space-between;gap:12px;color:var(--ice);font-size:14px}
+.watch:before,.watch:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#93b4b975)}
+.watch:after{transform:scaleX(-1)}
+.watch b{color:var(--gold)}
+.news{text-align:center;font-size:14px;line-height:1.35;color:var(--cream);text-wrap:balance;overflow-wrap:anywhere}
+.news em{color:var(--aqua);font-style:normal}
+.lane{display:flex;flex-wrap:wrap;gap:clamp(10px,1.1vw,16px);justify-content:center}
+.house{
+  position:relative;display:flex;flex:0 0 calc(100% / var(--columns) - clamp(10px,1.1vw,16px));
+  flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;
+  border:1px solid #527380;border-radius:45% 45% 12px 12px / 32% 32% 12px 12px;
+  background:linear-gradient(transparent 40%,#0e2130 78%),radial-gradient(ellipse at 50% 53%,var(--tint),#172839 73%);
+  box-shadow:0 6px 18px #040c1773,inset 0 0 0 4px #0f202a80;
+  text-align:center;transition:border-color .2s,box-shadow .2s,translate .2s;
+  padding:3px 3px 12px;
+}
+.cottage{display:block;width:min(98%,var(--size));height:var(--size)}
+.house .name{font:bold clamp(17px,min(2vw,2.65vh),26px)/1.15 var(--serif);display:block;width:94%}
+.badge{color:var(--ice);font-size:13px;margin-top:4px;display:block}
+.place{position:absolute;top:10%;left:5%;display:grid;place-items:center;width:30px;height:30px;border-radius:100%;font:bold 15px var(--serif);background:#0b1a2b;border:1px solid var(--tint);color:#fff1d1}
+.house.you,.house.you .place{border-color:var(--gold)}
+.house.you .badge,.house.known .badge{color:var(--gold)}
+.house.dead{filter:saturate(.4);background:#101925;border-color:#395265}
+.house.dead .cottage{opacity:.55}
+.house.dead .name{text-decoration:line-through;color:#bbc4cf}
+button.house:hover{translate:0 -4px;border-color:var(--cream)}
+.house[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 26px #ffc56744;translate:0 -4px}
+.house[aria-pressed=true] .place{background:var(--gold);color:var(--ink)}
+.house[aria-pressed=true]:after{content:"✓";position:absolute;right:6%;top:9%;display:grid;place-items:center;color:var(--ink);background:var(--gold);height:26px;width:26px;border-radius:50%;font-weight:bold}
+.under{justify-content:center;gap:10px;flex-wrap:wrap;overflow-wrap:anywhere}.under>span{min-width:0;max-width:75%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.under:empty{display:none}
+.under button{color:var(--aqua);font:600 14px var(--sans);text-decoration:underline;text-underline-offset:4px;min-height:36px;padding:6px}
+footer{background:#081726e8;border-top:1px solid #64808d77;width:100%;margin-top:auto}
+.entry{justify-content:space-between;gap:12px;padding:18px 0;margin:auto;width:min(1120px,94%)}
+.role{gap:12px;max-width:48%;text-align:left}
+.role svg{width:60px;height:60px;flex:none}
+.role b{display:block;font:bold 22px var(--serif);color:var(--gold)}
+.role small{font:500 14px var(--sans);color:#d6e4eb}
+.actions{justify-content:flex-end;gap:10px;flex:1;min-width:0;flex-wrap:wrap}
+.actions:empty{display:none}
+.actions>span{font-size:15px;color:var(--aqua);text-align:right;overflow-wrap:anywhere}
+.primary,dialog .btn{font:700 17px var(--sans);min-height:46px;min-width:145px;color:#241711;background:linear-gradient(#ffe3ac,#e9a861);border:1px solid var(--gold);box-shadow:0 3px #935934;border-radius:8px;padding:9px 16px;letter-spacing:0}
+.primary:disabled{background:#243948;color:var(--ice);border-color:#5e7782;box-shadow:none;opacity:1}
+input{background:#07101e;color:#ffefda;border:1px solid #678696;border-radius:8px;font-size:16px;padding:12px;flex:1;min-width:120px;user-select:text}
+input::placeholder{color:#b4c8d1}
+dialog{width:min(510px,92%);border-radius:15px;background:var(--paper);color:var(--cream);border:1px solid #b99765;font-size:15px;box-shadow:0 20px 80px #0009;overflow-wrap:anywhere}
+dialog h2.heavy{font:bold 30px var(--serif);color:var(--gold);letter-spacing:0}
+dialog b{color:var(--gold)}
+dialog p{font-weight:500}
+dialog hr{border:0;border-top:1px solid #457182}
+@media(min-width:701px){
+ .lane{--size:clamp(85px,22vh,200px)}
+ .lane.two{--size:clamp(62px,11vh,130px)}
+ .lane.two .house{padding-bottom:9px}
+ .entry:has(input) .role{max-width:39%}
+}
+@media(min-width:701px) and (max-height:720px){
+ .headline{margin-top:85px}.orb{top:8%;width:66px}
+ .field{padding:8px 0;gap:9px}
+ .entry{padding:12px 0}
+ .lane.two{--size:60px}
+ .house .badge{margin-top:0}
+}
+@media(max-width:700px){
+ header{padding:12px 14px}.tools{gap:6px}.identity{font-size:16px;gap:5px;letter-spacing:.07em}.identity svg{width:29px}
+ .tools button{font-size:13px;min-height:37px;padding:6px 10px}.tools .help{width:37px;height:37px}
+ .bookline svg{display:none}
+ .scene{height:230px}.orb{width:60px;top:23%}
+ .headline{margin-top:111px}
+ h1{font-size:clamp(27px,8vw,36px);margin:5px 0}
+ .scene-label{font-size:11px}
+ .subtitle{font-size:14px}
+ .field{gap:10px;padding:10px 0;width:94%}
+ .watch{font-size:13px;gap:6px;flex-wrap:wrap;justify-content:center}
+ .watch:before,.watch:after{display:none}
+ .news{font-size:13px;flex-basis:100%}
+ .lane{gap:8px}
+ .house,.lane.two .house{flex:0 0 calc(50% - 4px);height:clamp(62px,8.3vh,88px);border-radius:10px;display:grid;grid-template-columns:40% 60%;grid-template-rows:55% 45%;padding:0;text-align:left;align-items:end;background:radial-gradient(ellipse at 18% 50%,color-mix(in srgb,var(--tint) 34%,#13232f),#0c1d2d 70%)}
+ .cottage{grid-row:1/3;align-self:center;width:100%;height:90%}
+ .house .name{font-size:17px}
+ .badge{align-self:start;font-size:12px;margin-top:3px}
+ .place{width:21px;height:21px;left:1px;top:1px;font-size:12px}
+ .house[aria-pressed=true]:after{right:-4px;top:-7px;width:20px;height:20px;font-size:12px}
+ .entry{flex-direction:column;padding:10px 0 14px;gap:10px}
+ .role{max-width:100%;width:100%;gap:8px}.role svg{width:40px;height:40px}.role b{font-size:18px}.role small{font-size:13px}
+ .actions{width:100%;justify-content:center;gap:8px}.actions button{flex:auto;font-size:15px;padding:9px}
+ .actions input{flex:1 0 100%;height:40px}.actions>span{text-align:center;font-size:14px}
+ .under{font-size:13px;gap:4px}.under>span{flex:1}.field:has(.lane.two .house:nth-child(9)) .house{height:clamp(49px,7.4vh,72px)}
+}
+@media(max-width:700px) and (max-height:770px){
+ .headline{margin-top:66px}.orb{width:40px;top:8%}
+ .lane.two .house{height:56px}
+ .field{gap:7px}
+ .role svg{width:32px;height:32px}
+}
+</style>
+</head>
+<body>
+<main id="game"></main>
+<script>
+(function(){
+  "use strict";
+  var esc=Arcade.escape;
+  var wolf='<path fill="#2c6172" d="M32 62 17 47 4 39 9 31 3 6 24 17 32 15 40 17 61 6 55 31 60 39 47 47Z"/><path fill="#93dccc" d="M7 11 13 29 22 20 31 37 32 25 33 37 42 20 51 29 57 11 40 20 32 18 24 20ZM8 38 26 39 32 50 38 39 56 38 42 49 32 58 22 49Z"/><path fill="#ffbe62" d="M13 28 28 32 24 36 18 34ZM51 28 36 32 40 36 46 34Z"/><path fill="#091c29" d="M26 48H38L32 55Z"/>';
+  function sigil(role){
+    var signs={
+      Wolf:wolf,
+      Seer:'<path d="M6 32Q32 2 58 32Q32 62 6 32Z" fill="#b1e2dd"/><circle cx="32" cy="32" r="13" fill="#24516d"/><path fill="#ffd188" d="M32 20 38 32 32 44 26 32ZM32 1 35 12H29ZM32 63 29 52H35Z"/>',
+      Doctor:'<path fill="#79c9aa" d="M32 3 56 12Q58 46 32 61Q6 46 8 12Z"/><path fill="#226259" d="M32 10 49 17Q50 40 32 53Q14 40 15 17Z"/><path fill="#ffde9e" d="M28 18H36V27H44V35H36V43H28V35H20V27H28Z"/>',
+      Villager:'<path fill="none" stroke="#ebac63" stroke-width="3" d="M23 16Q32 -9 41 16M16 18 21 53H43L48 18Z"/><path fill="#92c6c3" d="M11 21 23 10H41L53 21ZM14 59 19 50H45L50 59Z"/><path fill="#ffbc53" d="M31 25Q54 50 31 48Q18 46 27 33L30 38Z"/><path fill="#ffefaf" d="M33 34Q43 47 32 48Q26 46 33 34"/>',
+      Observer:'<circle cx="32" cy="32" r="26" fill="#ffdca1"/><circle cx="43" cy="24" r="22" fill="#132a3d"/>'
+    };
+    return '<svg viewBox="0 0 64 64" aria-hidden="true">'+signs[role]+'</svg>';
+  }
+  function pine(x,y,h,color){
+    return '<path transform="translate('+x+' '+y+') scale('+h/100+')" fill="'+color+'" d="M0 0 -26 0 -10 -24 -21 -19 -7 -46 -16 -41 -5 -65 -10 -62 0 -100 11 -62 6 -65 16 -41 8 -45 23 -19 12 -24 28 0Z"/>';
+  }
+  function landscape(){
+    var sky='<div class="scene" aria-hidden="true"><svg viewBox="0 0 1200 320" preserveAspectRatio="none"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="var(--top)"/><stop offset=".69" stop-color="var(--sky)"/></linearGradient></defs><rect width="1200" height="320" fill="url(#sky)"/>';
+    for(var i=1;i<=76;i++){
+      var x=i*277%1200,y=(i*149+i*i)%158;
+      sky+='<path class="star" style="animation-delay:-'+(i%13)*.27+'s" fill="#ffe5ae" transform="translate('+x+' '+y+') scale('+(i%6===1?1:.35)+')" d="M0 -7 1 -1 5 0 1 1 0 7 -1 1 -5 0 -1 -1Z"/>';
+    }
+    sky+='<path fill="var(--ridge)" d="M0 113 66 154 194 66 260 138 312 99 418 192 502 140 631 228 830 110 886 158 981 64 1121 142 1200 91V320H0Z"/>';
+    sky+='<path fill="var(--mist)" opacity=".4" d="M109 124 194 66 260 138 193 91 214 129 172 98 169 113 157 106ZM886 158 981 64 1070 114 1010 97 1023 110 980 91 954 127 962 104ZM260 138 312 99 363 144 310 115Z"/>';
+    sky+='<path d="M0 190 90 166 322 199 566 223 830 220 1070 163 1200 190V320H0Z" fill="var(--hill)"/>';
+    for(i=0;i<126;i++)sky+=pine(i*10,207+Math.sin(i*0.115)*18,21+(i*29)%31,'var(--hill)');
+    for(i=0;i<72;i++){
+      x=i*18;
+      sky+=pine(x,278,73+(i*29)%49+Math.pow(Math.abs(x-600)/600,3)*95,'var(--tree)');
+    }
+    return sky+'</svg><div class="orb"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="53" fill="none" stroke="currentColor" opacity=".65"/><circle cx="55" cy="55" r="46" fill="currentColor"/><path opacity=".45" fill="#edbf8e" d="M13 48Q23 5 64 13Q45 16 43 31L29 32 32 53 17 64ZM68 90 85 66 96 64Q92 86 68 90Z"/><g fill="#edbf8e" opacity=".36"><circle cx="36" cy="69" r="10"/><circle cx="42" cy="48" r="5"/><circle cx="81" cy="42" r="6"/></g></svg></div></div>';
+  }
+  var paints=["#e99469","#74c1b5","#bd98d5","#eba947","#809fe0","#ca817e","#9ac675","#eeb396","#7bbccc","#c9a3a0"];
+  function mill(hue){
+    var sails="";
+    for(var angle=0;angle<360;angle+=90){
+      sails+='<g transform="rotate('+angle+' 55 49)"><path fill="#f7d098" stroke="#142837" stroke-width="2" d="M54 47V3H43V36H54"/><path stroke="#8c6141" d="M44 9H53M44 16H53M44 23H53M44 30H53"/></g>';
+    }
+    return '<path fill="#895041" stroke="#122232" stroke-width="3" d="M74 75H117V106H74Z"/><path fill="'+hue+'" stroke="#122232" stroke-width="3" d="M65 53H103L125 77H68Z"/><path fill="#ffdc75" stroke="#3b3040" stroke-width="2" d="M95 84H108V99H95ZM102 85V99"/>'+
+      '<path d="M31 107L40 38H73L86 107Z" fill="#dfaa78" stroke="#19293b" stroke-width="3"/><path fill="#955845" d="M67 40 73 40 84 105 74 105Z"/>'+
+      '<path fill="'+hue+'" stroke="#122232" stroke-width="3" d="M30 40 56 13 83 40Z"/><path d="M47 107V91A9 9 0 0 1 65 91V107Z" fill="#453134"/>'+
+      '<path d="M33 75H82" stroke="#583f3c" stroke-width="4"/><g class="mill">'+sails+'<circle cx="55" cy="49" r="6" fill="#ffb75d" stroke="#192839" stroke-width="3"/></g>';
+  }
+  function tower(hue){
+    return '<path fill="#d09a66" stroke="#142233" stroke-width="3" d="M31 64H96V107H31Z"/><path fill="'+hue+'" stroke="#142233" stroke-width="3" d="M21 70L46 41H92V70Z"/>'+
+      '<path fill="none" stroke="#ffda9d" stroke-width="3" d="M24 67 46 42H90M37 56H78"/><path stroke="#2e2d32" stroke-width="3" fill="#ffca74" d="M39 94V83A5 5 0 0 1 49 83V94ZM56 94V83A5 5 0 0 1 66 83V94Z"/>'+
+      '<path fill="#ecb880" stroke="#142233" stroke-width="3" d="M78 43H114V107H78Z"/><path fill="'+hue+'" stroke="#142233" stroke-width="3" d="M70 45L96 5 122 45Z"/>'+
+      '<path stroke="#875543" stroke-width="4" d="M77 71H114"/><circle cx="96" cy="57" r="9" fill="#ffcf77" stroke="#67403c" stroke-width="2"/><path d="M96 51V57L101 59" stroke="#553c3d" stroke-width="2" fill="none"/>'+
+      '<path fill="#492f39" d="M86 107V88A10 10 0 0 1 106 88V107Z"/><path fill="#ffe8ad" d="M96 3 99 10 105 12 99 14 96 21 93 14 87 12 93 10Z"/>';
+  }
+  function lodge(hue){
+    var windows="";
+    for(var x=39;x<=110;x+=17){
+      windows+='<path d="M'+x+' 61h9v12h-9Z" stroke="#653c34" stroke-width="2" fill="#ffd477"/>';
+    }
+    return '<path fill="#dfa36e" stroke="#0a2030" stroke-width="3" d="M31 49H119V107H31Z"/><path fill="'+hue+'" stroke="#0a2030" stroke-width="3" d="M21 55L37 25H112L129 55Z"/>'+
+      '<path stroke="#fff0bd" stroke-width="3" fill="none" d="M24 51 37 26H111L125 51"/><path stroke="#773c3b" stroke-width="3" d="M35 35H114M30 45H120M30 78H120M36 79V107M112 79V107"/>'+
+      '<path fill="#e8c794" d="M57 39 74 16 91 39Z"/><path stroke="#172633" stroke-width="5" d="M54 40 74 12 94 40" fill="none"/><circle cx="74" cy="32" r="6" fill="#ffbf58" stroke="#6c4533" stroke-width="2"/>'+
+      windows+'<path fill="#49343b" d="M67 107V89A7 7 0 0 1 81 89V107Z"/><path fill="#ffda70" stroke="#663938" stroke-width="2" d="M44 85H58V97H44ZM89 85H103V97H89Z"/>';
+  }
+  function cottage(seat,dead){
+    var hue=paints[seat-1];
+    var svg='<svg class="cottage" viewBox="0 0 150 120" aria-hidden="true">';
+    svg+='<path fill="#121f30" opacity=".65" d="M0 105Q37 80 56 95Q110 70 150 104L150 112H0Z"/>';
+    svg+=pine(25,105,42+13*(seat%3),"#184453")+pine(128,109,74-12*(seat%3),"#163540");
+    svg+=pine(11,107,42,"#0a2430")+pine(138,110,34,"#0a2430");
+    svg+='<ellipse cx="75" cy="109" rx="65" ry="6" fill="#081725"/>';
+    if(dead) return svg+'<path fill="#68818d" d="M44 105V64A30 30 0 0 1 104 64V105Z"/><path fill="#263b50" d="M47 105V64A27 27 0 0 1 101 64V105Z"/><path fill="#9cb3bd" d="M75 48 79 63 88 68 79 72 75 90 71 72 62 68 71 63Z"/></svg>';
+    var tall=seat%3===0;
+    var peak=tall?13:seat%3===1?24:17;
+    svg+='<g transform="'+(seat%2?'translate(150 0) scale(-1 1)':'')+'">';
+    if(seat%5===2)return svg+mill(hue)+'</g></svg>';
+    if(seat%5===3)return svg+tower(hue)+'</g></svg>';
+    if(seat%5===0)return svg+lodge(hue)+'</g></svg>';
+    svg+='<path class="smoke" d="M96 35Q107 27 97 21T103 4" stroke="#fff6db" stroke-linecap="round" stroke-width="5" fill="none"/>';
+    svg+='<path fill="#a56749" stroke="#192435" stroke-width="3" d="M89 56V33H104V59Z"/><path fill="#ffce88" d="M87 31H106V36H87Z"/>';
+    svg+='<path d="M35 63H114V107H35Z" fill="#855444" stroke="#0a1b2a" stroke-width="3"/>';
+    svg+='<path d="M30 64L60 '+peak+' H96L123 64Z" fill="'+hue+'" stroke="#091c2c" stroke-width="4"/>';
+    svg+='<path d="M30 64L60 '+peak+' H96L123 64Z" fill="#281033" opacity=".28"/>';
+    for(var row=0;row<4;row++){
+      var off=peak+(64-peak)*(row+1)/5;
+      svg+='<path d="M'+(63+row*5)+' '+off+'h'+(37+row)+'" stroke="'+hue+'" stroke-width="3"/>';
+    }
+    svg+='<path d="M34 107V62L61 '+peak+' 89 62V107Z" fill="#e3a66e" stroke="#142237" stroke-width="4"/>';
+    svg+='<path d="M24 67L61 '+(peak-6)+' 98 67 87 66 61 '+(peak+10)+' 35 66Z" fill="'+hue+'" stroke="#132336" stroke-width="3"/>';
+    svg+='<path d="M32 59L61 '+(peak-3)+' 89 59M60 '+(peak-3)+'H96L121 60" fill="none" stroke="#ffdaad" stroke-width="3"/>';
+    svg+='<path d="M35 68H88M35 99H88M39 68V99M82 68V99" stroke="#75493a" stroke-width="3"/>';
+    svg+='<path fill="#3f3034" d="M53 108V81A8 8 0 0 1 69 81V108Z"/><circle cx="65" cy="93" r="1.7" fill="#ffe19b"/>';
+    svg+='<g fill="#ffde77" stroke="#563739" stroke-width="2"><path d="M95 75H108V92H95Z"/><path d="M40 76H49V88H40ZM73 76H82V88H73Z"/><circle cx="61" cy="54" r="8"/><path d="M61 46V62M53 54H69M101 75V92M95 83H108"/></g>';
+    svg+='<path d="M44 110L54 105H69L80 110Z" fill="#ecc787"/><path d="M31 109V97M25 109V101M112 109V101M120 109V95" stroke="#77b5a1" stroke-width="3"/><path d="M29 97H34M117 95H123M24 100H27M110 100H114" stroke="'+hue+'" stroke-width="5"/>';
+    return svg+'</g></svg>';
+  }
+  var jobs={
+    Wolf:["Choose your prey","Hunt a villager. Your pack wins when wolves equal or outnumber the rest."],
+    Villager:["Who do you suspect?","Mark a private hunch. Only you see it, and it has no effect on tonight’s hunt."],
+    Doctor:["Who will you protect?","Guard one person, including yourself. You can’t guard the same door twice running."],
+    Seer:["Look beyond the door","Choose someone to learn at dawn whether they’re a wolf."],
+  };
+  var verbs={hunt:"Hunt",suspect:"Mark",inspect:"Inspect",guard:"Guard",vote:"Vote"};
+  function named(v,seat){return "#"+seat+" "+esc(v.players[seat-1].name);}
+  function caption(v){
+    var self=v.players[v.me-1];
+    if(v.phase==="over")return [v.quiet===3?"A fragile truce":v.wolvesLeft?"The wolves prevail":"The village survives",v.quiet===3?"Three peaceful rounds end in a draw.":"Every role is revealed. Open the journal to trace the votes."];
+    if(!self)return ["Watching the village","Living roles stay hidden until the end."];
+    if(!self.alive)return ["You walk among ghosts","Your team can still win. Speak only with the dead in eliminated chat."];
+    if(v.mine)return [v.phase==="night"?"Your choice is sealed":v.phase==="debate"?"Ready to vote":"Your vote is sealed",v.phase==="night"?"Wait for dawn. The village is silent.":"Keep talking in room chat while the others decide."];
+    if(v.phase==="debate")return ["The village gathers","Question each other in room chat. Give a public statement or signal you’re ready."];
+    if(v.phase==="vote")return ["Who faces the gallows?","Vote in secret. Eliminate the top suspect. A tie spares everyone."];
+    return jobs[v.privateRole];
+  }
+  function report(v,d){
+    if("lynched" in d)return d.lynched?named(v,d.lynched)+" was lynched · "+v.players[d.lynched-1].role:"No one was lynched";
+    return d.night?named(v,d.night)+" died · "+v.players[d.night-1].role:"Everyone survived the night";
+  }
+  function clue(v,n){
+    var who="#"+n.target;
+    if(n.finding)return who+" belongs to "+(n.finding==="Wolf"?"the pack":"the village");
+    if(n.prey)return "Marked "+who+" · Pack hunted #"+n.prey;
+    return (v.privateRole==="Doctor"?"Protected ":"Suspected ")+who;
+  }
+  function journal(v){
+    var names=v.players.map(function(p){return named(v,p.seat);}).join(" · ");
+    var notes=v.notes.map(function(n){
+      var notes=(n.pack||[]).map(function(mark){
+        return '<br>  #'+mark.from+' → #'+mark.target+' '+esc(mark.note);
+      }).join("");
+      return "Night "+n.round+" — "+clue(v,n)+notes;
+    }).join("<br>");
+    var records=v.history.slice().reverse().map(function(d){
+      var vote=d.votes?'<p>'+report(v,d)+'.<br>'+d.votes.map(function(b){return "#"+b.from+" → "+(b.target?"#"+b.target:"abstained");}).join(" · ")+'</p>':"";
+      return '<hr><p><b>Day '+d.round+'</b><br>'+report(v,{night:d.night})+'</p>'+vote;
+    }).join("");
+    return '<p>'+names+'</p>'+(notes?'<p><b>Your private notes</b><br>'+notes+'</p>':"")+(records||"<p>The first dawn will bring news.</p>")+
+      (v.quiet?'<p>Consecutive peaceful rounds · '+v.quiet+'/3</p>':'');
+  }
+  function letters(v){
+    var rows=v.packMarks||v.statements;
+    return rows.map(function(item){
+      return '<p><b>'+named(v,item.from)+(item.target?" → #"+item.target:"")+'</b><br>'+esc(item.text||item.note||"")+'</p>';
+    }).join("");
+  }
+  function updateLetters(v,api){
+    var pack=!!v.packMarks,rows=v.packMarks||v.statements;
+    var recent=rows.at(-1);
+    var short=recent?(recent.text||recent.note||""):"";
+    var line=recent?'#'+recent.from+(recent.target?" → #"+recent.target:"")+' “'+esc(short.slice(0,46))+(short.length>46?'…':'')+'”':'';
+    var html=(pack||line)?'<span>'+(pack?'Pack only · Leader #'+v.leader+' ':'')+line+'</span>':'';
+    if(rows.length)html+=' <button type="button" id="letters">'+(pack?'Pack notes':'Statements')+' ('+rows.length+')</button>';
+    var panel=api.root.querySelector(".under");
+    if(panel.dataset.content!==html){panel.dataset.content=html;panel.innerHTML=html;}
+    var page=document.querySelector("dialog[open] .letters");
+    if(page)page.innerHTML=letters(v);
+  }
+  function homes(m,api){
+    var v=m.v;
+    return v.players.map(function(p){
+      var idx=m.actions.findIndex(function(a){return a.target===p.seat;});
+      var you=v.me===p.seat;
+      var label=(you?"You · ":"")+(!p.alive?"Dead · ":"")+(p.role||"Unknown");
+      var body='<span class="place">'+p.seat+'</span>'+cottage(p.seat,!p.alive)+'<span class="name clip" title="'+esc(p.name)+'">'+esc(p.name)+'</span><span class="badge">'+label+'</span>';
+      var tag=idx<0?"div":"button";
+      var attrs=idx<0?"":api.attrs(idx,verbs[m.actions[idx].type]+" #"+p.seat+" "+p.name+(you?" (you)":""))+'aria-pressed="false" type="button"';
+      return '<'+tag+' '+attrs+' class="house'+(you?" you":"")+(p.alive?"":" dead")+(p.role?" known":"")+'" style="--tint:'+paints[p.seat-1]+'">'+body+'</'+tag+'>';
+    }).join("");
+  }
+  function controls(m,api){
+    var v=m.v;
+    if(!m.actions.length){
+      var d=v.mine;
+      return d?'<span>'+(d.target?verbs[d.type]+" · "+named(v,d.target):d.type==="abstain"?"Abstained":"Ready")+'</span>':"";
+    }
+    function exact(type,label,cls){return api.press(m.actions.findIndex(function(d){return d.type===type;}),label,cls);}
+    if(v.phase==="debate")return '<input id="speech" aria-label="Public statement" maxlength="140" placeholder="Public statement…">'+exact("ready","Ready","secondary")+exact("speak","Speak & ready","primary");
+    var note=v.packMarks?'<input id="note" maxlength="100" aria-label="Note for living wolves" placeholder="Private pack note…">':"";
+    return note+(v.phase==="vote"?exact("abstain","Abstain","secondary"):"")+'<button type="button" id="confirm" class="primary" disabled>Pick a door</button>';
+  }
+  var help='<p><b>The village</b> must catch every wolf. <b>Wolves</b> win as soon as they equal or outnumber the other living players. The dead win with their side. Three full rounds without a death draw.</p>'+
+    '<p><b>Night · 60 seconds</b><br>Choose a house, then confirm. Wolves pick one victim together. A tied hunt follows the rotating pack leader. Send a short private note with your hunt when you have a pack. Room chat is silent.</p>'+
+    '<p>The Doctor can protect anyone, including themselves, but can’t repeat a target. The Seer learns whether one other player is a wolf. Villagers record a private suspicion. A missed turn picks the first eligible door.</p>'+
+    '<p><b>Day · 90 seconds</b><br>Debate in room chat. Speak &amp; ready publishes your statement. Ready skips it. Chat stays open while waiting and voting. When everyone is ready or time runs out, voting begins.</p>'+
+    '<p><b>Vote · 60 seconds</b><br>The most votes lynch one player. Ties spare everyone. A missed vote abstains. The journal records every revealed ballot and your private clues. The dead can speak only in eliminated chat.</p>'+
+    '<p><b>Roles</b><br>One Seer and one Doctor serve the village. There are one, two or three wolves at 5, 7 or 10 seats respectively. All others are Villagers.</p>'+
+    '<p><b>Keyboard</b><br>Tab to a door. Use arrows to move, Enter to pick and Enter again to confirm. Escape clears a choice or closes this book.</p>';
+  var selected=-1;
+  var lastKey="";
+  function pick(m,api,index){
+    selected=index;
+    api.root.querySelectorAll("button.house").forEach(function(el){el.setAttribute("aria-pressed",String(Number(el.dataset.actionIdx)===index));});
+    var confirm=api.root.querySelector("#confirm");
+    var d=m.actions[index];
+    confirm.disabled=!d;
+    confirm.textContent=d?verbs[d.type]+" #"+d.target:"Pick a door";
+    if(d)playgent.sound("ui.tick");
+  }
+  function click(el,m,api){
+    if(el.id==="book"){api.modal("Village journal",journal(m.v));return true;}
+    if(el.id==="letters"){api.modal(m.v.packMarks?"Pack notes":"Statements",'<div class="letters">'+letters(m.v)+'</div>');return true;}
+    var idx=Number(el.dataset.actionIdx);
+    if(el.classList.contains("house")){
+      pick(m,api,idx);
+      return true;
+    }
+    if(el.id==="confirm" && selected>=0){
+      var note=api.root.querySelector("#note");
+      api.submit(selected,note?{note:note.value.trim()}:undefined);
+      playgent.sound("card.place");
+      return true;
+    }
+    if(el.dataset.actionType==="speak"){
+      var speech=api.root.querySelector("#speech");
+      if(!speech.value.trim()){speech.setCustomValidity("Write a statement or choose Ready.");speech.reportValidity();return true;}
+      api.submit(idx,{text:speech.value.trim()});
+      playgent.sound("ui.confirm");
+      return true;
+    }
+    return false;
+  }
+  function keydown(e,m,api){
+    if(e.isComposing||e.repeat)return;
+    var el=e.target;
+    var root=api.root;
+    if(e.key==="Escape" && selected>=0){pick(m,api,-1);playgent.sound("ui.cancel");return;}
+    if(e.key==="Enter" && el.tagName==="INPUT"){
+      e.preventDefault();
+      root.querySelector(el.id==="note"?"#confirm":'[data-action-type="speak"]').click();
+      return;
+    }
+    if(!el.classList.contains("house"))return;
+    var doors=Array.from(root.querySelectorAll("button.house"));
+    var i=doors.indexOf(el);
+    if(e.key==="Enter" && el.getAttribute("aria-pressed")==="true"){
+      e.preventDefault();root.querySelector("#confirm").click();
+    }
+    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){
+      e.preventDefault();
+      var dir=e.key==="ArrowRight"||e.key==="ArrowDown"?1:-1;
+      doors[(i+dir+doors.length)%doors.length].focus();
+    }
+  }
+  function render(m,api){
+    var root=api.root,v=m.v;
+    var key=JSON.stringify([m.ctx.myId,v.me,v.phase,v.round,v.players,v.notes,v.mine,m.actions]);
+    root.onkeydown=function(e){keydown(e,m,api);};
+    if(lastKey===key){updateLetters(v,api);return;}
+    var focused=root.contains(document.activeElement);
+    lastKey=key;selected=-1;
+    var n=v.players.length,living=v.players.filter(function(p){return p.alive;}).length;
+    var headings=caption(v);
+    var latest=v.history.at(-1),privateNote=v.notes.at(-1);
+    var title={night:"Night",debate:"Day",vote:"Vote",over:"Epilogue"}[v.phase]+" "+v.round;
+    var job=v.privateRole||"Observer";
+    var objective=job==="Observer"?"Watch the hunt unfold.":job==="Wolf"?"Bring the pack to parity.":"Find and eliminate every wolf.";
+    var news=latest?report(v,latest):"";
+    if(privateNote&&v.phase!=="over")news+=(news?" · ":"")+'<em>'+clue(v,privateNote)+'</em>';
+    var book='<button type="button" class="bookline" id="book"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 3Q6 2 10 5Q14 2 19 3V16Q14 15 10 18Q6 15 1 16ZM10 5V18" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>Journal</button>';
+    root.innerHTML=landscape()+'<header><div class="identity">'+sigil("Wolf")+'Werewolf</div><div class="tools">'+book+Arcade.help+'</div></header>'+
+      '<div class="headline" aria-live="polite"><div class="scene-label">'+title+'</div><h1>'+headings[0]+'</h1><div class="subtitle">'+headings[1]+'</div></div>'+
+      '<section class="field" aria-label="Village"><div class="watch"><span>'+living+' alive · <b>'+v.wolvesLeft+(v.wolvesLeft===1?' wolf':' wolves')+'</b></span><div class="news">'+news+'</div></div>'+
+      '<div class="lane'+(n>5?' two':'')+'" style="--columns:'+ (n>5?Math.ceil(n/2):5)+'">'+homes(m,api)+'</div><div class="under" aria-live="polite"></div></section>'+
+      '<footer><div class="entry"><div class="role">'+sigil(job)+'<div><b>'+(v.me?'You · '+job:job)+'</b><small>'+objective+'</small></div></div><div class="actions">'+controls(m,api)+'</div></div></footer>';
+    updateLetters(v,api);
+    var speech=root.querySelector("#speech");
+    if(speech)speech.oninput=function(){speech.setCustomValidity("");};
+    if(focused)(speech||root.querySelector("button.house")||root.querySelector("#book")).focus({preventScroll:true});
+    if(m.step && m.prev.phase!==v.phase){
+      api.animate(root.querySelector(".orb"),[{opacity:.3,marginTop:"16px"},{opacity:1,marginTop:0}],500);
+      api.animate(root.querySelector(".headline"),[{opacity:.5,translate:"0 8px"},{opacity:1,translate:"0 0"}],330);
+      if(v.phase!=="over")playgent.sound(v.phase==="debate"?"info.reveal":"info.neutral.change");
+    }
+  }
+  Arcade.mount({slug:"werewolf",title:"How to play",help:help,motion:Motion,render:render,click:click});
+})();
+</script>
+</body>
+</html>

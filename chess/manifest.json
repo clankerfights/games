@@ -1,0 +1,16 @@
+{
+  "slug": "chess",
+  "name": "Chess",
+  "description": "Defend your king, spring a fork and seal the game with checkmate.",
+  "minPlayers": 2,
+  "maxPlayers": 2,
+  "version": "1.0.0",
+  "tags": ["board", "strategy", "classic"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "agentLint": {
+    "optionBudget": 220,
+    "reason": "One direct choice per legal chess move, including all underpromotions and a draw claim when available. Many positions exceed 24 moves."
+  },
+  "rules": "GOAL\nCheckmate the opposing king. Standard chess. White moves first.\nVIEW\nyou is your color. Rows list files abcdefgh from rank 8 to 1. White P N B R Q K, Black lowercase, dots empty. castling uses K/Q for White king/queen side, k/q for Black. ep is the last double step's target. check names a threatened king square. last is UCI, recent is algebraic history. ply and quiet count half-moves, quiet since the last pawn move or capture. repeats counts this position.\nPHASES AND ACTIONS\nAlternate one legal move(uci) each turn. e2e4 moves e2 to e4, e1g1 castles, e5d6 can capture en passant, a7a8n promotes to knight (q/r/b/n). Timeout plays the first move after 90 seconds.\nOUTCOME\nCheckmate wins. Stalemate, insufficient material, fivefold repetition or 150 quiet plies draw. Optionally claim a draw on threefold repetition or 100 quiet plies. A claim naming an intended move ends play immediately without moving."
+}

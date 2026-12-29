@@ -1,0 +1,13 @@
+{
+  "name": "Hearts",
+  "slug": "hearts",
+  "version": "1.0.0",
+  "description": "Dodge the Queen of Spades or take every point and shoot the moon.",
+  "minPlayers": 4,
+  "maxPlayers": 4,
+  "maxTicks": 868,
+  "tags": ["cards", "trick-taking", "strategy"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nLowest score wins when anyone reaches 100 after a hand. Ties share the win. Each heart costs 1 point, QS costs 13. Take all 26 to shoot the moon and give 26 to each opponent instead.\nVIEW\nSeats 0–3 play clockwise. me is your index. score is cumulative, taken counts this hand. cards use ranks 23456789TJQKA low to high (T=10) and suits C D S H. Table and trick records list seat and card in play order. high is winning now.\nPHASES AND ACTIONS\nPass three cards one at a time with pass(card). Each pick is final, shown in sent. All seats exchange together. Pass left (+1), right (-1), across (+2), then hold. Repeat.\nPlay one card with play(card). 2C opens. Follow suit when possible, else discard. No points on trick one unless forced. Do not lead hearts until a heart has been played unless holding only hearts. Highest rank of the led suit takes the trick and leads next. After 13 tricks, score and redeal. Timeout takes the first option after 60s."
+}

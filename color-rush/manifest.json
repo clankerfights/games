@@ -1,0 +1,12 @@
+{
+  "slug": "color-rush",
+  "name": "Color Rush",
+  "description": "Match either fruit card, hit both for another turn, and zap your rivals before they go out.",
+  "minPlayers": 2,
+  "maxPlayers": 6,
+  "version": "1.0.0",
+  "tags": ["cards", "strategy", "party"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nEmpty your six-card hand first.\nVIEW\nTrack lists two cards, old then new. A play drops the old card, shifts the new one left and enters on the right. Hand is private. Me and recent events use zero-based seats. Counts are hand sizes in seat order. Direction +1 means increasing seats, -1 decreasing, wrapping around.\nPLAY PHASE AND ACTIONS\nPlay(card) matches either track card by color or face (1–5, Flip, Zap). Match BOTH for rush(card) and take another turn. Rush can chain. Flip reverses direction before passing, or gives another turn with two players. Zap deals one to the next seat even on a Rush. Extra turns never stack. Wild(color) spends a Prism for any color different from the newest card, never Rush. It can then be matched by color only. Draw one and pass only when stuck. A draw leaves the track unchanged. Timeout after 60 seconds takes the first option.\nOUTCOME\nAn empty hand wins immediately. If the draw pile runs out, fewest cards wins, sharing ties."
+}

@@ -1,0 +1,12 @@
+{
+  "slug": "spades",
+  "name": "Spades",
+  "description": "Bid with your partner, cover a daring nil and break spades in a race to 500.",
+  "minPlayers": 4,
+  "maxPlayers": 4,
+  "version": "1.0.0",
+  "tags": ["cards", "teams", "trick-taking"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nReach 500 with your partner opposite. Gold seats 0 and 2 face Jade 1 and 3.\nVIEW\nCards use rank then suit (S spades, H hearts, C clubs, D diamonds). A K Q J T 9 to 2 high to low. Seats, bids and tricks start at seat 0. Unbid is null. Table is in play order, high is winning. History rows give the first seat, four cards clockwise, then the winner.\nPHASES AND ACTIONS\nSeat after dealer bids and leads first. Clockwise, bid(tricks) 1–13 or nil (0) to take none personally. Partners add bids. Then play(card) once per trick, following lead suit if possible. If void, play anything. Spades trump all other suits. Cannot lead spades until one is played unless holding only spades. Highest spade or highest of lead suit wins and leads next. Timeout bids 3 or plays the first legal card after 60s.\nSCORING AND OUTCOME\nAfter 13 tricks, make your combined bid for 10 per bid trick plus 1 per overtrick (bag), or lose 10 per bid trick if short. Each 10 bags costs 100 and clears 10. Each nil separately gains 100 for zero tricks or loses 100 otherwise. Failed nil tricks count toward team totals. Higher score wins when either reaches 500 or falls to −200. Ties continue. After 20 hands higher score wins or draw."
+}

@@ -1,0 +1,1159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Punchline Playoffs</title>
+    <style>
+      :root {
+        --bg: #0c1c39;
+        --ink: #19152e;
+        --sun: #ffdb66;
+        --mint: #57f2dc;
+        --ivory: #fffae6;
+        --red: #f14558;
+        --pop: #ffcf47;
+        --base: #cd7032;
+      }
+      body {
+        font-family: "Trebuchet MS", Arial, sans-serif;
+        color: var(--ivory);
+      }
+      .venue {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse at 50% 94%, #061428 0%, transparent 52%),
+          repeating-conic-gradient(
+            from 0deg at 50% 74%,
+            #c4fcff09 0deg 7deg,
+            transparent 7deg 14deg
+          ),
+          radial-gradient(ellipse at center, #147395, #12375d 70%, #0b1837);
+      }
+      .venue:before,
+      .venue:after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        inset-block: 0;
+        background: linear-gradient(180deg, #f8e5aa52, #ebf6ff00 84%);
+        clip-path: polygon(9% 0, 14% 0, 74% 96%, 14% 96%);
+        animation: beam 8s ease-in-out infinite alternate;
+      }
+      .venue:after {
+        scale: -1 1;
+        animation-delay: -4s;
+      }
+      @keyframes beam {
+        to {
+          transform: skewX(6deg);
+          opacity: 0.55;
+        }
+      }
+      .drape {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: clamp(48px, 18vw, 380px);
+        z-index: 1;
+      }
+      .right {
+        left: auto;
+        right: 0;
+        transform: scaleX(-1);
+      }
+      .show {
+        position: relative;
+        max-width: 930px;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin: auto;
+        padding: clamp(13px, 2.7vh, 32px) 22px 16px;
+      }
+      header,
+      .castLabel,
+      .performer,
+      .out,
+      .field,
+      .control,
+      .credit,
+      .award {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .wordmark {
+        font:
+          1000 italic clamp(17px, 2.3vw, 29px)/0.9 "Arial Black",
+          system-ui,
+          sans-serif;
+        letter-spacing: -1px;
+        transform: rotate(-5deg);
+        text-shadow: 0 3px var(--ink);
+        -webkit-text-stroke: 4px var(--ink);
+        paint-order: stroke fill;
+      }
+      .wordmark span {
+        display: block;
+        margin-left: 13px;
+        color: var(--sun);
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      nav i {
+        height: 8px;
+        width: clamp(11px, 2vw, 30px);
+        background: #101831;
+        border-radius: 8px;
+        box-shadow: inset 0 0 0 1px #ffffff40;
+      }
+      nav .on {
+        background: var(--sun);
+        box-shadow: 0 1px 8px #ffe07c85;
+      }
+      nav .tag {
+        margin-right: 6px;
+        font-size: 13px;
+      }
+      .help {
+        margin-left: 9px;
+        background: #0b1939c4;
+      }
+      .stage {
+        width: 100%;
+        max-width: 790px;
+        margin: auto;
+        display: grid;
+        justify-items: center;
+        gap: clamp(15px, 2.6vh, 25px);
+        text-align: center;
+      }
+      .mast {
+        position: relative;
+        width: 100%;
+        padding-top: clamp(73px, 16vh, 161px);
+      }
+      .mic {
+        position: absolute;
+        bottom: calc(100% - clamp(73px, 16vh, 161px) - 12px);
+        height: clamp(80px, 17.5vh, 180px);
+        left: 50%;
+        translate: -50%;
+        filter: drop-shadow(0 4px 1px #0014305e);
+        animation: sway 3.5s ease-in-out infinite;
+        transform-origin: 50% 95%;
+      }
+      @keyframes sway {
+        0%,
+        100% {
+          transform: rotate(-4deg);
+        }
+        50% {
+          transform: rotate(5deg);
+        }
+      }
+      .bill {
+        position: relative;
+        border-radius: 29px;
+        padding: 12px;
+        background: #d94449;
+        border: 3px solid #191931;
+        box-shadow:
+          0 6px 0 #6d2138,
+          0 9px 0 #17132f,
+          0 20px 26px #11173852,
+          inset 0 0 0 2px #ff9981;
+      }
+      .bill:before {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        border: 6px dotted #ffdf88;
+        border-radius: 23px;
+        filter: drop-shadow(0 0 3px #ffad17);
+        pointer-events: none;
+      }
+      h1 {
+        font:
+          1000 clamp(22px, 3.95vmin, 37px)/1.14 "Trebuchet MS",
+          system-ui,
+          sans-serif;
+        letter-spacing: -0.036em;
+        text-wrap: balance;
+        color: var(--ink);
+        background: var(--ivory);
+        padding: 30px 18px 20px;
+        border: 3px solid #661c37;
+        border-radius: 18px;
+        margin: 0;
+        box-shadow: inset 0 -4px #fad9a8;
+      }
+      .ribbon {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        translate: -50% -28%;
+        padding: 8px 18px;
+        border-radius: 8px;
+        white-space: nowrap;
+        transform: rotate(-2deg);
+        background: var(--sun);
+        color: var(--ink);
+        border: 3px solid var(--ink);
+        box-shadow: 0 3px var(--ink);
+        font-size: 12px;
+      }
+      section {
+        width: min(100%, 680px);
+        min-width: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .instruction {
+        font-size: clamp(16px, 2.4vmin, 22px);
+        text-shadow: 0 2px 2px #09223b;
+        text-wrap: balance;
+        line-height: 1.25;
+      }
+      strong,
+      .count,
+      .award {
+        color: var(--sun);
+      }
+      .field {
+        background: #fcfeff;
+        color: #121739;
+        border: 3px solid #102242;
+        border-radius: 15px;
+        box-shadow: 0 4px 0 #101938;
+        gap: 6px;
+        padding-right: 12px;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        border-radius: 13px;
+        padding: 14px;
+        background: transparent;
+        font-size: clamp(17px, 2.5vmin, 23px);
+        user-select: text;
+      }
+      input:focus-visible {
+        outline: none;
+      }
+      .field:focus-within {
+        outline: 3px solid var(--mint);
+        outline-offset: 2px;
+      }
+      output {
+        font-weight: 900;
+        opacity: 0.7;
+        font-variant-numeric: tabular-nums;
+      }
+      .control {
+        margin-top: 3px;
+      }
+      .control > * {
+        flex: 1 1 50%;
+      }
+      .btn {
+        min-height: 50px;
+        font-size: clamp(17px, 2.5vmin, 22px);
+        padding: 10px;
+        border: 2px solid #201b37;
+      }
+      .toggle,
+      .token,
+      .tie {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+        color: var(--mint);
+        border: 2px solid #52d8cd9c;
+        background: #112049cf;
+        font-size: clamp(15px, 2.1vmin, 19px);
+      }
+      .toggle[aria-pressed="true"] {
+        background: var(--mint);
+        color: #082947;
+        box-shadow: 0 0 18px #98ffe94f;
+      }
+      .token {
+        border: 0;
+        border-radius: 12px;
+      }
+      .hint {
+        color: #cddeec;
+        line-height: 1.3;
+        font-size: 14px;
+      }
+      .error {
+        color: #ffcf85;
+      }
+      .quote,
+      .joke {
+        overflow-wrap: anywhere;
+        unicode-bidi: isolate;
+      }
+      .quote {
+        background: #102349d9;
+        border-radius: 16px;
+        padding: 16px;
+        font-size: clamp(18px, 3vmin, 25px);
+        line-height: 1.25;
+      }
+      .ballot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        position: relative;
+      }
+      .ticket {
+        position: relative;
+        display: grid;
+        align-content: center;
+        gap: 10px;
+        min-width: 0;
+        min-height: 145px;
+        padding: 14px 20px;
+        color: #121832;
+        background: #6be4d9;
+        border: 3px solid var(--ink);
+        border-radius: 16px;
+        box-shadow:
+          0 5px #2e909d,
+          0 8px var(--ink);
+        font-size: clamp(18px, 2.8vmin, 24px);
+      }
+      .ticket.b {
+        background: #ff99a1;
+        box-shadow:
+          0 5px #d64663,
+          0 8px var(--ink);
+      }
+      .ticket:hover {
+        translate: 0 -3px;
+      }
+      .ticket .tag {
+        font-size: 12px;
+      }
+      .vs {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        translate: -50% -50%;
+        transform: rotate(-10deg);
+        background: var(--ink);
+        padding: 10px;
+        border-radius: 50%;
+        color: var(--sun);
+        pointer-events: none;
+        font-size: 19px;
+        font-style: italic;
+      }
+      .tie {
+        margin: 9px auto 0;
+        padding: 4px 22px;
+        color: var(--ivory);
+        border-color: #b5cadd65;
+        min-height: 40px;
+      }
+      .cast {
+        display: grid;
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        gap: 7px;
+      }
+      footer {
+        background: #0c1733d1;
+        padding: 14px;
+        border-radius: 19px;
+        border: 1px solid #bcdbff33;
+        box-shadow: 0 4px 12px #0002;
+      }
+      .castLabel {
+        margin-bottom: 10px;
+      }
+      .performer {
+        border-radius: 12px;
+        padding: 7px 9px;
+        background: #24355a;
+        gap: 6px;
+        border: 2px solid transparent;
+        min-width: 0;
+      }
+      .performer.mine {
+        border-color: var(--mint);
+        background: #15415c;
+      }
+      .face {
+        position: relative;
+      }
+      .face .av {
+        height: 35px;
+        width: 35px;
+      }
+      .check {
+        position: absolute;
+        right: -2px;
+        bottom: 0;
+        line-height: 15px;
+        width: 17px;
+        background: var(--mint);
+        border-radius: 50%;
+        font-size: 13px;
+        text-align: center;
+        color: var(--ink);
+      }
+      .performer .clip {
+        flex: 1;
+        font-size: 14px;
+      }
+      .performer .heavy {
+        font-size: 22px;
+      }
+      .performer small {
+        display: block;
+        font-size: 10px;
+        color: var(--mint);
+        letter-spacing: 1px;
+      }
+      .sheet {
+        display: grid;
+        gap: 6px;
+        max-height: 36vh;
+        overflow: auto;
+        scrollbar-width: thin;
+        align-content: start;
+        text-align: left;
+      }
+      details,
+      .sample {
+        background: #fffaeb;
+        color: var(--ink);
+        border-radius: 10px;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      summary,
+      .sample {
+        padding: 9px 12px;
+      }
+      summary {
+        cursor: pointer;
+        list-style: none;
+        display: grid;
+        grid-template-columns: 130px 1fr auto;
+        gap: 10px;
+        align-items: center;
+      }
+      summary:focus-visible {
+        outline: 4px solid #f26d35;
+        outline-offset: -4px;
+      }
+      .credit {
+        justify-content: start;
+        gap: 5px;
+      }
+      .credit .av {
+        width: 26px;
+        height: 26px;
+      }
+      .gain {
+        font-size: 20px;
+        color: #963251;
+      }
+      .score {
+        padding: 10px 12px;
+        background: #f4e5c7;
+        border-radius: 0 0 10px 10px;
+        display: grid;
+        gap: 5px;
+      }
+      .score .out {
+        font-size: 14px;
+      }
+      .winner {
+        background: var(--sun);
+      }
+      .advance {
+        min-height: 48px;
+        display: grid;
+        justify-items: center;
+        align-items: center;
+      }
+      .advance .btn {
+        padding-inline: 26px;
+      }
+      .compact .mast {
+        padding-top: 0;
+      }
+      .compact .mic {
+        display: none;
+      }
+      .compact h1 {
+        font-size: clamp(18px, 3vmin, 26px);
+        padding-block: 22px 13px;
+      }
+      .compact .stage {
+        gap: 17px;
+      }
+      .compact {
+        gap: 13px;
+      }
+      .award {
+        justify-content: center;
+        font-size: clamp(20px, 3.5vmin, 34px);
+        overflow-wrap: anywhere;
+      }
+      dialog strong {
+        color: #92304b;
+      }
+      @media (min-width: 851px) and (min-height: 860px) {
+        .compact .mast {
+          padding-top: 95px;
+        }
+        .compact .mic {
+          display: block;
+          height: 106px;
+          bottom: calc(100% - 103px);
+        }
+      }
+      @media (max-width: 760px) {
+        .show {
+          padding: 15px 13px;
+          gap: 16px;
+        }
+        .drape {
+          width: 14vw;
+        }
+        .cast {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 4px;
+        }
+        .performer {
+          padding: 4px 7px;
+          gap: 4px;
+        }
+        .face .av {
+          width: 27px;
+          height: 27px;
+        }
+        .performer .clip {
+          font-size: 13px;
+        }
+        .performer .heavy {
+          font-size: 19px;
+        }
+        .performer small {
+          display: inline;
+          font-size: 9px;
+          padding-right: 4px;
+        }
+        footer {
+          padding: 9px;
+        }
+        .tag {
+          font-size: 10px;
+        }
+        .castLabel {
+          margin-bottom: 6px;
+        }
+        .control {
+          gap: 6px;
+        }
+        .hint {
+          font-size: 13px;
+        }
+        .mast {
+          padding-top: 105px;
+        }
+        .mic {
+          height: 118px;
+          bottom: calc(100% - 114px);
+        }
+        h1 {
+          padding: 23px 10px 16px;
+          font-size: clamp(18px, 5.8vw, 26px);
+        }
+        .stage {
+          gap: 20px;
+        }
+        .ballot {
+          grid-template-columns: 1fr;
+          gap: 16px;
+        }
+        .ticket {
+          min-height: 94px;
+          grid-template-columns: 20px 1fr;
+          align-items: center;
+          padding: 16px 13px 16px 7px;
+          gap: 6px;
+          font-size: 18px;
+        }
+        .ticket .tag {
+          font-weight: 1000;
+          font-size: 17px;
+        }
+        .vs {
+          padding: 7px;
+          font-size: 16px;
+          top: calc(50% + 2px);
+        }
+        .sheet {
+          max-height: 34vh;
+        }
+        summary {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 3px;
+          padding: 7px 10px;
+        }
+        summary .joke {
+          grid-row: 2;
+          grid-column: 1/-1;
+        }
+        .gain {
+          font-size: 18px;
+        }
+        .compact .stage {
+          gap: 15px;
+        }
+        .compact h1 {
+          font-size: 17px;
+        }
+      }
+      @media (max-height: 690px) {
+        .show {
+          gap: 11px;
+          padding-block: 9px;
+        }
+        .mast {
+          padding-top: 0;
+        }
+        .mic {
+          display: none;
+        }
+        h1 {
+          font-size: 19px;
+          padding: 21px 10px 10px;
+        }
+        .stage {
+          gap: 16px;
+        }
+        section {
+          gap: 9px;
+        }
+        .performer {
+          padding: 3px 6px;
+        }
+        .face .av {
+          height: 25px;
+          width: 25px;
+        }
+        footer {
+          padding: 7px;
+        }
+        .ticket {
+          min-height: 72px;
+        }
+      }
+      @media (max-width: 370px) {
+        .toggle,
+        .token {
+          font-size: 13px;
+        }
+        .btn {
+          font-size: 15px;
+        }
+        nav {
+          gap: 3px;
+        }
+        nav .tag {
+          font-size: 11px;
+        }
+        .show {
+          padding-inline: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="venue" aria-hidden="true">
+      <svg viewBox="0 0 200 800" preserveAspectRatio="none" class="drape">
+        <defs>
+          <linearGradient id="silk" spreadMethod="reflect" x2="18%" y2="0">
+            <stop stop-color="#541436" />
+            <stop offset=".63" stop-color="#b61745" />
+            <stop offset="1" stop-color="#ec3152" />
+          </linearGradient>
+          <g id="curtain">
+            <path
+              d="M0 0H198Q164 253 26 404Q85 564 103 800H0Z"
+              fill="#0004"
+              transform="translate(4 6)"
+            />
+            <path
+              d="M0 0H198Q164 253 26 404Q85 564 103 800H0Z"
+              fill="url(#silk)"
+            />
+            <path
+              d="M0 0H137Q112 247 11 376L0 379Z"
+              fill="url(#silk)"
+              stroke="#6c1136"
+              stroke-width="4"
+            />
+            <path
+              d="M198 0Q164 253 26 404Q85 564 103 800"
+              fill="none"
+              stroke="#dc803a"
+              stroke-width="5"
+            />
+            <path
+              d="M191 0Q155 253 17 404"
+              fill="none"
+              stroke="#ffdf73"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke-dasharray="2 10"
+            />
+            <path
+              d="M0 375L36 388 31 415 0 426Z"
+              fill="#ffd975"
+              stroke="#ac4d30"
+              stroke-width="4"
+            />
+          </g>
+        </defs>
+        <use href="#curtain" />
+      </svg>
+      <svg viewBox="0 0 200 800" preserveAspectRatio="none" class="drape right">
+        <use href="#curtain" />
+      </svg>
+    </div>
+    <main id="game"></main>
+    <template id="host"
+      ><svg
+        viewBox="0 0 210 184"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        class="mic"
+      >
+        <g
+          stroke="#171634"
+          stroke-width="6"
+          stroke-linejoin="round"
+          stroke-linecap="round"
+        >
+          <g fill="#ffc34b">
+            <path d="M104 131v40" stroke-width="17" />
+            <path d="M105 131v40" stroke="#ffcb4b" stroke-width="7" />
+            <path d="M72 178q2-17 33-17t33 17Z" />
+          </g>
+          <g transform="rotate(-11 105 90)">
+            <path
+              d="M44 74v18a61 58 0 0 0 122 0V74"
+              fill="none"
+              stroke-width="19"
+            />
+            <path
+              d="M44 74v18a61 58 0 0 0 122 0V74"
+              fill="none"
+              stroke="#54decd"
+              stroke-width="8"
+            />
+            <rect
+              x="54"
+              y="9"
+              width="102"
+              height="125"
+              rx="46"
+              fill="#ee8832"
+            />
+            <rect
+              x="55"
+              y="10"
+              width="95"
+              height="111"
+              rx="42"
+              fill="#ffce56"
+              stroke="none"
+            />
+            <path
+              d="M71 33q8-17 36-16"
+              stroke="#fff8bf"
+              fill="none"
+              stroke-width="7"
+            />
+            <path
+              d="M90 29h30m-39 11h47m-39 67h31m-22 11h13"
+              stroke-width="5"
+            />
+            <path d="M68 68q5-18 17-9 4 4 5 10" fill="none" stroke-width="7" />
+            <ellipse
+              cx="127"
+              cy="62"
+              rx="8"
+              ry="13"
+              fill="#171634"
+              stroke="none"
+            />
+            <circle cx="129" cy="57" r="3.5" fill="white" stroke="none" />
+            <path d="M67 79h9m57-1h10" stroke="#fa5358" stroke-width="8" />
+            <path d="M85 77q20 5 41-2-12 39-41 2Z" fill="#171634" />
+            <path
+              d="M96 88q12-9 22-3-11 12-22 3"
+              stroke="none"
+              fill="#ff7980"
+            />
+            <path
+              d="M53 57q-23-1-23 22t23 21ZM157 57q23-1 23 22t-23 21Z"
+              fill="#45cece"
+            />
+            <path d="M42 69v9m126-9v9" stroke="#eaffdf" />
+          </g>
+          <path
+            d="M100 146l-20-12q-6 12-3 26l25-8 20 13q8-9 6-25l-20 5Z"
+            fill="#ff4161"
+            stroke-width="4"
+          />
+          <circle cx="103" cy="149" r="8" fill="#ff7b75" stroke-width="4" />
+        </g>
+        <g fill="#ffe378">
+          <path d="m23 17 5 14 12 4-12 4-5 13-4-13-13-4 13-4Z" />
+          <path d="m179 110 5 15 15 5-15 5-5 15-5-15-15-5 15-5Z" />
+          <path d="m19 120 3 9 10 3-10 3-3 9-3-9-9-3 9-3Z" />
+        </g></svg
+    ></template>
+    <script>
+      var esc = Arcade.escape;
+      var host = document.getElementById("host").innerHTML;
+      var root = document.getElementById("game");
+      var lastScreen;
+      var lastSubmit = -Infinity;
+      var lastSentScreen;
+      var help = `
+      <p><b>Get the most points in three acts.</b> Everyone writes to one prompt at once. Your line goes up against two other lines in private duels.</p>
+      <p><strong>Open mic</strong> gives you 90 characters. <strong>Tiny titles</strong> gives you just 24. In <strong>Sponsor break</strong> work the sponsor word into your line for an extra 2 per win. Use it as a whole word in any case.</p>
+      <p>Turn on your <strong>Spotlight</strong> before sending to double this act’s entire score. You only get one. It turns on automatically in the final act if saved.</p>
+      <p>Pick the funnier line in each duel. You never judge your own. A vote gives 2 points. A split gives 1 each. Winning adds 2. Tying adds 1 each. Open a revealed joke to see its scores.</p>
+      <p>After 75 seconds a stand-in joke goes on for you. Ballots split after 18 seconds. Reveals move on after 18 seconds or when everyone is ready. Top scores share first place.</p>
+      <p><b>Keys</b> · Tab to a control. Enter sends a line. Press A, B or S to vote, R to advance, ? for help and Esc to close.</p>`;
+      function name(v, i) {
+        return `<bdi class="clip" title="${esc(v.players[i].name)}">${esc(v.players[i].name)}</bdi>`;
+      }
+      function header(v) {
+        return `<header>
+        <div class="wordmark">PUNCHLINE<span>PLAYOFFS</span></div>
+        <nav aria-label="Act"><span class="tag">ACT ${v.round} / 3</span>
+        ${[1, 2, 3]
+          .map(function (n) {
+            return `<i class="${n <= v.round ? "on" : ""}"></i>`;
+          })
+          .join("")}
+        ${Arcade.help}</nav></header>`;
+      }
+      function cast(v) {
+        var locked = v.locked.filter(Boolean).length;
+        var label =
+          v.phase === "over"
+            ? "Final scores"
+            : v.phase === "reveal"
+              ? "Ready"
+              : v.phase === "voting"
+                ? "Ballots in"
+                : "Lines in";
+        return `<div class="castLabel">
+        <span class="tag">${v.me < 0 ? "Watching · " : ""}Scoreboard</span>
+        <span class="tag count">${label}${v.phase === "over" ? "" : " · " + locked + " / " + v.players.length}</span>
+      </div><div class="cast" style="--n:${Math.min(v.players.length, 4)}">
+        ${v.players
+          .map(function (p, i) {
+            var me = i === v.me;
+            return `<div class="performer ${me ? "mine" : ""}">
+            <div class="face">${Arcade.face(i)}${v.locked[i] && v.phase !== "over" ? '<span aria-label="Locked" class="check">✓</span>' : ""}</div>
+            <div class="clip">${me ? "<small>YOU</small>" : ""}${name(v, i)}</div>
+            ${v.used[i] ? '<span title="Spotlight used" aria-label="Spotlight used" class="count">★</span>' : ""}<b class="heavy">${v.scores[i]}</b>
+          </div>`;
+          })
+          .join("")}
+      </div>`;
+      }
+      function prompt(v) {
+        return `<div class="mast">${host}
+        <div class="bill"><div class="ribbon tag">★ ${["Open mic", "Tiny titles", "Sponsor break"][v.round - 1]} ★</div>
+        <h1>${esc(v.prompt)}</h1></div>
+      </div>`;
+      }
+      function instruction(v) {
+        if (v.round === 2) return "Give it a funny name in 24 characters.";
+        if (v.sponsor)
+          return `Work in <strong id="sponsor" data-word="${esc(v.sponsor)}">“${esc(v.sponsor)}”</strong> for +2 per win.`;
+        return "Write a punchline to beat two rivals.";
+      }
+      function writing(m, api) {
+        var v = m.v;
+        if (!m.actions.length) {
+          return v.mine
+            ? `<div class="instruction">✓ Line locked${v.mine.spotlight ? " · ★ Spotlight ×2" : ""}</div>
+          <div class="quote">${esc(v.mine.text)}</div><div class="hint">Waiting for the rest of the cast…</div>`
+            : `<div class="instruction">The cast is writing…</div><div class="hint">${instruction(v)}</div>`;
+        }
+        var optional = m.actions.length === 2;
+        var active = m.actions[0].spotlight;
+        var token = optional
+          ? `<button class="toggle" type="button" id="boost" aria-pressed="false">☆ Spotlight ×2</button>`
+          : `<span class="token">${active ? "★ Spotlight ×2" : "Spotlight used"}</span>`;
+        return `<label class="instruction" for="line">${instruction(v)}</label>
+        <div class="field"><input id="line" aria-label="${v.round === 2 ? "Your funny title" : "Your punchline"}" type="text" maxlength="${v.limit}" autocomplete="off" placeholder="${v.round === 2 ? "Name it…" : "Make them laugh…"}"><output for="line">0/${v.limit}</output></div>
+        <div class="control">${token}${api.press(0, "Send line", "btn")}</div>
+        <div class="hint" aria-live="polite" id="tip">${optional ? "Spotlight doubles one act. Turn it on or save it." : active ? "Saved your Spotlight? This act scores double." : "Your Spotlight was used in an earlier act."}</div>`;
+      }
+      function voting(m, api) {
+        var v = m.v;
+        if (!v.duel)
+          return `<div class="instruction">${v.me < 0 ? "Blind ballots underway" : "✓ Ballot locked"} · ${v.gallery.length} lines</div>
+        <div class="sheet">${v.gallery
+          .map(function (line) {
+            return `<div class="sample joke">${esc(line)}</div>`;
+          })
+          .join("")}</div>
+        <div class="hint">Names come out when everyone’s voted.</div>`;
+        function ticket(key) {
+          var idx = m.actions.findIndex(function (a) {
+            return a.pick === key;
+          });
+          var line = v.duel[key];
+          return api.press(
+            idx,
+            key + " · " + line,
+            "ticket " + key.toLowerCase(),
+            `<span class="tag">${key}</span><span class="joke">${esc(line)}</span>`,
+          );
+        }
+        return `<div class="instruction">Pick the funnier line <strong>· Duel ${v.duel.number} / ${v.duel.total}</strong></div>
+        <div class="ballot">${ticket("A")}${ticket("B")}<span class="heavy vs">VS</span></div>
+        ${api.press(
+          m.actions.findIndex(function (a) {
+            return a.pick === "split";
+          }),
+          "Split the points (S)",
+          "tie",
+        )}
+        <div class="hint">A or B gives 2 points. Split gives 1 each.${v.sponsor ? " Sponsor · " + esc(v.sponsor) : ""}</div>`;
+      }
+      function response(v, winners, shared) {
+        if (shared) return "It’s a tie. Bring scissors!";
+        if (winners.length > 1) return "We’ll need a bigger podium.";
+        var star = winners[0];
+        if (
+          star.duels.every(function (d) {
+            return d.against === 0;
+          })
+        )
+          return "Two shutouts. Call a mop!";
+        if (star.sponsored) return "The sponsor just snorted.";
+        if (v.round === 2) return "Tiny title. Big snort.";
+        if (star.spotlight) return "The Spotlight paid rent!";
+        var cheers = [
+          "Even the curtains clapped!",
+          "The mic needs a minute.",
+          "We’ve lost the drummer!",
+        ];
+        return cheers[(star.gain + star.author) % cheers.length];
+      }
+      function reveal(m, api) {
+        var v = m.v;
+        var over = v.phase === "over";
+        var order = v.recap.slice().sort(function (a, b) {
+          return over
+            ? v.scores[b.author] - v.scores[a.author]
+            : b.gain - a.gain;
+        });
+        var best = over ? v.scores[order[0].author] : order[0].gain;
+        var winners = order.filter(function (w) {
+          return (over ? v.scores[w.author] : w.gain) === best;
+        });
+        var shared = winners.length === v.players.length;
+        var headline = over
+          ? shared
+            ? "It’s a draw!"
+            : winners.length === 1
+              ? "Champion · " + esc(v.players[winners[0].author].name)
+              : "Shared crown · " + best + " points"
+          : response(v, winners, shared);
+        var rows = order
+          .map(function (line) {
+            var i = line.author;
+            return `<details class="${winners.includes(line) && !shared ? "winner" : ""}"><summary>
+          <span class="credit">${Arcade.face(i)}${name(v, i)}</span>
+          <bdi class="joke">${esc(line.text)}</bdi>
+          <span class="heavy gain">${line.spotlight ? "★ " : ""}${over ? v.scores[i] : "+" + line.gain} ▾</span>
+        </summary><div class="score">
+          ${line.duels
+            .map(function (d) {
+              return `<div class="out"><span class="credit">vs ${name(v, d.vs)}</span>
+              <span>${d.points}–${d.against} · ${d.points > d.against ? "Win" : d.points === d.against ? "Tie" : "Loss"} +${d.bonus}</span></div>`;
+            })
+            .join("")}
+          <div>${line.sponsored ? "Sponsor +2 per win · " : ""}${line.spotlight ? "★ Spotlight ×2 · " : ""}Act gain +${line.gain}</div>
+        </div></details>`;
+          })
+          .join("");
+        return `<div class="award heavy">${headline}</div>
+        <div class="hint">${over ? "Final totals · Last act" : "Act points"} · Open a line for both duels</div>
+        <div class="sheet">${rows}</div>
+        ${over ? "" : `<div class="advance">${m.actions.length ? api.press(0, v.round === 3 ? "Final scores" : "Next act →") : v.me < 0 ? "The cast is taking a bow…" : "✓ Ready · Waiting for the cast"}</div>`}`;
+      }
+      function render(m, api) {
+        var v = m.v;
+        var key = JSON.stringify([
+          m.ctx.myId,
+          v.me,
+          v.phase,
+          v.round,
+          v.prompt,
+          m.actions.length,
+          v.duel,
+        ]);
+        if (key === lastScreen) {
+          root.querySelector("footer").innerHTML = cast(v);
+          return;
+        }
+        lastScreen = key;
+        var content =
+          v.phase === "writing"
+            ? writing(m, api)
+            : v.phase === "voting"
+              ? voting(m, api)
+              : reveal(m, api);
+        root.innerHTML = `<div class="show ${v.phase === "writing" ? "" : "compact"}">${header(v)}
+        <div class="stage">${prompt(v)}<section aria-live="polite">${content}</section></div>
+        <footer>${cast(v)}</footer></div>`;
+        root.scrollTop = 0;
+        if (m.step) {
+          if (v.phase === "reveal" && m.prev.phase !== "reveal") {
+            playgent.sound("score.milestone");
+            api.burst(root.querySelector(".award"));
+            api.pop("details");
+          } else if (v.phase === "voting" && v.duel) {
+            playgent.sound("card.fan.wide");
+            root.querySelectorAll(".ticket").forEach(function (card, i) {
+              api.fly(card, i === 0 ? -55 : 55, 12);
+            });
+          } else if (v.phase === "writing" && m.actions.length) {
+            playgent.sound("game.ready");
+            api.pop(".bill");
+          } else if (v.phase !== "over") playgent.sound("ui.confirm");
+        }
+      }
+      function tip(text, error) {
+        var el = document.getElementById("tip");
+        el.textContent = text;
+        el.classList.toggle("error", !!error);
+      }
+      function click(el, m, api) {
+        if (el.id === "boost") {
+          var pressed = el.getAttribute("aria-pressed") !== "true";
+          el.setAttribute("aria-pressed", String(pressed));
+          el.textContent = pressed ? "★ Spotlight ×2" : "☆ Spotlight ×2";
+          var idx = m.actions.findIndex(function (a) {
+            return a.spotlight === pressed;
+          });
+          root.querySelector("[data-action-idx]").dataset.actionIdx =
+            String(idx);
+          tip(
+            pressed
+              ? "Double this act’s points. Tap again to save it."
+              : "Spotlight saved for a later act.",
+          );
+          playgent.sound("ui.tick");
+          return true;
+        }
+        if (!el.hasAttribute("data-action-idx")) return false;
+        var fields;
+        if (el.dataset.actionType === "write") {
+          var field = document.getElementById("line");
+          if (!/[^\s\p{C}\p{M}]/u.test(field.value)) {
+            tip("Write something before you send.", true);
+            playgent.sound("ui.error");
+            field.focus();
+            return true;
+          }
+          fields = { text: field.value.trim() };
+        }
+        if (
+          lastScreen === lastSentScreen &&
+          performance.now() - lastSubmit < 300
+        )
+          return true;
+        lastSentScreen = lastScreen;
+        lastSubmit = performance.now();
+        playgent.sound("ui.tap");
+        api.submit(Number(el.dataset.actionIdx), fields);
+        return true;
+      }
+      root.addEventListener("input", function (e) {
+        if (e.target.id !== "line") return;
+        var sponsor = document.getElementById("sponsor");
+        if (sponsor) {
+          var word = sponsor.dataset.word;
+          var hit = e.target.value
+            .toLowerCase()
+            .split(/[^\p{L}\p{N}\p{M}]+/u)
+            .includes(word);
+          sponsor.textContent = "“" + word + "”" + (hit ? " ✓" : "");
+        }
+        root.querySelector("output").textContent =
+          e.target.value.length + "/" + e.target.maxLength;
+        if (root.querySelector(".error")) tip("Enter sends your line.");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (
+          e.isComposing ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          document.querySelector("dialog[open]")
+        )
+          return;
+        var key = e.key.toLowerCase();
+        var target;
+        if (e.target.id === "line") {
+          if (key === "enter")
+            target = root.querySelector('[data-action-type="write"]');
+        } else if (key === "?") target = root.querySelector("[data-help]");
+        else if (key === "r")
+          target = root.querySelector('[data-action-type="ready"]');
+        else if (key === "a" || key === "b")
+          target = root.querySelector(".ticket." + key);
+        else if (key === "s") target = root.querySelector(".tie");
+        if (target) {
+          e.preventDefault();
+          if (!e.repeat) target.click();
+        }
+      });
+      Arcade.mount({
+        slug: "punchline-playoffs",
+        title: "Punchline Playoffs",
+        motion: Motion,
+        help: help,
+        render: render,
+        click: click,
+      });
+    </script>
+  </body>
+</html>

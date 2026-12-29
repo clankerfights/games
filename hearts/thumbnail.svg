@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect fill="#510e37" width="640" height="360"/>
+  <ellipse cx="320" cy="177" rx="370" ry="217" fill="#951541" stroke="#ffbf67" stroke-width="3"/>
+  <ellipse cx="320" cy="177" rx="359" ry="207" fill="none" stroke="#ffcb77" opacity=".6" stroke-width="2" stroke-dasharray="9 7"/>
+  <circle cx="320" cy="172" r="157" fill="#b82b4e"/>
+  <path d="M375 30A122 122 0 1 0 477 181Q296 225 375 30" fill="#ffcf61"/>
+  <g transform="rotate(-18 314 210)">
+    <rect x="159" y="31" width="161" height="207" rx="14" stroke="#400c2d" stroke-width="7" fill="#fff9e7"/>
+    <text font-family="Georgia" font-weight="bold" font-size="45" fill="#311733" x="171" y="79">Q</text>
+    <path fill="#311733" d="M240 70Q145 174 230 153L219 174H261L250 153Q333 174 240 70"/>
+    <path d="M215 139L211 114L229 126L240 105L251 126L269 114L265 139Z" fill="#ffcb54"/>
+  </g>
+  <g transform="rotate(12 350 128)">
+    <rect x="289" y="22" width="156" height="207" rx="14" stroke="#400c2d" stroke-width="7" fill="#fff9e7"/>
+    <text font-family="Georgia" font-weight="bold" font-size="45" fill="#d81a44" x="302" y="66">A</text>
+    <path d="M365 174C258 102 334 49 365 98C396 49 472 102 365 174Z" fill="#ef1948"/>
+    <path d="M333 108Q332 90 350 93" stroke="#ffb9b6" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+  <path fill="#ffce67" d="M93 106q4 27 27 29q-25 3 -27 29q-3 -26 -27 -29q25 -2 27 -29M515 71q3 21 21 23q-20 2 -21 23q-3 -21 -21 -23q20 -2 21 -23M536 155q3 16 16 18q-15 2 -16 18q-2 -16 -16 -18q15 -2 16 -18"/>
+  <g text-anchor="middle" font-family="Georgia,serif" font-size="111" font-weight="bold" font-style="italic" stroke="#450b2a" stroke-linejoin="round">
+    <text x="321" y="309" stroke-width="21">Hearts</text>
+    <text x="320" y="302" stroke-width="14" paint-order="stroke fill" fill="#ffda79">Hearts</text>
+  </g>
+</svg>

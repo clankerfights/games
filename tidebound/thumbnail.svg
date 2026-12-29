@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260">
+<rect width="400" height="260" fill="#0c647d"/>
+<path fill="#108c9f" d="M0 91Q212 -12 400 72V224Q237 153 0 218"/>
+<path fill="#18bdbf" d="M0 151Q89 97 204 128T400 104V221H0Z"/>
+<circle cx="195" cy="105" r="89" fill="#ffcb57"/>
+<circle cx="195" cy="105" r="77" fill="#ffe499"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#fffbee" stroke-width="5" d="M50 54q13 -5 21 7q4 -14 22 -15M295 45q10 -2 16 8q8 -13 21 -11M328 70q9 0 15 7q6 -12 17 -10"/>
+<path fill="#70f1de" d="M0 164Q79 135 139 152Q254 181 400 137V231H0Z"/>
+<path fill="#0e6680" stroke="#d5ffea" stroke-width="6" d="M78 168l50 -26h146l59 26 -40 28H128Z"/>
+<path fill="#f49752" stroke="#103c57" stroke-width="5" d="M93 160l59 -29h109l54 29 -44 24H139Z"/>
+<path fill="#ffdf90" d="M102 159l54 -24h101l49 24 -55 15h-97Z"/>
+<path fill="#28886e" d="M114 152q6 -26 34 -22q17 -16 33 6q33 -15 69 -6q21 -2 33 20Z"/>
+<g stroke="#102e46" stroke-width="6">
+<path d="M157 151l19 -79h42l19 79Z" fill="#fff9de"/>
+<path d="M178 71V43h39v28Z" fill="#ffb63f"/>
+<path d="M160 72h75M166 44l31 -23 32 23Z" fill="#fe6242"/>
+<path d="M197 23v-9"/>
+</g>
+<path fill="#f85c41" d="M176 82h42l6 25h-54ZM166 125h62l6 23h-74Z"/>
+<path fill="#153448" d="M190 154v-14a8 8 0 0 1 16 0v14ZM193 87h9v13h-9Z"/>
+<path fill="#fff6ac" d="M186 51h21v13h-21Z"/>
+<path fill="#ffe79a" opacity=".7" d="M221 52L375 19l-6 66 -148 -22Z"/>
+<g stroke="#11354c" stroke-width="4">
+<path fill="#f17154" d="M36 118l49 -32v34Z"/>
+<path fill="#fff9d4" d="M87 125V63q21 28 30 57Z"/>
+<path fill="#d06f3f" d="M28 128h92l-16 20H54Z"/>
+</g>
+<path fill="#0a415d" d="M0 175Q98 206 200 196T400 168V260H0Z"/>
+<path stroke="#98fff2" fill="none" stroke-width="4" d="M30 158h40M280 133h31m28 25h28M2 174q85 27 192 22t204 -29"/>
+</g>
+<text x="200" y="242" text-anchor="middle" fill="#fff4ce" font-family="Georgia,serif" font-weight="bold" letter-spacing="4" font-size="43">TIDEBOUND</text>
+</svg>

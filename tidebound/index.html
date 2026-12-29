@@ -1,0 +1,608 @@
+<style>
+:root {
+  --ink:#10354b; --hull:#0c354b; --paper:#fff4d8;
+  --bg:#066586; --pop:#ffca4c; --base:#c27527;
+  --aside:clamp(325px,31vw,392px);
+}
+body {
+  font:700 15px/1.25 "Trebuchet MS",system-ui,sans-serif;
+  background:radial-gradient(ellipse at 38% 45%,#28c2b9,#148ea3 48%,#075878 85%,#083e60);
+}
+#game {display:grid;justify-items:center;align-items:center;padding:0 14px 10px}
+#sea {position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+svg {vertical-align:middle;overflow:visible}
+main {width:100%;max-width:1320px;display:grid;grid-template-columns: minmax(0,1fr) var(--aside);grid-template-rows:auto minmax(0,1fr) auto;gap:4px 16px;min-height:610px;height:min(100%,940px)}
+header,.fleet,.headline,.order,.ship,.costs,.note,.locker,.person,.card,.ticker,.flag,.group {display:flex;align-items:center}
+header {grid-column:1/-1;justify-content:space-between;gap:14px;min-height:74px;border-bottom:1px solid #d5fff957}
+.logo {margin-right:auto;display:flex;align-items:center;color:#fff6d8;font:bold clamp(26px,3.6vw,47px)/1 Georgia,serif;letter-spacing:-.055em;text-shadow:0 3px #093c56}
+.logo svg {width:1.45em;margin:0 .18em 0 .1em;filter:drop-shadow(0 2px #0c5268)}
+.logo em {color:#ffdb77;font-style:normal}
+header .group {gap:9px}
+.group span,.cap {font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:900}
+.group strong {font:900 22px/1 Georgia,serif;color:#fff2c2}
+.round {padding-right:18px;border-right:1px solid #e9ffff57}
+.die {width:40px;filter:drop-shadow(0 3px #103851);rotate:-6deg}
+.die:last-child {rotate:8deg}
+.help,.book {border:1px solid #c5ffff94;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;background:#05546c}
+.book svg {width:22px}
+.ocean {position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+.chart {position:relative;aspect-ratio:680/596;width:min(100%,calc((min(100vh,940px) - 168px)*1.141));min-width:min(100%,480px);margin:auto}
+.chart>svg {width:100%;height:100%;display:block;overflow:visible}
+.chart button {position:absolute;translate:-50% -50%;width:16%;height:17.5%;border-radius:40%;color:transparent}
+.chart button:focus-visible {outline:4px solid white;outline-offset:2px;box-shadow:0 0 0 10px #073854b3}
+.chart button:hover {outline:3px solid #fff8}
+.tile text {font:900 24px/1 "Trebuchet MS",system-ui,sans-serif;text-anchor:middle}
+.tile .pennant {font-size:22px}
+.tile .coin {font-size:25px}
+.tile .jetty {font:900 16px/1 "Trebuchet MS",sans-serif}
+.tile .halo {stroke:#ffea66;stroke-width:5px;fill:#ffd64a66;stroke-linejoin:round}
+.tile .add {transform-box:fill-box;transform-origin:center;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob {50%{translate:0 -3px}}
+aside {display:flex;justify-content:center;align-items:center;min-width:0;grid-row:2/4;grid-column:2}
+.sheet {position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:min(80vh,690px);border-radius:23px;background:linear-gradient(#fff9e9,#fff0c6);box-shadow:0 0 0 3px #083851,0 5px #b67c42,0 8px #093851,0 18px 45px #00385269;overflow:hidden;color:var(--ink)}
+.ticker {position:relative;background:#0a3b53;color:#f6fcf7;flex-direction:column;align-items:stretch;justify-content:center;gap:6px;padding:16px 18px;min-height:100px}
+.headline {justify-content:space-between;gap:5px}
+h1 {font:bold 26px/1 Georgia,serif;color:#ffdf7c;letter-spacing:-.03em;margin:0}
+.ticker p,.note {margin:0;font-weight:600;line-height:1.35;font-size:14px}
+.pips {font-size:13px;white-space:nowrap}
+.pips b {font-size:18px;color:#ffd35d}
+.box {padding:10px 14px;display:grid;gap:9px}
+.section {display:flex;align-items:center;justify-content:space-between}
+.section .cap {color:#18546b}
+.small,.note {font-size:13px}
+.stashes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.stash {display:grid;gap:7px;color:#124060}
+.locker {justify-content:center;padding:3px;border-radius:12px;background:#0e405110;gap:5px;flex-wrap:wrap}
+.locker strong {font:900 28px/1 Georgia,serif}
+.locker .good {width:41px;height:41px}
+.good {width:24px;height:24px;flex:none}
+.gain,.exchange,.ship,.request,.decline {border-radius:10px;min-height:40px;font-size:15px;font-weight:900}
+.gain,.ship,.request,.accept {color:#10344a;background:linear-gradient(#ffdf79,#ffbf43);box-shadow:0 3px #c88126,inset 0 1px #fffbcc}
+.exchange,.decline {background:#d2efdf;color:#0a5b62;box-shadow:0 2px #8cbeb5}
+button:disabled {opacity:.56;filter:grayscale(.6)}
+button:focus-visible {outline-color:#feffac}
+.sheet button:focus-visible {outline:3px solid #00739a;outline-offset:1px}
+.order {gap:8px;padding:10px 12px;background:#fffdf5;border:1px solid #d9bd88;border-radius:13px;justify-content:space-between}
+.ship {padding:0 12px;gap:3px}
+.note {color:#386177;gap:4px;justify-content:space-between}
+.goods {display:inline-flex;align-items:center;font-size:17px;gap:4px}
+.goods b {display:inline-flex;align-items:center}
+.goods.mini {font-size:14px;gap:2px}
+.mini .good {width:20px;height:20px}
+.costs {justify-content:space-between;padding:13px 4px;border-top:1px dashed #cead72;gap:8px}
+.costs>span {display:grid;justify-items:center;align-items:center;gap:4px;font-size:13px;flex:1}
+.costs .build-icon {width:34px;height:34px;color:#ec7557}
+.explainer {font-size:13px;line-height:1.4;text-align:center;color:#3a6470}
+.sheet:has(.choices) .explainer,.sheet:has(.choices) .build-icon {display:none}
+.sheet:has(.choices) .costs {padding:4px}
+.costs .good {width:24px;height:24px}
+.costs>span+span {border-left:1px solid #e9ce96}
+.ledger {font-size:14px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;background:#eed8a8;padding:6px 10px;color:#68492b}
+.fleet {grid-area:3/1;gap:8px;justify-content:center;padding:2px 0 6px}
+.person {position:relative;flex:1;gap:7px;min-width:0;max-width:225px;justify-content:space-between;background:#093c54ed;border-radius:13px;padding:9px 10px;box-shadow:0 3px #07324b}
+.person.you {outline:2px solid #fdd155}
+.person .name {font-weight:900;font-size:15px}
+.person small {display:block;color:#bbe2e7;font-size:12px;white-space:nowrap}
+.person .flag {display:grid;place-items:center;font-size:18px;color:#0b3148;width:28px;height:33px;clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);padding-bottom:4px;flex:none}
+.person strong {color:#ffdd74;font-size:22px;white-space:nowrap;margin-left:auto}
+.person strong i {font-style:normal;font-size:16px}
+.person .clip {flex:1}
+.choices {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.choices .request {min-height:42px;font-size:14px}
+.choices .request.decline {grid-column:1/-1;grid-row:6}
+.trade {display:flex;gap:8px;align-items:center;justify-content:center}
+.trade button {flex:1}
+.give {display:inline-flex;gap:4px;align-items:center;font-size:14px}
+dialog h2 {font:bold 26px Georgia,serif}
+dialog p {font-size:15px}
+dialog hr {border:0;border-top:1px dashed #bc9d6c}
+@media(max-height:730px) and (min-width:761px) {
+  .build-icon,.explainer {display:none}
+  header{min-height:58px}
+  .logo{font-size:32px}
+  .chart {width:min(100%,calc((100vh - 146px)*1.141))}
+  .sheet {min-height:min(83vh,600px)}
+  .box{padding:7px 10px;gap:6px}
+  .ticker {padding:10px 14px;min-height:80px}
+  .order,.costs{padding:6px}
+  .ledger {min-height:36px}
+  .locker .good{width:30px;height:30px}
+  .choices .request{min-height:36px}
+}
+@media(max-width:1000px) {
+  .person{padding:7px 5px;gap:3px}
+  .person .flag{font-size:15px;width:20px;height:28px}
+  .person .name{font-size:13px}
+  .person small{font-size:11px}
+  .person strong{font-size:17px}
+  .person strong i{font-size:12px}
+  .fleet{gap:5px}
+  main {gap:3px 10px}
+}
+@media(max-width:760px) {
+  .build-icon,.explainer {display:none}
+  .sheet:has(.choices) .order,.sheet:has(.choices) .costs,.sheet:has(.choices) .section:has(.cap:first-child):has(+.order){display:none}
+  .sheet:has(.choices) .box:has(.order){display:none}
+  .sheet:has(.choices) .locker .good{width:23px;height:23px}
+  .sheet:has(.choices) .ledger{display:none}
+  .sheet:has(.choices) .box{padding:6px 10px}
+  .sheet:has(.choices) .locker{gap:3px}
+  body{background:radial-gradient(ellipse at 43% 33%,#23bdb8,#0e839d 42%,#093c5d 91%)}
+  #game {padding:0 6px 10px;display:block}
+  main {display:flex;flex-direction:column;min-height:0;height:auto;gap:3px;max-width:560px;margin:auto}
+  header{min-height:51px;gap:7px;justify-content:space-between}
+  .logo{font-size:clamp(18px,5.6vw,31px)}
+  .logo svg{width:1.2em;margin-right:.1em}
+  header .group{gap:5px}
+  .round{display:grid;text-align:center;padding:0;border:0}
+  .group strong{font-size:16px}
+  .group span {font-size:8px;letter-spacing:.04em}
+  .tides span{display:none}
+  .die{width:27px}
+  .help,.book {width:36px;height:36px}
+  .chart {width:min(100%,max(325px,49vh));min-width:0}
+  .fleet{order:0;gap:5px;padding:3px 1px}
+  .person {padding:5px 6px;gap:5px}
+  .person small {font-size:10px}
+  .person .name {font-size:13px}
+  .fleet:has(.person:nth-child(3)) .flag{width:17px;height:22px;font-size:13px}
+  .fleet:has(.person:nth-child(3)) .person {gap:2px;padding:6px 4px}
+  .fleet:has(.person:nth-child(3)) .person small {display:none}
+  .fleet:has(.person:nth-child(3)) .person .name {font-size:12px}
+  .fleet:has(.person:nth-child(3)) .person strong {font-size:15px}
+  .fleet:has(.person:nth-child(3)) .person strong i {font-size:10px}
+  .ocean{order:1}
+  aside{order:2;margin:0 3px 6px}
+  .sheet {min-height:0;border-radius:16px}
+  .ticker {gap:4px;min-height:0;padding:8px 12px}
+  h1{font-size:21px}
+  .ticker p,.ledger {font-size:13px}
+  .box{gap:6px;padding:7px 10px}
+  .stashes{gap:7px}
+  .stash{gap:6px}
+  .gain,.ship,.exchange,.choices .request{min-height:36px;font-size:14px}
+  .locker{padding:1px}
+  .locker .good{width:30px;height:30px}
+  .locker strong{font-size:22px}
+  .ledger{min-height:30px;padding:3px 5px}
+  .costs{padding:5px 0 0}
+  .costs>span{display:flex;justify-content:center;font-size:12px}
+  .costs .mini .good{width:18px;height:18px}
+  .costs .goods{gap:0}
+  .order{padding:5px 8px}
+  .order .small{font-size:12px}
+  .note{font-size:12px}
+  .choices{gap:7px}
+}
+@media(max-width:375px) {
+  .logo svg,.costs .mini b.zero {display:none}
+  .costs{gap:1px}
+  .costs>span {font-size:11px;gap:1px}
+  .costs .mini .good{width:15px;height:15px}
+  .order .good{width:20px;height:20px}
+  .order{gap:4px}
+}
+@media(max-height:800px) and (max-width:760px) {
+  .chart {width:min(100%,max(285px,43vh))}
+  .ticker {padding:6px 10px}
+  .box {padding:5px 9px}
+}
+@media(max-height:695px) and (max-width:760px) {
+  .chart {width:min(100%,max(253px,38vh))}
+  .box {gap:4px}
+  .ship,.exchange,.gain {font-size:13px}
+  .locker .good{width:23px;height:23px}
+  .ledger {min-height:24px;font-size:12px}
+  .ticker p {font-size:12px}
+  .logo {font-size:20px}
+}
+</style>
+<svg id="sea" aria-hidden="true"></svg>
+<div id="game"></div>
+<script>
+(function () {
+"use strict";
+var e=Arcade.escape, hues=["#ff8573","#94e4ff","#ffda4e","#c7a2fa"], names=["wood","fish","opal"];
+function use(id,x,y,scale) {
+  return '<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+(scale||1)+')"/>';
+}
+function vector(box,body,cls) {
+  return '<svg aria-hidden="true" class="'+(cls||"")+'" viewBox="'+box+'" fill="none" stroke="#10344b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+body+'</svg>';
+}
+var isle="M-49 -29L-6 -53Q0 -57 6 -53L49 -29Q54 -26 54 -20V21Q54 28 48 31L6 54Q0 57 -6 54L-48 31Q-54 28 -54 21V-20Q-54 -26 -49 -29Z";
+var definitions=`
+<defs stroke-linecap="round" stroke-linejoin="round">
+  <pattern id="waves" width="145" height="103" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="#adfff5" stroke-linecap="round">
+      <path opacity=".21" stroke-width="2" d="M12 23q5 4 10 0q5 4 10 0M98 89h17M83 42h4M101 44q3 2 6 0t7 0"/>
+      <path opacity=".19" stroke-width="1.4" d="M43 68q10 3 20 0t17 0M56 17h14M4 53h5M35 73h9M95 26h16"/>
+    </g>
+    <circle cx="110" cy="64" r="1.7" fill="#bdfff9" opacity=".25"/>
+    <circle cx="116" cy="61" r=".9" fill="#bdfff9" opacity=".4"/>
+  </pattern>
+  <g id="gull" stroke="#f4ffff" stroke-width="3.5" fill="none">
+    <path d="M-13 0Q-6 -3 0 5Q4 -3 11 -4"/>
+  </g>
+  <g id="boat" stroke="#103752" stroke-width="3">
+    <path fill="#a6543e" d="M-35 16H34L23 28H-20Z"/>
+    <path fill="#f6a749" d="M-35 15H34V19H-31Z"/>
+    <path d="M1 16V-31"/>
+    <path fill="#ff7056" d="M1 -31l17 5 -17 5Z"/>
+    <path fill="#fff4cd" d="M-2 -25Q-25 -12 -27 9L-2 7Z"/>
+    <path fill="#ff9461" d="M5 -18L27 10H5Z"/>
+    <path d="M-40 29Q-31 32 -24 29T-8 29T9 29T25 29T39 29" fill="none" stroke="#a9fff3"/>
+    <path d="M-17 34H22" stroke="#83e1d6" opacity=".75"/>
+  </g>
+  <g id="wood" stroke-width="3" stroke="#58372e">
+    <path d="M-22 1L2 -20Q16 -20 12 -8L-9 14Z" fill="#9b5032"/>
+    <path d="M-19 0L2 -18H10L-11 4Z" fill="#f89945" stroke="none"/>
+    <path d="M-23 6Q-23 -4 -15 0Q-6 6 -10 14Q-19 17 -23 6" fill="#ffdc8b"/>
+    <path d="M-7 10L12 -10Q27 -9 23 3L3 21Z" fill="#b8582f"/>
+    <path d="M-4 9L14 -8L20 -6L2 12Z" fill="#ffa64f" stroke="none"/>
+    <path d="M-9 15Q-10 5 -1 10Q9 14 4 22Q-4 26 -9 15Z" fill="#ffe19e"/>
+    <path d="M-3 15l2 2M10 11l6 -5M-17 5l2 2" stroke-width="2.5"/>
+    <path d="M-11 -9Q-24 -4 -23 -20Q-12 -21 -11 -9" fill="#66c46c"/>
+  </g>
+  <g id="opal" stroke="#5b367f" stroke-width="3">
+    <path d="M-24 -6L-12 -20H12L24 -6L0 22Z" fill="#e575ca"/>
+    <path d="M-23 -6L-11 -19L-3 -19L-10 -6M24 -6L12 -19H-3L10 -6" fill="#ffb8e1" stroke="none"/>
+    <path d="M9 -6H23L0 21Z" fill="#ad56c5" stroke="none"/>
+    <path d="M-10 -6L0 -20L10 -6L0 21Z" fill="#fbb1ef" stroke-width="2"/>
+    <path d="M-23 -6H23M-23 -6L-12 -20H12L24 -6L0 22L-23 -6" fill="none"/>
+    <path d="M-9 -15l-4 5" stroke="white" stroke-width="4"/>
+  </g>
+  <g id="fish" stroke="#103a61" stroke-width="3">
+    <path d="M-6 -12L6 -20L11 -12M-1 10L8 18L9 10" fill="#ffb449"/>
+    <path d="M-13 0Q8 -26 25 -2Q11 22 -13 4L-24 13Q-20 1 -24 -10Z" fill="#56c9ff"/>
+    <path d="M-11 2Q10 6 22 -2Q12 18 -11 2" fill="#fbffe1" stroke="none"/>
+    <path d="M7 -10Q2 -2 9 9M-6 -1L0 -4" fill="none"/>
+    <circle cx="15" cy="-3" r="2.5" fill="#103a61" stroke="none"/>
+  </g>
+  <g id="pine" stroke="#124854" stroke-width="3">
+    <path d="M0 -12V6" stroke="#924938" stroke-width="6"/>
+    <path d="M-16 -5L-9 -17H-13L-6 -28H-9L0 -43L10 -28H6L13 -17H10L17 -5Q0 1 -16 -5Z" fill="#16885e"/>
+    <path d="M-12 -8L-5 -18H-9L-2 -29H-5L0 -40L2 -13Z" fill="#7dd45d" stroke="none"/>
+    <path d="M-8 -17L4 -19" fill="none" stroke-width="2"/>
+  </g>
+  <g id="shard" stroke="#54366f" stroke-width="3">
+    <path d="M-10 -4V-28L0 -42L11 -30V-4L0 2Z" fill="#a449b7"/>
+    <path d="M-8 -5V-27L0 -40L1 0Z" fill="#f595e2" stroke="none"/>
+    <path d="M-9 -29L0 -24L10 -29L0 -41Z" fill="#ffcfef" stroke-width="2"/>
+    <path d="M-5 -20V-11" stroke="#fff3ff"/>
+  </g>
+  <g id="woodland">
+    <ellipse cy="7" rx="41" ry="12" fill="#4f9c54"/>
+    ${use("pine",-23,4,.83)}${use("pine",17,3,1.03)}${use("pine",-3,9,1.28)}
+    <path d="M-39 13l-2 -5m7 4l3 -6m57 -1l2 6m4 0l3 -8" stroke="#296c46" stroke-width="3"/>
+    <path d="M-32 -24h3m-13 6h4M33 -24h3" stroke="#fdffd6" stroke-width="3"/>
+  </g>
+  <g id="opalland">
+    <path d="M-42 10L-32 -6L-11 -12L24 -8L43 10Q0 26 -42 10" fill="#bf707e" stroke="#ac525f" stroke-width="2"/>
+    ${use("shard",-17,8,.82)}${use("shard",4,8,1.28)}
+    <g transform="rotate(24 18 8)">${use("shard",20,12,.87)}</g>
+    <path d="M-37 -22L-33 -17L-37 -12L-41 -17ZM29 -38L33 -31L29 -24L25 -31Z" fill="#fff9cf" stroke="none"/>
+    <path d="M-37 9h7m41 5h6m18 -5h2" stroke="#fcd3c8" stroke-width="3"/>
+  </g>
+  <g id="fishland">
+    <ellipse cy="-1" rx="43" ry="22" fill="#319dd6" stroke="#a4ffed"/>
+    <path d="M-41 -8Q-34 -16 -26 -10T-13 -8M-18 10Q-8 3 0 9T17 9T35 9" stroke="#d0f9ff" stroke-width="4" fill="none"/>
+    <g transform="rotate(-20)">${use("fish",3,-11,1.18)}</g>
+    <path d="M-29 -16l-6 -8m13 4l-1 -9m51 32l9 -4" stroke="#f4ffff" stroke-width="4"/>
+  </g>
+  <g id="mooring" stroke="#10364c" stroke-width="3">
+    <path d="M-23 10L11 2L24 9L-11 18Z" fill="#de8b43"/>
+    <path d="M-9 7V-25H2V6ZM8 -2V-16H17V0Z" fill="#a95635"/>
+    <path d="M-12 -19H5M-12 -12H5" stroke="#ffe9b1" stroke-width="4"/>
+    <path d="M-10 -19H5M-10 -12H5" stroke="#815130" stroke-width="1"/>
+  </g>
+  <g id="outpost" stroke="#10334a" stroke-width="3">
+    <path d="M-21 15V-8L-2 -22L19 -9V15Z" fill="#ffedbc"/>
+    <path d="M2 14V-7L18 -9V14Z" fill="#e7b06f" stroke="none"/>
+    <path d="M-26 -5L-8 -25H12L25 -4H6L-8 -18L-20 -4Z" fill="currentColor"/>
+    <path d="M-14 14V1H-5V14M9 1h4V6H9Z" fill="#155371"/>
+    <path d="M-25 16H24"/>
+  </g>
+  <g id="beacon" stroke="#10344a" stroke-width="3">
+    <path d="M-22 16H23L11 10L6 9L-7 8Z" fill="#e79653"/>
+    <path d="M-16 12L-9 -23H8L16 12Z" fill="#fff7d7"/>
+    <path d="M-11 -16H10L13 -5H-13Z" stroke="none" fill="currentColor"/>
+    <path d="M-10 -22V-36H10V-22Z" fill="#ffdd62"/>
+    <path d="M-15 -36L0 -47L15 -36Z" fill="currentColor"/>
+    <path d="M-15 -22H15M-2 9V3H2V9Z"/>
+    <path d="M-5 -30H5M-16 -30H-25M17 -30H25" stroke="#ffffc5"/>
+  </g>
+  <g id="port" stroke="#15384e" stroke-width="3">
+    <path d="M-45 7L-7 -6L40 5L46 13L10 25L-44 16Z" fill="#975b45"/>
+    <path d="M-45 7L-7 -7L44 5L10 18Z" fill="#eeb462"/>
+    <path d="M-23 6V-17H23V7Z" fill="#bd6646"/>
+    <path d="M-32 -16L-22 -34H21L31 -16Q27 -7 20 -15Q12 -7 4 -15Q-2 -7 -10 -15Q-18 -7 -22 -15Q-26 -7 -32 -16Z" fill="#fff6cf"/>
+    <path d="M-22 -32H-13L-20 -16H-29ZM-5 -33H4V-15H-9ZM13 -33H20L29 -16H19Z" stroke="none" fill="#fc6146"/>
+    <path d="M-9 -7H12V7H-9Z" fill="#17496b"/>
+    <path d="M-1 -35V-51L16 -46L-1 -42Z" fill="#ffdf53"/>
+    <path d="M-36 8V-4H-24V8ZM21 13V1H34V13Z" fill="#efa04d"/>
+  </g>
+  <g id="compass" fill="#e0f6de" stroke="#e0f6de" stroke-width="2">
+    <circle r="33" fill="none"/>
+    <circle r="28" fill="none" stroke-dasharray="2 5"/>
+    <path d="M0 -46L8 -8L43 0L8 8L0 44L-8 8L-44 0L-8 -8Z" fill="#18688a"/>
+    <path d="M0 -46V0L-8 -8ZM43 0H0L8 -8ZM0 44V0L8 8ZM-44 0H0L-8 8Z"/>
+    <text y="-52" text-anchor="middle" stroke="none" font-family="Georgia" font-weight="bold" font-size="18">N</text>
+  </g>
+</defs>
+<rect width="100%" height="100%" stroke="none" fill="url(#waves)"/>`;
+document.getElementById("sea").innerHTML=definitions;
+
+function good(i){
+  return vector("-28 -28 56 56",use(names[i],0,0),"good");
+}
+function bundle(stock,mini) {
+  return '<span class="goods '+(mini?"mini":"")+'">'+stock.map(function(n,i){
+    return n?'<b title="'+n+' '+names[i]+'" aria-label="'+n+' '+names[i]+'">'+n+good(i)+'</b>':"";
+  }).join("")+"</span>";
+}
+function dice(value){
+  var spots=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][value-1];
+  return vector("0 0 40 40",'<rect x="1" y="1" width="38" height="38" rx="9" fill="#ffe2a6" stroke-width="2"/><rect x="3" y="2" width="34" height="33" rx="8" fill="#fffbde" stroke="none"/>'+spots.map(function(n){
+    return '<circle cx="'+(10+n%3*10)+'" cy="'+(9+Math.floor(n/3)*10)+'" r="3.4" fill="#15394f" stroke="none"/>';
+  }).join(""),"die");
+}
+function xy(t){
+  return {x:340+(t.x-4)*64,y:77+t.y*110};
+}
+function art(t,v,enabled) {
+  var at=xy(t), x=at.x, y=at.y, id=t.id, g=t.good;
+  var owner=t.owner, coat=hues[owner], owned=owner>=0;
+  var paid=v.dice.includes(t.die);
+  var fill={wood:"#a8d95f",fish:"#79e6e0",opal:"#ffb1ab",null:"#ffdf86"}[g];
+  var figure=t.level==="exchange"?use("port",0,-1):use(g+"land",0,-2);
+  if(owned) figure='<g color="'+coat+'">'+use(t.level,-10,-3,1.09)+use(g,29,2,.65)+'</g>';
+  return `<g class="tile" id="art-${id}" transform="translate(${x} ${y})">
+    <g class="land">
+    <path d="${isle}" transform="translate(0 9) scale(1.063)" fill="#0a6685" stroke="none" opacity=".55"/>
+    <path d="${isle}" transform="translate(0 7)" fill="#b86b3f" stroke-width="3"/>
+    <path d="${isle}" fill="#ffd48c" stroke-width="3"/>
+    <path d="${isle}" transform="translate(0 -3) scale(.9 .88)" stroke="#fff1bf" stroke-width="4" fill="${fill}"/>
+    ${enabled?'<path class="halo" d="'+isle+'" transform="scale(1.087)"/>':""}
+    ${figure}
+    ${owned?`<path d="M19 -42H45V-10L32 -17L19 -10Z" fill="${coat}"/><text class="pennant" y="-22" x="32" fill="#0a2e40" stroke="none">${owner+1}</text>`:""}
+    ${g?`<rect x="-32" y="14" width="64" height="34" rx="17" stroke="#0f354e" stroke-width="3" fill="#0f354e"/>
+      <text x="-13" y="39" fill="#fffbe0" stroke="none">${id}</text>
+      <circle cx="16" cy="31" r="16.5" fill="${paid?"#ffd149":"#fffae2"}" stroke-width="2"/>
+      <text class="coin" x="16" y="40" stroke="none" fill="#11334b">${t.die}</text>`:
+      '<rect x="-44" y="16" rx="11" width="88" height="25" fill="#123751"/><text class="jetty" y="34" stroke="none" fill="#fff2b8">Exchange</text>'}
+    ${enabled?`<g class="add"><circle cx="-38" cy="-29" r="16" fill="#ffda42"/><path d="M-45 -29H-31M-38 -36V-22" stroke-width="5"/></g>`:""}
+    </g>
+    </g>`;
+}
+function route(t,v) {
+  if(!t.parent) return "";
+  var from=xy(v.tiles.find(function(u){return u.id===t.parent;})),to=xy(t);
+  var middle={x:(from.x+to.x)/2,y:(from.y+to.y)/2};
+  var direction=Math.atan2(to.y-from.y,to.x-from.x)*180/Math.PI;
+  return `<g transform="translate(${middle.x} ${middle.y}) rotate(${direction})" stroke-width="3">
+    <path d="M-13 -5H13V5H-13Z" fill="${hues[t.owner]}"/>
+    <path d="M-10 -7V7M10 -7V7M0 -6V6" stroke="#144154" stroke-width="3"/>
+    <path d="M-12 -3H12" stroke="#ffffff88" stroke-width="2"/>
+    </g>`;
+}
+function caption(t,d){
+  var island=t.id+" · "+(t.good?t.good+" on "+t.die:"Exchange");
+  if(d){
+    if(d.type==="build") return "Outpost at "+t.id+" · 1 fish + 1 opal · +2 stars";
+    if(d.type==="upgrade") return "Beacon at "+t.id+" · 1 wood + 2 opals · +2 stars";
+    return "Link "+t.id+" · spend 1 wood, gain 1 "+t.good;
+  }
+  if(t.owner>=0) return island+" · Seat "+(t.owner+1)+" "+t.level;
+  return island;
+}
+function board(m,api) {
+  var v=m.v;
+  var buttons="",scenes="",links="";
+  v.tiles.forEach(function(t) {
+    var point=xy(t);
+    var n=m.actions.findIndex(function(d){return d.island===t.id;}),d=m.actions[n];
+    var title=caption(t,d);
+    buttons+='<button id="tile-'+t.id+'" data-tile="'+t.id+'" style="top:'+(point.y/596*100)+'%;left:'+(point.x/680*100)+'%" '+(d?api.attrs(n,title):'aria-label="'+e(title)+'"')+'></button>';
+    scenes+=art(t,v,!!d);
+    links+=route(t,v);
+  });
+  var ornaments='<g opacity=".61">'+use("compass",76,93,1.1)+'</g>'+
+    use("boat",592,63,1.2)+use("boat",87,488,.72)+use("gull",555,24,.86)+
+    use("gull",618,17,.65)+use("gull",589,509,1.15)+use("gull",560,532,.9)+use("gull",625,527,.65);
+  return '<section class="ocean" aria-label="Island chart"><div class="chart">'+
+    vector("0 0 680 596",ornaments+scenes+links)+buttons+'</div></section>';
+}
+function fleet(m) {
+  var v=m.v;
+  return '<div class="fleet">'+v.players.map(function(p,i){
+    var me=i===v.me;
+    return '<div class="person '+(me?"you":"")+'" id="seat-'+i+'"><span class="flag" style="background:'+hues[i]+'">'+(i+1)+'</span><div class="clip"><span class="name">'+(me?"You":e(p.name))+'</span><small>'+v.counts[i]+' goods</small></div><strong>'+v.scores[i]+'<i>★</i></strong></div>';
+  }).join("")+'</div>';
+}
+function header(v){
+  return `<header>
+    <div class="logo">${vector("-40 -34 80 72",use("boat",0,0))}Tide<em>bound</em></div>
+    <div class="group round"><span>Round</span><strong>${v.round}/${v.limit}</strong></div>
+    <div class="group tides" aria-label="Tide dice ${v.dice.join(" and ")}"><span>Tide</span>${v.dice.map(dice).join("")}</div>
+    <button class="book" type="button" aria-label="Captain’s log" data-log>${vector("0 0 24 24",'<path d="M5 3H20V21H5Q2 21 3 18V6Q3 3 5 3ZM3 18Q3 16 6 16H20M8 8H15M8 11H12" stroke="#fffbdf" stroke-width="2"/>')}</button>
+    ${Arcade.help}
+  </header>`;
+}
+function status(m){
+  var v=m.v, title="",hint="",badge="Goal "+v.target+"★";
+  if(v.phase==="over"){
+    title="Final standings";
+    hint="Top score "+Math.max.apply(null,v.scores)+" stars. See the log for deliveries and scores.";
+    badge="Round "+v.round;
+  } else if(v.offer){
+    var o=v.offer;
+    if(o.to===v.me+1){
+      title="Trade from seat "+o.from;
+      hint="Take 1 "+o.give+" for 1 "+o.want+"."+(m.actions.length===1?" You have no "+o.want+".":"");
+    }else{
+      title="Offer sent";
+      hint="Seat "+o.to+" is deciding on 1 "+o.give+" for 1 "+o.want+".";
+    }
+  } else if(!m.actions.length){
+    var current=v.players.find(function(p){return p.id===m.ctx.currentPlayerId;});
+    title=v.phase==="sail"?"At sea":"Trading";
+    hint=current?"Seat "+(v.players.indexOf(current)+1)+" is playing. Gold numbers show this tide’s rolls.":"Gold numbers show this tide’s rolls. Explore the chart while you wait.";
+  } else if(v.phase==="market"){
+    title="Give "+v.give;
+    hint="Pick what to receive. Cancel or a refusal uses this turn’s barter.";
+    badge="Exchange "+v.rate+"∶1";
+  } else {
+    title="Your turn";
+    badge=v.steps+" action"+(v.steps===2?"s ":" ")+ (v.steps===2?"● ●":"● ○");
+    var boardMove=m.actions.some(function(d){return d.island;});
+    hint=(boardMove?"Tap + to link or build. ":"")+"Gather goods or ship cargo. Aim for "+v.target+"★.";
+  }
+  return '<div class="ticker" aria-live="polite"><div class="headline"><h1>'+e(title)+'</h1><span class="pips">'+e(badge)+'</span></div><p>'+e(hint)+'</p></div>';
+}
+function press(m,api,n,text,style,body){
+  if(n<0) return '<button disabled class="'+style+'">'+e(text)+'</button>';
+  return api.press(n,m.options[n].label,style,body||e(text));
+}
+function supplies(m,api){
+  var v=m.v;
+  if(v.me<0) return "";
+  var can=m.actions.length && v.phase==="sail";
+  return '<div class="box"><div class="section"><b class="cap">Your hold</b><span class="small">Tide &nbsp;'+(v.receipt.some(Boolean)?"+"+bundle(v.receipt,true):"No catch")+'</span></div><div class="stashes">'+names.map(function(g,i){
+    var gather=m.actions.findIndex(function(d){return d.type==="gather"&&d.good===g;});
+    var barter=m.actions.findIndex(function(d){return d.type==="barter"&&d.give===g;});
+    var actions=can?press(m,api,gather,"+2 "+g,"gain")+
+      (v.traded?"":press(m,api,barter,"Trade","exchange")):"";
+    return '<div class="stash"><div class="locker" aria-label="'+v.stock[i]+" "+g+'">'+good(i)+'<strong>'+v.stock[i]+'</strong>'+(!can?'<span class="small">'+g+'</span>':"")+'</div>'+actions+'</div>';
+  }).join("")+'</div>'+(can?'<div class="note">'+(v.traded?"Barter used":'One free trade · rivals 1∶1')+'<span>Exchange '+v.rate+'∶1</span></div>':"")+'</div>';
+}
+function market(m,api) {
+  var v=m.v;
+  if(!m.actions.length || v.phase==="sail") return "";
+  if(v.phase==="response"){
+    return '<div class="box"><div class="trade">'+m.actions.map(function(d,i){
+      return api.press(i,m.options[i].label,d.type==="accept"?"request accept":"decline");
+    }).join("")+'</div></div>';
+  }
+  var cancel=m.actions.findIndex(function(d){return d.type==="cancel";});
+  return '<div class="box"><div class="choices">'+m.actions.map(function(d,i){
+    if(d.type==="cancel") return "";
+    return api.press(i,m.options[i].label,"request",'<span class="give">'+
+      (d.type==="swap"?"Exchange":"Seat "+d.seat)+' → '+good(names.indexOf(d.want))+d.want+'</span>');
+  }).join("")+'</div>'+api.press(cancel,"Cancel barter","decline")+'</div>';
+}
+function orders(m,api){
+  var v=m.v;
+  var ship=m.actions.findIndex(function(d){return d.type==="ship";});
+  var active=m.actions.length&&v.phase==="sail";
+  var next='<span class="small">Next '+bundle(v.next,true)+'</span>';
+  return '<div class="box"><div class="section"><b class="cap">Shipping order</b>'+next+'</div>'+
+    '<div class="order">'+bundle(v.order,false)+(active?press(m,api,ship,"Ship +3★","ship"):"<span>+3 stars</span>")+'</div>'+
+    '<div class="costs"><span>'+vector("-28 -36 56 58",use("mooring",0,0),"build-icon")+'Link '+bundle([1,0,0],true)+'</span><span>'+vector("-28 -36 56 58",use("outpost",0,0),"build-icon")+'Outpost '+bundle([0,1,1],true)+'</span><span>'+vector("-28 -48 56 66",use("beacon",0,0),"build-icon")+'Beacon '+bundle([1,0,2],true)+'</span></div>'+
+    '<div class="explainer">Outposts collect on gold rolls. Beacons also collect from neighboring islands.</div></div>';
+}
+var basics=`<p><b>Most stars wins.</b> Finish the whole round when anyone reaches 16★ or at round 12. Ties share victory. The first captain rotates each round.</p>
+<hr>
+<p><b>Take two actions.</b> Tap a gold + on the chart to act immediately. Gather two of one good with a +2 button. Or pay the order shown to ship for 3★ and reveal the next order.</p>
+<p><b>Link</b> for 1 wood. Claim an empty island next to your outpost or beacon. The mooring reserves it and gives you one local good.</p>
+<p><b>Outpost</b> for 1 fish and 1 opal. Build on a mooring for 2★. Your first outpost already counts.</p>
+<p><b>Beacon</b> for 1 wood and 2 opals. Upgrade an outpost for 2★. Collect from every neighboring island, even a rival’s.</p>
+<hr>
+<p><b>Tide dice.</b> Each round, both dice roll automatically. The letter names an island. Its number glows gold when rolled. Each matching die pays the island’s good to its outpost or beacon owner and any neighbors with beacons. Once per captain per island per die. Doubles pay twice.</p>
+<p><b>Barter.</b> Once before either action, offer a good for a private 1-for-1 swap with another player. The Exchange at J always trades 2 for 1, or 1 for 1 with an outpost or beacon next to it. No action cost. Cancellation and refusal use the barter.</p>
+<p><b>Controls.</b> Use Tab and Shift+Tab or arrow keys on the chart. Press Enter or Space to choose. Esc closes help or the log. After 60 seconds you gather your scarcest good or cancel or decline a trade.</p>`;
+function logbook(v){
+  return v.players.map(function(p,i){
+    return '<p><b>'+(i+1)+" · "+e(p.name)+"</b><br>"+v.scores[i]+"★ · "+v.counts[i]+" goods · "+v.shipments[i]+" orders shipped</p>";
+  }).join("")+'<hr><p><b>Recent events</b></p>'+v.history.map(function(line){return "<p>"+e(line)+"</p>";}).join("")+
+    '<p>This tide rolled '+v.dice.join(" & ")+'.</p>';
+}
+function details(v,t){
+  if(!t.good) return "The Exchange trades two goods of one kind for another. Put an outpost or beacon on a neighboring island to unlock 1 for 1.";
+  var text= "Produces "+t.good+" for each "+t.die+" on the tide dice. ";
+  if(t.level==="sea") text+="Link from a neighboring outpost or beacon for 1 wood and take 1 "+t.good+".";
+  if(t.level==="mooring") text+="Reserved by seat "+(t.owner+1)+". An outpost costs 1 fish and 1 opal.";
+  if(t.level==="outpost") text+="Seat "+(t.owner+1)+" collects here. A beacon costs 1 wood and 2 opals.";
+  if(t.level==="beacon") text+="Seat "+(t.owner+1)+" also collects on all neighboring islands.";
+  return text+"<br><br>Neighbors · "+t.near.map(function(i){return v.tiles[i].id;}).join(", ");
+}
+var current, defaultNote;
+function tip(el){
+  var note=document.querySelector(".ledger");
+  if(!note || !current) return;
+  if(!el || !el.dataset.tile) { note.textContent=defaultNote;return; }
+  note.textContent=el.getAttribute("aria-label");
+}
+document.addEventListener("focusin",function(ev){tip(ev.target);});
+document.addEventListener("pointerover",function(ev){tip(ev.target);});
+document.addEventListener("pointerout",function(ev){if(ev.target.dataset.tile)tip(null);});
+document.addEventListener("keydown",function(ev){
+  if(!ev.target.dataset.tile || !["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"].includes(ev.key)) return;
+  ev.preventDefault();
+  var t=current.v.tiles.find(function(a){return a.id===ev.target.dataset.tile;});
+  var horizontal=ev.key==="ArrowLeft"||ev.key==="ArrowRight";
+  var step=ev.key==="ArrowLeft"||ev.key==="ArrowUp"?-1:1;
+  var next=t.near.map(function(j){return current.v.tiles[j];}).find(function(a){
+    return horizontal?a.y===t.y&&a.x===t.x+step*2:a.y===t.y+step;
+  });
+  if(next) document.getElementById("tile-"+next.id).focus();
+});
+function feedback(m,api){
+  if(!m.step) return;
+  var v=m.v;
+  if(v.phase!=="over"){
+    if(v.round!==m.prev.round) playgent.sound("dice.roll");
+    else if(v.event==="link") playgent.sound("board.piece.moves");
+    else if(v.event==="ship") playgent.sound("score.milestone");
+    else if(v.event==="upgrade"||v.event==="build") playgent.sound("positive.level");
+    else if(v.event==="gather" || v.event==="swap" || v.event==="accept") playgent.sound("resource.gain");
+    else if(v.event==="ask") playgent.sound("info.positive.notification");
+    else if(v.event==="decline"||v.event==="cancel") playgent.sound("ui.cancel");
+  }
+  if(v.round!==m.prev.round) {
+    api.pop(".die");
+    v.tiles.forEach(function(t){
+      if(v.dice.includes(t.die))api.pop("#art-"+t.id+" .land");
+    });
+  }
+  if(v.island) api.pop("#art-"+v.island+" .land");
+  v.scores.forEach(function(score,i){
+    if(score>m.prev.scores[i]){
+      var target=v.island?document.getElementById("tile-"+v.island):document.getElementById("seat-"+i);
+      api.burst(target,"+"+(score-m.prev.scores[i])+"★");
+      api.pop("#seat-"+i+" strong");
+    }
+  });
+  v.stock.forEach(function(q,i){
+    if(q!==m.prev.stock[i]) api.pop(".stash:nth-child("+(i+1)+") .locker");
+  });
+  if(v.phase!==m.prev.phase) api.pop(".ticker,.choices");
+}
+Arcade.mount({
+  slug:"tidebound",motion:Motion,title:"Sailing Tidebound",help:basics,
+  click:function(el,m,api){
+    if(el.hasAttribute("data-log")){api.modal("Captain’s log",logbook(m.v));return true;}
+    if(el.dataset.tile && !el.hasAttribute("data-action-idx")){
+      var t=m.v.tiles.find(function(x){return x.id===el.dataset.tile;});
+      api.modal(caption(t),"<p>"+details(m.v,t)+"</p>");return true;
+    }
+    return false;
+  },
+  render:function(m,api){
+    var v=m.v;
+    var old=document.activeElement, key=old.dataset.tile;
+    var previousFocus=api.root.contains(old)&&old.hasAttribute("data-action-idx")?old.getAttribute("aria-label"):null;
+    current=m;
+    defaultNote=v.history[0] || "Link next door. Outposts and beacons add 2★.";
+    api.root.innerHTML="<main>"+header(v)+fleet(m)+board(m,api)+'<aside><div class="sheet">'+status(m)+supplies(m,api)+market(m,api)+orders(m,api)+
+      '<div class="ledger">'+e(defaultNote)+'</div></div></aside></main>';
+    var next=key?document.getElementById("tile-"+key):null;
+    if(!next && previousFocus && (m.step||m.same)){
+      var buttons=Array.from(api.root.querySelectorAll("[data-action-idx]"));
+      next=buttons.find(function(el){return el.getAttribute("aria-label")===previousFocus;})||buttons[0];
+    }
+    if(next) next.focus({preventScroll:true});
+    feedback(m,api);
+  }
+});
+})();
+</script>

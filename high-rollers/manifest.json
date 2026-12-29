@@ -1,0 +1,12 @@
+{
+  "slug": "high-rollers",
+  "name": "High Rollers",
+  "description": "Hold five dice under the neon lights. Bank an early bonus or chase a 60-point Crown.",
+  "minPlayers": 2,
+  "maxPlayers": 4,
+  "version": "1.0.0",
+  "tags": ["dice", "push-your-luck", "strategy"],
+  "thumbnail": "thumbnail.svg",
+  "libraries": ["motion", "arcade"],
+  "rules": "GOAL\nHighest total after 8 rounds wins. Equal leaders share the win. A tie across the whole table is a draw.\nVIEW\nDice positions are 1 to 5 from left to right. Cards show banked rows only, including zeros. Last shows the previous bank.\nTURN AND ACTIONS\nThe first roll is automatic. Reroll at most twice, or bank one unused row to end your turn. Reroll hold is a number made of the positions to KEEP, e.g. 135 keeps dice 1, 3 and 5. Use 0 to reroll all. Give the full hold each time, up to four distinct positions.\nBANK\nChoices show points including +3 per unused reroll on a positive score. Banking zero burns the row. After 60 seconds the highest current payout banks automatically.\nLowball adds 6 per one, 5 per two, 4 per three. Highball sums fours, fives and sixes. Sevens pays 12 per disjoint pair totaling 7. Trio pays 10 plus three times the matching face for 3 or more equal dice. Flush pays 26 for all odd or all even. Skyline pays 28 for a run of 4 or 40 for 5. Split pays 34 for three of one face and two of another. Crown pays 38 for four equal or 60 for five."
+}
